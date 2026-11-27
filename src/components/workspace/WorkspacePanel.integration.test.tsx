@@ -83,6 +83,19 @@ describe("WorkspacePanel", () => {
         expect(await folder.readExternal("cvs/Master CV.cv.json")).not.toContain("amina@example.com");
     });
 
+    it("offers the job tracker during setup, off unless ticked, and includes it when ticked", async () => {
+        await mount();
+        fireEvent.click(await screen.findByTestId("workspace-choose"));
+        const box = within(await screen.findByTestId("workspace-warning")).getByTestId("workspace-warning-jobs");
+        expect(box).not.toBeChecked();
+        fireEvent.click(box);
+        fireEvent.click(screen.getByTestId("workspace-warning-continue"));
+        fireEvent.click(await screen.findByTestId("workspace-first-sync-apply"));
+        await screen.findByTestId("workspace-phase-connected");
+        expect(await screen.findByTestId("workspace-include-jobs")).toBeChecked();
+        expect((await db.workspace.get("current"))?.includeJobs).toBe(true);
+    });
+
     it("shows the folder name and opens a folder window inside it so the person can see where it is", async () => {
         await mount();
         fireEvent.click(await screen.findByTestId("workspace-choose"));

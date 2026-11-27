@@ -907,6 +907,7 @@ export const es: Translations = {
   "workspace.warning.body": "Tus archivos de CV contienen tu nombre, correo, teléfono y dirección. Si esta carpeta está en un repositorio git o en la nube, esos servicios pueden verlos.",
   "workspace.warning.hide": "Dejar los datos de contacto fuera de los archivos",
   "workspace.warning.hideHint": "Los agentes no podrán verlos ni cambiarlos. EngineCV los conserva.",
+  "workspace.warning.jobsHint": "Un archivo por empleo en applications/, para que un agente pueda leer, actualizar y añadir empleos. Los archivos incluyen empresas, contactos con su correo y teléfono, enlaces de entrevistas, notas y tareas, diga lo que diga la opción de arriba. Puedes cambiarlo más tarde.",
   "workspace.panel.hideOnNote": "Los datos de contacto solo faltan en los archivos. EngineCV y el editor los conservan. Los agentes no pueden verlos ni cambiarlos, tampoco el bloque del remitente de una carta independiente.",
   "workspace.panel.hideConfirm": "Los datos de contacto se quitarán de todos los archivos de la carpeta. EngineCV los conserva y el editor sigue mostrándolos, así que la carpeta ya no coincidirá con el editor en esos campos. ¿Continuar?",
   "workspace.panel.hideConfirmYes": "Quitarlos",

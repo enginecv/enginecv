@@ -31,6 +31,7 @@ export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () 
     const state = useWorkspaceStore();
     const [step, setStep] = useState<Step>({ kind: "idle" });
     const [hideContact, setHideContact] = useState(false);
+    const [includeJobs, setIncludeJobsChoice] = useState(false);
     const [folderNote, setFolderNote] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -84,7 +85,7 @@ export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () 
         if (step.kind !== "review") return;
         setBusy(true);
         try {
-            await connectFolder({ handle: step.handle, analysis: { ...step.analysis, plan }, options: { hideContact } });
+            await connectFolder({ handle: step.handle, analysis: { ...step.analysis, plan }, options: { hideContact, includeJobs } });
             setStep({ kind: "idle" });
         } catch {
             setError("workspace.panel.connectFailed");
@@ -273,6 +274,8 @@ export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () 
                 <SetupWarning
                     hideContact={hideContact}
                     onHideChange={setHideContact}
+                    includeJobs={includeJobs}
+                    onIncludeJobsChange={setIncludeJobsChoice}
                     onCancel={() => setStep({ kind: "idle" })}
                     onContinue={() => void pickAndAnalyze()}
                 />

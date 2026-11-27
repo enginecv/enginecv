@@ -907,6 +907,7 @@ export const bs: Translations = {
   "workspace.warning.body": "Datoteke vaših životopisa sadrže ime, e-poštu, telefon i adresu. Ako je mapa u git repozitoriju ili oblaku, te usluge ih mogu vidjeti.",
   "workspace.warning.hide": "Izostavi kontakt podatke iz datoteka",
   "workspace.warning.hideHint": "Agenti ih tada ne mogu vidjeti niti mijenjati. EngineCV ih zadržava.",
+  "workspace.warning.jobsHint": "Jedan fajl po poslu u applications/, tako da agent može čitati, mijenjati i dodavati poslove. Fajlovi poslova sadrže kompanije, kontakte s emailom i telefonom, linkove za intervjue, bilješke i zadatke, bez obzira na opciju iznad. Ovo možete promijeniti kasnije.",
   "workspace.panel.hideOnNote": "Kontakt podaci nedostaju samo u datotekama. EngineCV i uređivač ih zadržavaju. Agenti ih ne mogu vidjeti ni mijenjati, uključujući blok pošiljatelja samostalnog pisma.",
   "workspace.panel.hideConfirm": "Kontakt podaci će biti uklonjeni iz svih datoteka u folderu. EngineCV ih zadržava i uređivač ih i dalje prikazuje, pa se folder za ta polja više neće podudarati s uređivačem. Nastaviti?",
   "workspace.panel.hideConfirmYes": "Izostavi ih",

@@ -6,11 +6,14 @@ import { useTranslation } from "@/lib/i18n";
 
 /**
  * Shown before the first file is written: the files hold personal details, and where the folder
- * syncs decides who can see them. The person can leave contact details out of the files.
+ * syncs decides who can see them. The person can leave contact details out of the files, and can include
+ * the job tracker from the start (off unless they tick it: job files hold other people's contact details).
  */
-export function SetupWarning({ hideContact, onHideChange, onContinue, onCancel }: {
+export function SetupWarning({ hideContact, onHideChange, includeJobs, onIncludeJobsChange, onContinue, onCancel }: {
     hideContact: boolean;
     onHideChange: (hide: boolean) => void;
+    includeJobs: boolean;
+    onIncludeJobsChange: (include: boolean) => void;
     onContinue: () => void;
     onCancel: () => void;
 }) {
@@ -32,6 +35,13 @@ export function SetupWarning({ hideContact, onHideChange, onContinue, onCancel }
                     <span className="min-w-0">
                         <span className="block text-sm font-medium text-strong">{t("workspace.warning.hide")}</span>
                         <span className="block text-xs text-mid">{t("workspace.warning.hideHint")}</span>
+                    </span>
+                </label>
+                <label className="mt-2 flex cursor-pointer items-start gap-3 rounded-xl border border-edge bg-surface-1 p-3">
+                    <input type="checkbox" checked={includeJobs} onChange={(event) => onIncludeJobsChange(event.target.checked)} data-testid="workspace-warning-jobs" className="mt-1" />
+                    <span className="min-w-0">
+                        <span className="block text-sm font-medium text-strong">{t("workspace.jobs.include")}</span>
+                        <span className="block text-xs text-mid">{t("workspace.warning.jobsHint")}</span>
                     </span>
                 </label>
                 <div className="mt-5 flex justify-end gap-2">

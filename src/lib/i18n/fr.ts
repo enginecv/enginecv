@@ -907,6 +907,7 @@ export const fr: Translations = {
   "workspace.warning.body": "Vos fichiers de CV contiennent votre nom, e-mail, téléphone et adresse. Si ce dossier se trouve dans un dépôt git ou un dossier cloud, ces services peuvent les voir.",
   "workspace.warning.hide": "Ne pas mettre les coordonnées dans les fichiers",
   "workspace.warning.hideHint": "Les agents ne pourront alors ni les voir ni les modifier. EngineCV les conserve.",
+  "workspace.warning.jobsHint": "Un fichier par offre dans applications/, pour qu'un agent puisse lire, modifier et ajouter des offres. Ces fichiers contiennent les entreprises, les contacts avec leur e-mail et téléphone, les liens d'entretien, les notes et les tâches, quelle que soit l'option ci-dessus. Vous pourrez changer cela plus tard.",
   "workspace.panel.hideOnNote": "Les coordonnées sont absentes des fichiers uniquement. EngineCV et l'éditeur les conservent. Les agents ne peuvent ni les voir ni les modifier, y compris le bloc expéditeur d'une lettre autonome.",
   "workspace.panel.hideConfirm": "Les coordonnées seront retirées de tous les fichiers du dossier. EngineCV les conserve et l'éditeur les affiche toujours, le dossier ne correspondra donc plus à l'éditeur pour ces champs. Continuer ?",
   "workspace.panel.hideConfirmYes": "Les retirer",

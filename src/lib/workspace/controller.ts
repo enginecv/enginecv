@@ -336,7 +336,7 @@ export async function connectFolder(input: { handle: FileSystemDirectoryHandle; 
         adapter = candidate;
         rootHandle = input.handle;
         await refreshCounts();
-        set({ phase: "connected", folderName: candidate.name, hideContact: input.options.hideContact, paused: false, changeSource: "poll", error: null });
+        set({ phase: "connected", folderName: candidate.name, hideContact: input.options.hideContact, includeJobs: input.options.includeJobs === true, backupSubmissions: false, paused: false, changeSource: "poll", error: null });
         startLeader();
         return result;
     } catch (error) {

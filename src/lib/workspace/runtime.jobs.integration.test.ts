@@ -11,6 +11,7 @@ import { readAppDocuments } from "./apply-stored";
 import type { ChangeSource } from "./change-source";
 import { createDirectoryAdapter, type DirectoryAdapter } from "./directory-adapter";
 import { mirrorDocuments } from "./lifecycle";
+import { WRITE_DEBOUNCE_MS } from "./engine";
 import { computeIndex } from "./machine-files";
 import { createWorkspaceRuntime, type WorkspaceRuntime } from "./runtime";
 import { analyzeFolder, runSetup } from "./setup";
@@ -169,6 +170,46 @@ describe("workspace runtime: tracked jobs", () => {
         expect((await db.jobApplications.get("job-from-agent"))?.company).toBe("Globex");
         expect((await db.workspaceDocs.get(jobId))?.fileName).toBe("renamed.application.json");
         expect((await db.jobApplications.get(jobId))?.company).toBe("Acme");
+    });
+
+    it("adds a job from a new file with only company and role, then writes it back whole with its id", async () => {
+        const { dir, runtime } = await connected({ includeJobs: true });
+        current = runtime;
+        const NEW_FILE = "applications/Globex - Engineer.application.json";
+        await dir.writeExternal(NEW_FILE, JSON.stringify({ format: "enginecv.application/v1", company: "Globex", role: "Engineer", jobUrl: "https://globex.example/jobs/1", stage: "applied" }));
+        await runtime.checkNow();
+        await wait(60);
+        const added = (await db.jobApplications.toArray()).find((job) => job.company === "Globex");
+        expect(added).toMatchObject({ role: "Engineer", jobUrl: "https://globex.example/jobs/1", stage: "applied", workMode: "unspecified", tasks: [], contacts: [], revision: 1 });
+        expect(added!.events).toEqual([expect.objectContaining({ type: "created", source: "workspace" })]);
+        expect((await db.workspaceDocs.get(added!.id))?.fileName).toBe("Globex - Engineer.application.json");
+        // The engine writes the canonical file once its write debounce has passed.
+        await wait(WRITE_DEBOUNCE_MS + 200);
+        const file = JSON.parse((await dir.readExternal(NEW_FILE))!);
+        expect(file).toMatchObject({ format: "enginecv.application/v1", id: added!.id, company: "Globex", tasks: [], events: [expect.objectContaining({ type: "created" })] });
+    });
+
+    it("leaves a new job file without a role alone, and never reads a tracked job's partial file as a new job", async () => {
+        const { dir, runtime } = await connected({ includeJobs: true });
+        current = runtime;
+        await dir.writeExternal("applications/Initech.application.json", JSON.stringify({ format: "enginecv.application/v1", company: "Initech" }));
+        await dir.writeExternal(JOB_FILE, JSON.stringify({ format: "enginecv.application/v1", id: jobId, company: "Acme", role: "Designer" }));
+        await runtime.checkNow();
+        await wait(60);
+        expect(await db.jobApplications.count()).toBe(1);
+        expect((await db.jobApplications.get(jobId))?.tasks).toHaveLength(1);
+        expect((await db.workspaceDocs.get(jobId))?.state).not.toBe("in-sync");
+    });
+
+    it("includes the tracker from the first setup when the person chose it there", async () => {
+        const dir = createMemoryDirectory("w");
+        const adapter = createDirectoryAdapter(dir.root as unknown as FileSystemDirectoryHandle);
+        const docs = await readAppDocuments();
+        const analysis = await analyzeFolder(adapter, docs, { hideContact: false, now: 1 });
+        await runSetup({ adapter, handle: STAND_IN, plan: analysis.plan, appDocs: analysis.appDocs, docs, options: { hideContact: false, includeJobs: true, now: 1 } });
+        expect((await db.workspace.get("current"))?.includeJobs).toBe(true);
+        await mirrorDocuments(adapter, { hideContact: false });
+        expect(JSON.parse((await dir.readExternal(JOB_FILE))!).id).toBe(jobId);
     });
 
     it("drops job rows when the tracker is left out, keeping the files and not ignoring them", async () => {

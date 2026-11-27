@@ -39,7 +39,7 @@ export async function importUnclaimed(adapter: DirectoryAdapter, unmatched: Reco
                 ? await importCvFromText(text, { hideContact: options.hideContact, now })
                 : file.kind === "letter"
                     ? await importLetterFromText(text, { now })
-                    : await importApplicationFromText(text);
+                    : await importApplicationFromText(text, { now });
             if (!result.ok) {
                 failed.push({ fileName: file.fileName, code: result.reason.code });
                 continue;

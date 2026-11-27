@@ -907,6 +907,7 @@ export const de: Translations = {
   "workspace.warning.body": "Deine Lebenslauf-Dateien enthalten Name, E-Mail, Telefon und Adresse. Liegt der Ordner in einem Git-Repository oder Cloud-Ordner, können diese Dienste sie sehen.",
   "workspace.warning.hide": "Kontaktdaten aus den Dateien weglassen",
   "workspace.warning.hideHint": "Agenten können sie dann weder sehen noch ändern. EngineCV behält sie.",
+  "workspace.warning.jobsHint": "Eine Datei pro Stelle in applications/, damit ein Agent Stellen lesen, ändern und hinzufügen kann. Die Dateien enthalten Firmen, Kontakte mit E-Mail und Telefon, Interview-Links, Notizen und Aufgaben, unabhängig von der Option oben. Sie können das später ändern.",
   "workspace.panel.hideOnNote": "Kontaktdaten fehlen nur in den Dateien. EngineCV und der Editor behalten sie. Agenten können sie nicht sehen oder ändern, auch nicht den Absenderblock eines eigenständigen Briefs.",
   "workspace.panel.hideConfirm": "Kontaktdaten werden aus allen Dateien im Ordner entfernt. EngineCV behält sie und der Editor zeigt sie weiter an, der Ordner stimmt für diese Felder also nicht mehr mit dem Editor überein. Fortfahren?",
   "workspace.panel.hideConfirmYes": "Weglassen",

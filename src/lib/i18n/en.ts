@@ -907,6 +907,7 @@ export const en: Translations = {
   "workspace.warning.body": "Your CV files contain your name, email, phone and address. If this folder is in a git repository or a cloud folder, those services can see them.",
   "workspace.warning.hide": "Leave contact details out of the files",
   "workspace.warning.hideHint": "Agents then cannot see or change them. EngineCV keeps them.",
+  "workspace.warning.jobsHint": "One file per job in applications/, so an agent can read, update and add jobs. Job files hold companies, contacts with their email and phone, interview links, notes and tasks, whatever the option above says. You can change this later.",
   "workspace.panel.hideOnNote": "Contact details are left out of the files only. EngineCV and the editor still keep them. Agents cannot see or change them, including a standalone letter's sender block.",
   "workspace.panel.hideConfirm": "Contact details will be removed from every file in the folder. EngineCV keeps them and the editor still shows them, so the folder will no longer match the editor for those fields. Continue?",
   "workspace.panel.hideConfirmYes": "Leave them out",

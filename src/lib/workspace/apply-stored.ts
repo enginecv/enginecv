@@ -10,7 +10,7 @@ import type { Resume } from "@/lib/schema";
 import type { Notice } from "@/lib/agent/authoring/notices";
 import { createCvCodec } from "./codecs/cv";
 import { applicationGuard, createApplicationCodec } from "./codecs/application";
-import { parseApplicationText } from "@/lib/jobs/file-format";
+import { parseNewApplicationText } from "@/lib/jobs/file-format";
 import { recordApplicationHistory } from "@/lib/jobs/history";
 import { jobApplicationSchema, type JobApplication } from "@/lib/jobs/schema";
 import type { DocReason } from "./types";
@@ -146,16 +146,18 @@ export async function applyFileToStoredApplication(docId: string, text: string, 
 }
 
 /**
- * Creates a tracked job from a file. Its id is kept, because recorded copies belong to that id; a file
- * whose id another job here already has is refused instead of being given a new one.
+ * Creates a tracked job from a file. It may give only company and role (an agent adding a job); the rest
+ * gets the values of a job created here, and a fresh id when it names none. A named id is kept, because
+ * recorded copies belong to that id; a file whose id another job here already has is refused instead of
+ * being given a new one.
  */
-export async function importApplicationFromText(text: string): Promise<ImportResult> {
-    const parsed = parseApplicationText(text);
+export async function importApplicationFromText(text: string, options: { now?: number } = {}): Promise<ImportResult> {
+    const parsed = parseNewApplicationText(text, { now: options.now ?? Date.now(), newId: createId });
     if (!parsed.ok) return { ok: false, reason: parsed.reason };
-    if (!parsed.id) return { ok: false, reason: { code: "invalid-field", detail: "id" } };
-    if (await db.jobApplications.get(parsed.id)) return { ok: false, reason: { code: "duplicate-id" } };
-    const application = jobApplicationSchema.safeParse({ ...parsed.application, id: parsed.id, revision: 1 });
+    const id = parsed.application.id;
+    if (await db.jobApplications.get(id)) return { ok: false, reason: { code: "duplicate-id" } };
+    const application = jobApplicationSchema.safeParse({ ...parsed.application, revision: 1 });
     if (!application.success) return { ok: false, reason: { code: "invalid-field" } };
     await db.jobApplications.add(application.data);
-    return { ok: true, id: parsed.id, notices: [] };
+    return { ok: true, id, notices: [] };
 }

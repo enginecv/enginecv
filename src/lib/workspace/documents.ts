@@ -5,7 +5,7 @@ import { classifyListing, type ConflictCopy } from "./scan";
 import type { DocKind, WorkspaceDocRecord } from "./types";
 import { patchDocRow } from "./workspace-store";
 import { parseLetterText } from "@/lib/letters/file-format";
-import { parseApplicationText } from "@/lib/jobs/file-format";
+import { parseNewApplicationText } from "@/lib/jobs/file-format";
 import { hashText } from "@/lib/workspace/hash";
 
 /**
@@ -50,8 +50,10 @@ function peekId(kind: DocKind, text: string): { id: string | null; valid: boolea
             return { id: parsed.ok ? parsed.id : null, valid: parsed.ok };
         }
         case "application": {
-            const parsed = parseApplicationText(text);
-            return { id: parsed.ok ? parsed.id : null, valid: parsed.ok && parsed.id !== null };
+            // Read as a new job would be, so a file an agent just added (no id, few fields) counts as usable. A
+            // tracked job's own file is still held to the whole record when the engine applies it.
+            const parsed = parseNewApplicationText(text, { now: 0, newId: () => "peek" });
+            return { id: parsed.ok ? parsed.id : null, valid: parsed.ok };
         }
     }
 }

@@ -30,6 +30,8 @@ const LETTER_DIR = "letters";
 
 export interface SetupOptions {
     hideContact: boolean;
+    /** Include the job tracker from the start (see `setIncludeJobs`). Its files are written by the first mirror, like documents created during setup. */
+    includeJobs?: boolean;
     now?: number;
     appVersion?: string;
 }
@@ -164,7 +166,7 @@ export async function runSetup(input: {
     const infoById = new Map(appDocs.map((info) => [info.id, info]));
     const rows = new Map<string, WorkspaceDocRecord>();
 
-    await saveWorkspace({ handle: input.handle, folderName: adapter.name, createdAt: now, formatVersion: 1, hideContact: options.hideContact, paused: false, changeSource: "poll" });
+    await saveWorkspace({ handle: input.handle, folderName: adapter.name, createdAt: now, formatVersion: 1, hideContact: options.hideContact, includeJobs: options.includeJobs === true, paused: false, changeSource: "poll" });
     for (const folder of [CV_DIR, LETTER_DIR, "exports", `${MACHINE_DIR}/requests`, `${MACHINE_DIR}/results`]) await adapter.writeText(folder, ".keep", "");
 
     const record = (docId: string, kind: DocKind, fileName: string | null, text: string | null, included: boolean) => {
