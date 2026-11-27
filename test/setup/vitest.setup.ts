@@ -80,3 +80,13 @@ Object.defineProperty(URL, "revokeObjectURL", {
     writable: true,
     value: vi.fn(),
 });
+
+// Node 25+ defines its own `localStorage`/`sessionStorage` globals (undefined without
+// `--localstorage-file`), and Vitest's jsdom environment skips globals that already
+// exist, so jsdom's storage never reaches the tests. Point both at jsdom's.
+const jsdomWindow = (globalThis as { jsdom?: { window: Window } }).jsdom?.window;
+if (jsdomWindow) {
+    for (const key of ["localStorage", "sessionStorage"] as const) {
+        Object.defineProperty(globalThis, key, { configurable: true, writable: true, value: jsdomWindow[key] });
+    }
+}
