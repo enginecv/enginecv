@@ -28,6 +28,7 @@ export const CRAWL_DISALLOWED_PATHS = [
     "/editor/",
     "/templates/",
     "/letters/",
+    "/signatures/",
     "/internal/",
     "/api/",
     "/r/",

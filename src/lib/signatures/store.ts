@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { createId } from "@/lib/id";
 import { loadCv } from "@/lib/letters/store";
 import type { Resume } from "@/lib/schema";
+import { contrastRatio } from "./color";
 import { detailsFromCv, linksFromCv } from "./resolve";
 import { DETAIL_KEYS, emailSignatureSchema, signatureLinkSchema, type DetailOverrides, type EmailSignature } from "./schema";
 
@@ -29,21 +30,10 @@ export async function listSignaturesForCv(cvId: string): Promise<EmailSignature[
     return (await db.emailSignatures.where("cvId").equals(cvId).toArray()).map((row) => emailSignatureSchema.parse(row));
 }
 
-/** WCAG contrast of a hex colour against white. */
-function contrastWithWhite(hex: string): number {
-    const value = Number.parseInt(hex.slice(1), 16);
-    const linear = [(value >> 16) & 255, (value >> 8) & 255, value & 255].map((channel) => {
-        const c = channel / 255;
-        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
-    return 1.05 / (luminance + 0.05);
-}
-
 /** The CV's accent when links in it stay readable on a white message; otherwise the default. */
 function accentFromCv(cv: Resume): string | undefined {
     const accent = cv.settings.colors.accent;
-    return /^#[0-9a-f]{6}$/i.test(accent) && contrastWithWhite(accent) >= 3 ? accent : undefined;
+    return /^#[0-9a-f]{6}$/i.test(accent) && contrastRatio(accent, "#ffffff") >= 3 ? accent : undefined;
 }
 
 /** A new signature: linked to `cvId`, or standalone without one. */

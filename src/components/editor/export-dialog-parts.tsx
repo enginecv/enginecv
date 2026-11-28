@@ -17,8 +17,8 @@ import { getKofiUrl } from "@/lib/support";
 /** Columns in the format picker; keep in sync with the grid-cols class in the frame. */
 export const FORMAT_GRID_COLUMNS = 4;
 
-export interface ExportFormatCard {
-    id: ResumeExportFormat;
+export interface ExportFormatCard<F extends string = ResumeExportFormat> {
+    id: F;
     icon: LucideIcon;
     label: string;
     description: string;
@@ -69,7 +69,7 @@ export function ExportNotice({ title, body, children, testId }: { title: string;
     );
 }
 
-export function ExportDialogFrame({
+export function ExportDialogFrame<F extends string = ResumeExportFormat>({
     dialogRef,
     onClose,
     formatCards,
@@ -78,22 +78,32 @@ export function ExportDialogFrame({
     exporting,
     exportingFormat,
     confirmLabel,
+    confirmText,
+    confirmIcon: ConfirmIcon = Download,
     confirmDisabled,
     onConfirm,
+    title,
+    subtitle,
     top,
     children,
 }: {
     dialogRef: RefObject<HTMLDivElement | null>;
     onClose: () => void;
-    formatCards: ExportFormatCard[];
-    selectedFormat: ResumeExportFormat;
-    onSelectFormat: (format: ResumeExportFormat) => void;
+    formatCards: ExportFormatCard<F>[];
+    selectedFormat: F;
+    onSelectFormat: (format: F) => void;
     exporting: boolean;
-    exportingFormat: ResumeExportFormat | null;
+    exportingFormat: F | null;
     /** The selected format's name, for "Export PDF". */
     confirmLabel: string;
+    /** The whole button text, where "Export …" does not fit (a copy action). */
+    confirmText?: string;
+    confirmIcon?: LucideIcon;
     confirmDisabled: boolean;
     onConfirm: () => void;
+    /** Heading and line under it; default to the CV export's. */
+    title?: string;
+    subtitle?: string;
     /** Extra entries above the format description (the CV adds its GitHub README and AI copy panels). */
     top?: ReactNode;
     /** The selected format's description, options, notices and errors. */
@@ -116,8 +126,8 @@ export function ExportDialogFrame({
                         <X className="h-4 w-4" />
                     </button>
 
-                    <h2 id="export-dialog-title" className="text-base font-semibold tracking-tight text-strong">{t("export.title")}</h2>
-                    <p className="mt-1 text-xs leading-relaxed text-mid">{t("export.subtitle")}</p>
+                    <h2 id="export-dialog-title" className="text-base font-semibold tracking-tight text-strong">{title ?? t("export.title")}</h2>
+                    <p className="mt-1 text-xs leading-relaxed text-mid">{subtitle ?? t("export.subtitle")}</p>
 
                     <div className="mt-4 grid grid-cols-4 gap-1 rounded-xl border border-edge bg-surface-2 p-1">
                         {formatCards.map((format, index) => {
@@ -179,8 +189,8 @@ export function ExportDialogFrame({
                             data-testid="export-confirm-button"
                             className="flex h-8 items-center gap-2 rounded-lg border border-accent/30 bg-accent/10 px-2.5 text-xs font-medium text-accent transition-colors hover:border-accent/50 hover:bg-accent/15 disabled:cursor-wait disabled:opacity-40"
                         >
-                            {exporting && exportingFormat === selectedFormat ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-                            {t("export.exportFormat", { format: confirmLabel })}
+                            {exporting && exportingFormat === selectedFormat ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ConfirmIcon className="h-3.5 w-3.5" />}
+                            {confirmText ?? t("export.exportFormat", { format: confirmLabel })}
                         </button>
                     </div>
                 </div>

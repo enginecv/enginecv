@@ -23,8 +23,14 @@ function isPermissionError(error: unknown): boolean {
  * before the first await: Safari drops the user gesture across async gaps.
  */
 export async function copyResumeToClipboard(model: DocumentModel, accentColor?: string): Promise<ClipboardResult> {
-    const plain = toPlainText(model);
-    const html = toHtmlFragment(model, accentColor);
+    return copyRichToClipboard(toHtmlFragment(model, accentColor), toPlainText(model));
+}
+
+/**
+ * Copies formatted HTML with its plain-text twin, so pasting into a rich editor (a mail app's
+ * signature box) keeps the formatting. Falls back to the plain text where rich copy is unavailable.
+ */
+export async function copyRichToClipboard(html: string, plain: string): Promise<ClipboardResult> {
     const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
 
     if (!clipboard) throw new ClipboardDeniedError();

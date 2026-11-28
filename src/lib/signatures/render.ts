@@ -1,6 +1,9 @@
 import type { ResolvedSignature } from "./resolve";
 import { displayUrl } from "./resolve";
+import { mixWithWhite } from "./color";
 import { SIGNATURE_FONTS } from "./schema";
+
+export { mixWithWhite };
 
 /**
  * Email HTML for a signature: tables and inline styles only, since mail apps drop <style> blocks,
@@ -18,13 +21,6 @@ export function escapeHtml(value: string): string {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
-}
-
-/** A hex colour mixed toward white, for secondary text that keeps the text colour's hue. */
-export function mixWithWhite(hex: string, amount: number): string {
-    const value = Number.parseInt(hex.slice(1), 16);
-    const channels = [(value >> 16) & 255, (value >> 8) & 255, value & 255].map((channel) => Math.round(channel + (255 - channel) * amount));
-    return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
 }
 
 function telHref(phone: string): string {

@@ -10,7 +10,7 @@ import { db } from "@/lib/db";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useResumeStore } from "@/lib/store";
 import {
-    ArrowLeft, FileText, Plus, Trash2, X, AlertTriangle, Search, Edit2, Check, Copy, Download, LayoutTemplate, Upload, Mail, Briefcase, ListFilter, Grid2X2, Grid3X3, LayoutGrid, Radiation, ShieldCheck, FolderSync, type LucideIcon,
+    ArrowLeft, PenLine, FileText, Plus, Trash2, X, AlertTriangle, Search, Edit2, Check, Copy, Download, LayoutTemplate, Upload, Mail, Briefcase, ListFilter, Grid2X2, Grid3X3, LayoutGrid, Radiation, ShieldCheck, FolderSync, type LucideIcon,
 } from "lucide-react";
 import { exportTemplateToJson, importTemplateFromJsonText } from "@/lib/templates/template-io";
 import { templateDocumentSchema, type TemplateDocument } from "@/lib/templates/template-schema";
@@ -30,6 +30,9 @@ import { LiveResumeThumbnail } from "@/components/dashboard/LiveResumeThumbnail"
 import { DashboardCard, LastUpdatedTooltipContent } from "@/components/dashboard/DashboardCard";
 import { DashboardTemplateCard } from "@/components/dashboard/DashboardTemplateCard";
 import { LettersTab } from "@/components/dashboard/LettersTab";
+import { SignaturesTab } from "@/components/signatures/SignaturesTab";
+import { dashboardTabSchema } from "@/lib/preferences/schema";
+import type { z } from "zod";
 import { NavSearch } from "@/components/dashboard/NavSearch";
 import { OPEN_WORKSPACE_ACTIVITY_EVENT } from "@/components/workspace/DocStateChip";
 import { DeleteDocumentDialog } from "@/components/workspace/DeleteDocumentDialog";
@@ -79,7 +82,7 @@ import { useClientPreferencesStore } from "@/lib/preferences/store";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
-type DashboardTab = "resumes" | "letters" | "jobs" | "templates";
+type DashboardTab = z.infer<typeof dashboardTabSchema>;
 
 // Example content and the picker load when someone opens it, not with the dashboard.
 const ExamplePickerDialog = dynamic(() => import("@/components/dashboard/ExamplePickerDialog"), { ssr: false });
@@ -1035,6 +1038,7 @@ function Dashboard() {
     }, [runStartLink]);
 
     const letterCount = useLiveQuery(() => db.coverLetters.count(), []);
+    const signatureCount = useLiveQuery(() => db.emailSignatures.count(), []);
     const activeJobCount = useLiveQuery(() => db.jobApplications.filter((job) => job.trashedAt === null && job.archivedAt === null && !isTerminalStage(job.stage)).count(), []);
     const letterCountsByCv = useLiveQuery(async () => {
         const counts: Record<string, number> = {};
@@ -1094,8 +1098,7 @@ function Dashboard() {
     const builtinTemplatePageData = paginate(filteredBuiltinTemplates, builtinTemplatePage, pageSize);
     const userTemplatePageData = paginate(filteredUserTemplates, userTemplatePage, pageSize);
 
-    const isValidTab = (value: string | null): value is DashboardTab =>
-        value === "resumes" || value === "letters" || value === "jobs" || value === "templates";
+    const isValidTab = (value: string | null): value is DashboardTab => dashboardTabSchema.safeParse(value).success;
     // A `?tab=` pin the user has since navigated away from. Production builds do
     // not re-render useSearchParams after the pin is removed from the URL (neither
     // router.replace nor history.replaceState), so the dismissal is tracked here
@@ -1185,6 +1188,7 @@ function Dashboard() {
         { id: "resumes", label: t("dashboard.tabResumes"), icon: FileText, count: resumeCount },
         { id: "letters", label: t("dashboard.tabCoverLetters"), icon: Mail, count: letterCount ?? 0 },
         { id: "jobs", label: t("dashboard.tabJobs"), icon: Briefcase, count: activeJobCount ?? 0 },
+        { id: "signatures", label: t("dashboard.tabSignatures"), icon: PenLine, count: signatureCount ?? 0 },
         { id: "templates", label: t("dashboard.tabTemplates"), icon: LayoutTemplate, count: userTemplates.length },
     ];
 
@@ -1508,6 +1512,15 @@ function Dashboard() {
                         {/* Job Tracker tab */}
                         {activeDashboardTab === "jobs" && (
                             <JobsTab
+                                navLead={<SidebarTrigger className="h-10 w-10 shrink-0 rounded-xl md:hidden" />}
+                                navTrail={<><ThemeToggle /><LanguageSwitcher compact /></>}
+                            />
+                        )}
+
+                        {/* Email Signatures tab */}
+                        {activeDashboardTab === "signatures" && (
+                            <SignaturesTab
+                                gridClass={GRID_DENSITY_CLASS[gridDensity]}
                                 navLead={<SidebarTrigger className="h-10 w-10 shrink-0 rounded-xl md:hidden" />}
                                 navTrail={<><ThemeToggle /><LanguageSwitcher compact /></>}
                             />

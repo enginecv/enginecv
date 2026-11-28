@@ -1,10 +1,11 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { Grid2X2, Grid3X3, LayoutGrid, Link2, Loader2, Mail, Plus } from "lucide-react";
+import { Grid2X2, Grid3X3, LayoutGrid, Link2, Mail, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { CvChoiceGrid, type CvChoice } from "@/components/letters/CvChoiceGrid";
+import type { CvChoice } from "@/components/letters/CvChoiceGrid";
+import { CvPickerDialog } from "./CvPickerDialog";
 import { RepointDialog } from "@/components/letters/RepointDialog";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { DeleteDocumentDialog } from "@/components/workspace/DeleteDocumentDialog";
@@ -13,7 +14,6 @@ import { useTrackerUsageNote } from "@/components/jobs/useTrackerUsage";
 import { retireBeforeDelete } from "@/lib/workspace/controller";
 import type { RetireChoice } from "@/lib/workspace/lifecycle";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { db } from "@/lib/db";
 import { useTranslation } from "@/lib/i18n";
 import type { LetterDocument } from "@/lib/letters/schema";
@@ -42,7 +42,6 @@ const groupKey = (group: LetterGroup) => (group.standalone ? "standalone" : (gro
 
 /** Stands in for the CV id of letters written without one, so they get a group of their own. */
 const STANDALONE_KEY = "__standalone__";
-const NO_CV = "__no-cv__";
 
 interface LetterGroup {
     cvId: string | null;
@@ -51,31 +50,6 @@ interface LetterGroup {
     resume?: Resume;
     title: string;
     letters: LetterDocument[];
-}
-
-function CvPickerDialog({ cvs, onPick, onClose, busy, error }: { cvs: CvOption[]; onPick: (cvId: string | null) => void; onClose: () => void; busy: boolean; error: boolean }) {
-    const { t } = useTranslation();
-    const ref = useDialogFocus<HTMLDivElement>(true, onClose);
-    const [cvId, setCvId] = useState(cvs[0]?.id ?? NO_CV);
-    const choices = useMemo<CvOption[]>(() => [...cvs, { id: NO_CV, label: t("dashboard.letters.pickNoCv"), detail: t("dashboard.letters.pickNoCvHint") }], [cvs, t]);
-    return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-surface-2/80 backdrop-blur-md" onClick={onClose} />
-            <div ref={ref} role="dialog" aria-modal="true" aria-label={t("dashboard.letters.pickCv")} className="glass-panel relative w-full max-w-2xl rounded-2xl p-6 shadow-2xl" data-testid="letters-cv-picker">
-                <h2 className="text-lg font-bold text-strong">{t("dashboard.letters.pickCv")}</h2>
-                <p className="mt-2 text-sm text-mid">{t("dashboard.letters.pickCvHint")}</p>
-                <CvChoiceGrid choices={choices} value={cvId} onChange={setCvId} name="letters-cv" testIdPrefix="letters-cv" />
-                {error && <p role="alert" className="mt-3 text-sm text-danger" data-testid="letters-cv-picker-error">{t("dashboard.letters.createError")}</p>}
-                <div className="mt-5 flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="rounded-xl border border-edge bg-surface-4 px-4 py-2 text-sm font-bold text-mid hover:border-faint hover:text-strong">{t("dashboard.cancel")}</button>
-                    <button type="button" disabled={busy || !cvId} onClick={() => onPick(cvId === NO_CV ? null : cvId)} data-testid="letters-cv-create" className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-surface-2 hover:bg-accent-soft disabled:opacity-60">
-                        {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                        {t("dashboard.letters.create")}
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
 }
 
 const DENSITY_ICONS = { large: LayoutGrid, normal: Grid2X2, compact: Grid3X3 } as const;
@@ -376,7 +350,17 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
                 </div>
             )}
 
-            {picking && <CvPickerDialog cvs={cvs} busy={busy} error={error !== null} onClose={() => { setPicking(false); setError(null); }} onPick={(cvId) => void create(cvId).then((created) => { if (created) setPicking(false); })} />}
+            {picking && (
+                <CvPickerDialog
+                    cvs={cvs}
+                    busy={busy}
+                    error={error !== null}
+                    testIdPrefix="letters-cv"
+                    copy={{ title: t("dashboard.letters.pickCv"), hint: t("dashboard.letters.pickCvHint"), noCv: t("dashboard.letters.pickNoCv"), noCvHint: t("dashboard.letters.pickNoCvHint"), create: t("dashboard.letters.create"), error: t("dashboard.letters.createError") }}
+                    onClose={() => { setPicking(false); setError(null); }}
+                    onPick={(cvId) => void create(cvId).then((created) => { if (created) setPicking(false); })}
+                />
+            )}
 
             {dialog && (
                 <RepointDialog

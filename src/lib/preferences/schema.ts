@@ -6,7 +6,7 @@ export const CLIENT_PREFERENCES_VERSION = 1 as const;
 
 export const themePreferenceSchema = z.enum(["light", "dark", "system"]);
 export const localePreferenceSchema = z.enum(["en", "bs", "de", "fr", "es"]);
-export const dashboardTabSchema = z.enum(["resumes", "letters", "jobs", "templates"]);
+export const dashboardTabSchema = z.enum(["resumes", "letters", "jobs", "signatures", "templates"]);
 export const dashboardDensitySchema = z.enum(["large", "normal", "compact"]);
 export const dashboardSortSchema = z.enum(["updated", "created", "name-asc", "name-desc"]);
 export const dashboardPageSizeSchema = z.enum(["12", "24", "48", "all"]);
