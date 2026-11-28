@@ -3,7 +3,7 @@ import path from "node:path";
 import { Globe } from "lucide-react";
 import { describe, expect, it } from "vitest";
 import { BRAND_ICONS } from "./brand-icons";
-import { allLinkIcons, EMAIL_ICON_STYLES, EMAIL_ICON_VERSION, linkIconComponent, linkIconKey, SOCIAL_ICON_MAP } from "./link-icons";
+import { allLinkIcons, EMAIL_ICON_SETS, EMAIL_ICON_VERSION, linkIconComponent, linkIconKey, SOCIAL_ICON_MAP } from "./link-icons";
 import { CUSTOM_ICON_LUCIDE_MAP } from "./lucide-icons";
 
 describe("link icons", () => {
@@ -40,7 +40,7 @@ describe("link icons", () => {
 });
 
 describe("hosted email icons", () => {
-    it.each(EMAIL_ICON_STYLES)("has a %s PNG for every icon (run scripts/generate-email-icons.ts after adding icons)", (style) => {
+    it.each([...EMAIL_ICON_SETS])("has a %s PNG for every icon (run scripts/generate-email-icons.ts after adding icons)", (style) => {
         const files = new Set(readdirSync(path.join(process.cwd(), "public", "email-icons", EMAIL_ICON_VERSION, style)));
         const missing = allLinkIcons().map((entry) => `${entry.key}.png`).filter((file) => !files.has(file));
         expect(missing).toEqual([]);

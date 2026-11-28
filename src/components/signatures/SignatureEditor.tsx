@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { Group, Panel } from "react-resizable-panels";
 import {
     DocumentTitleInput,
+    EditorTabs,
     EditorBackLink,
     EditorFrame,
     EditorHeader,
@@ -24,7 +25,10 @@ import { useTranslation } from "@/lib/i18n";
 import { renderSignatureHtml } from "@/lib/signatures/render";
 import { linkSignatureToCv, makeSignatureStandalone } from "@/lib/signatures/store";
 import { useSignature } from "@/lib/signatures/use-signature";
-import { DesignPane, DetailsPane, DisclaimerPane, ExtrasPane, LinksPane, SourcePane } from "./SignatureForm";
+import { DetailsPane, DisclaimerPane, ExtrasPane, LinksPane, SourcePane } from "./SignatureForm";
+import { DesignPane } from "./SignatureDesignPane";
+import { ThemeGallery } from "./ThemeGallery";
+import { applyTheme } from "@/lib/signatures/themes";
 import { SignatureExportDialog } from "./SignatureExportDialog";
 import { SignaturePreview } from "./SignaturePreview";
 
@@ -40,7 +44,18 @@ export function SignatureEditor({ signatureId }: { signatureId: string }) {
     const isMobileLayout = useEditorMobileLayout();
     const [pane, setPane] = useState<"edit" | "preview">("edit");
     const [exportOpen, setExportOpen] = useState(false);
+    // A new signature opens on the themes (the dashboard adds ?themes), so it starts from a designed look.
+    const [themesOpen, setThemesOpen] = useState(() => new URLSearchParams(window.location.search).has("themes"));
+    const closeThemes = () => {
+        setThemesOpen(false);
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("themes")) {
+            url.searchParams.delete("themes");
+            window.history.replaceState(window.history.state, "", url);
+        }
+    };
     const [busy, setBusy] = useState(false);
+    const [formTab, setFormTab] = useState<"content" | "design">("content");
     const [actionError, setActionError] = useState(false);
     const cvs = useLiveQuery(async () => (await db.resumes.toArray()).map((row) => ({ id: row.id as string, label: row.meta?.title?.trim() || row.basics?.name?.trim() || t("dashboard.untitled") })), [t]) ?? [];
     // What is copied links its icons on enginecv.app; the preview loads the same files from this site.
@@ -80,20 +95,33 @@ export function SignatureEditor({ signatureId }: { signatureId: string }) {
     };
 
     const form = (
-        <div className="h-full space-y-8 overflow-y-auto pb-10 pr-1" data-testid="signature-form">
-            {resolved?.cvMissing && (
-                <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-accent/30 bg-surface-4 px-4 py-3" data-testid="signature-cv-missing">
-                    <AlertTriangle className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-                    <p className="min-w-0 flex-1 basis-56 text-xs text-mid">{t("signatures.editor.cvMissing")}</p>
-                </div>
-            )}
-            {actionError && <p role="alert" className="text-sm text-danger">{t("signatures.editor.actionError")}</p>}
-            <SourcePane signature={signature} cvs={cvs} busy={busy} onSource={(cvId) => void changeSource(cvId)} />
-            {resolved && <DetailsPane signature={signature} cv={cv} resolved={resolved} onChange={update} />}
-            <LinksPane signature={signature} cv={cv} onChange={update} />
-            {resolved && <ExtrasPane signature={signature} resolved={resolved} onChange={update} />}
-            <DesignPane signature={signature} onChange={update} />
-            <DisclaimerPane signature={signature} onChange={update} />
+        <div className="flex h-full flex-col gap-4" data-testid="signature-form">
+            <EditorTabs
+                tabs={[{ id: "content", label: t("signatures.tab.content") }, { id: "design", label: t("signatures.tab.design") }]}
+                active={formTab}
+                onChange={setFormTab}
+                testIdPrefix="signature-tab"
+            />
+            <div className="min-h-0 flex-1 space-y-8 overflow-y-auto pb-10 pr-1">
+                {formTab === "content" ? (
+                    <>
+                        {resolved?.cvMissing && (
+                            <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-accent/30 bg-surface-4 px-4 py-3" data-testid="signature-cv-missing">
+                                <AlertTriangle className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                                <p className="min-w-0 flex-1 basis-56 text-xs text-mid">{t("signatures.editor.cvMissing")}</p>
+                            </div>
+                        )}
+                        {actionError && <p role="alert" className="text-sm text-danger">{t("signatures.editor.actionError")}</p>}
+                        <SourcePane signature={signature} cvs={cvs} busy={busy} onSource={(cvId) => void changeSource(cvId)} />
+                        {resolved && <DetailsPane signature={signature} cv={cv} resolved={resolved} onChange={update} />}
+                        <LinksPane signature={signature} cv={cv} onChange={update} />
+                        {resolved && <ExtrasPane signature={signature} resolved={resolved} onChange={update} />}
+                        <DisclaimerPane signature={signature} onChange={update} />
+                    </>
+                ) : (
+                    <DesignPane signature={signature} onChange={update} onBrowseThemes={() => setThemesOpen(true)} />
+                )}
+            </div>
         </div>
     );
 
@@ -182,6 +210,17 @@ export function SignatureEditor({ signatureId }: { signatureId: string }) {
                 </MobilePaneBar>
             )}
 
+            {themesOpen && (
+                <ThemeGallery
+                    signature={signature}
+                    cv={cv}
+                    onClose={closeThemes}
+                    onPick={(themeId) => {
+                        update((current) => ({ ...current, design: applyTheme(current.design, themeId) }));
+                        closeThemes();
+                    }}
+                />
+            )}
             {resolved && exportOpen && <SignatureExportDialog onClose={() => setExportOpen(false)} resolved={resolved} html={html} title={displayTitle} />}
         </EditorFrame>
     );

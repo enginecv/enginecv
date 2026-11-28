@@ -199,3 +199,33 @@ export function MobilePaneButton({ active, onClick, icon, label, testId }: { act
         </button>
     );
 }
+
+/** The tabs at the top of an editor's side panel (the CV's Content / Customize / JSON). */
+export function EditorTabs<T extends string>({ tabs, active, onChange, testIdPrefix }: {
+    tabs: readonly { id: T; label: string }[];
+    active: T;
+    onChange: (tab: T) => void;
+    testIdPrefix: string;
+}) {
+    return (
+        <div className="grid shrink-0 gap-2 rounded-[0.875rem] border border-edge bg-surface-1 p-1.5" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+            {tabs.map((tab) => {
+                const isActive = tab.id === active;
+                return (
+                    <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => onChange(tab.id)}
+                        data-testid={`${testIdPrefix}-${tab.id}`}
+                        aria-label={tab.label}
+                        data-state={isActive ? "active" : "inactive"}
+                        aria-pressed={isActive}
+                        className={cn("min-w-0 rounded-xl py-2 text-sm font-medium transition-all duration-200", isActive ? "bg-edge text-strong shadow-sm" : "text-faint hover:text-strong")}
+                    >
+                        <span className="block truncate">{tab.label}</span>
+                    </button>
+                );
+            })}
+        </div>
+    );
+}

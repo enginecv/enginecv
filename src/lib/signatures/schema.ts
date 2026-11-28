@@ -1,14 +1,11 @@
 import { z } from "zod";
 import { createId } from "@/lib/id";
-import { EMAIL_ICON_STYLES } from "@/lib/icons/link-icons";
+import { migrateDesign, signatureDesignSchema } from "./design";
 
 /**
  * An email signature is its own document. One linked to a CV reads its contact details from that CV
  * (each can be overridden or hidden); a standalone one holds its own. A person can keep several.
  */
-
-export const SIGNATURE_LAYOUTS = ["classic", "sidebar", "compact"] as const;
-export type SignatureLayout = (typeof SIGNATURE_LAYOUTS)[number];
 
 /**
  * Fonts every mail app has, with the stacks the signature is written with. Other fonts (the app's own
@@ -24,19 +21,6 @@ export const EMAIL_SAFE_FONTS: Record<string, string> = {
     "Times New Roman": "'Times New Roman', Times, serif",
     "Courier New": "'Courier New', Courier, monospace",
 };
-
-/** Font keys stored before signatures shared the app's font picker. */
-const LEGACY_FONT_KEYS: Record<string, string> = {
-    arial: "Arial", verdana: "Verdana", tahoma: "Tahoma", trebuchet: "Trebuchet MS",
-    georgia: "Georgia", times: "Times New Roman", courier: "Courier New",
-};
-
-export const IMAGE_SHAPES = ["circle", "rounded", "square"] as const;
-export type ImageShape = (typeof IMAGE_SHAPES)[number];
-
-/** How links show: their icons (images hosted on enginecv.app), their names, or both. */
-export const LINK_STYLES = ["icons", "text", "both"] as const;
-export type LinkStyle = (typeof LINK_STYLES)[number];
 
 /** The contact details a signature shows, in the order they are edited. */
 export const DETAIL_KEYS = ["name", "title", "company", "phone", "email", "website", "address"] as const;
@@ -78,22 +62,10 @@ export const signatureLinkSchema = z.preprocess(
 );
 export type SignatureLink = z.infer<typeof signatureLinkSchema>;
 
-const HEX = /^#[0-9a-f]{6}$/i;
+export { signatureDesignSchema, type SignatureDesign } from "./design";
 
-export const signatureDesignSchema = z.object({
-    layout: z.enum(SIGNATURE_LAYOUTS).default("classic"),
-    /** A font family name, from the app's shared font picker. */
-    font: z.preprocess((value) => (typeof value === "string" ? LEGACY_FONT_KEYS[value] ?? value : value), z.string().trim().min(1).max(80)).default("Arial"),
-    /** Body text size in px; the name is drawn larger. */
-    fontSize: z.number().int().min(11).max(16).default(13),
-    textColor: z.string().regex(HEX).default("#1f2933"),
-    accentColor: z.string().regex(HEX).default("#2563eb"),
-    imageShape: z.enum(IMAGE_SHAPES).default("circle"),
-    linkStyle: z.enum(LINK_STYLES).default("icons"),
-    /** Which set the link icons come from (see EMAIL_ICON_STYLES). */
-    iconStyle: z.enum(EMAIL_ICON_STYLES).default("brand"),
-});
-export type SignatureDesign = z.infer<typeof signatureDesignSchema>;
+export const BUTTON_KINDS = ["url", "email", "phone"] as const;
+export type ButtonKind = (typeof BUTTON_KINDS)[number];
 
 export const emailSignatureSchema = z
     .object({
@@ -113,19 +85,11 @@ export const emailSignatureSchema = z
         bannerUrl: z.string().default(""),
         /** Where the banner leads when clicked. */
         bannerHref: z.string().default(""),
-        button: z.object({ label: z.string().default(""), url: z.string().default("") }).default({ label: "", url: "" }),
+        /** A call to action: a link, an email address or a phone number, by `kind`. */
+        button: z.object({ kind: z.enum(BUTTON_KINDS).default("url"), label: z.string().default(""), url: z.string().default("") }).prefault({}),
         /** Plain text, shown small under the signature. */
         disclaimer: z.string().default(""),
-        design: signatureDesignSchema.default({
-            layout: "classic",
-            font: "Arial",
-            fontSize: 13,
-            textColor: "#1f2933",
-            accentColor: "#2563eb",
-            imageShape: "circle",
-            linkStyle: "icons",
-            iconStyle: "brand",
-        }),
+        design: z.preprocess(migrateDesign, signatureDesignSchema).prefault({}),
         createdAt: z.number().default(() => Date.now()),
         updatedAt: z.number().default(() => Date.now()),
     })

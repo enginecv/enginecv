@@ -53,15 +53,20 @@ export const EMAIL_ICON_VERSION = "v1";
 export const EMAIL_ICON_SIZE = 24;
 
 /**
- * The looks the icon images come in, each a full set: on the brand colour, a dark glyph alone, or a
- * white glyph on a slate circle (readable on light and dark backgrounds).
+ * The icon images come in every colour and shape, each a full set in its own folder
+ * (`<colour>-<shape>`). Brand: the brand's colour; mono: slate; light: white, for dark cards. With a
+ * shape the glyph is white on it (dark on light); with none the glyph itself takes the colour (dark
+ * grey for mono).
  */
-export const EMAIL_ICON_STYLES = ["brand", "monochrome", "monochrome-circle"] as const;
-export type EmailIconStyle = (typeof EMAIL_ICON_STYLES)[number];
+export const EMAIL_ICON_COLORS = ["brand", "mono", "light"] as const;
+export type EmailIconColor = (typeof EMAIL_ICON_COLORS)[number];
+export const EMAIL_ICON_SHAPES = ["circle", "rounded", "square", "none"] as const;
+export type EmailIconShape = (typeof EMAIL_ICON_SHAPES)[number];
+export const EMAIL_ICON_SETS = EMAIL_ICON_COLORS.flatMap((color) => EMAIL_ICON_SHAPES.map((shape) => `${color}-${shape}` as const));
 
 /** The address of a link's icon image, under `origin` (enginecv.app in what is copied). */
-export function emailIconUrl(origin: string, key: string, style: EmailIconStyle = "brand"): string {
-    return `${origin.replace(/\/$/, "")}/email-icons/${EMAIL_ICON_VERSION}/${style}/${key}.png`;
+export function emailIconUrl(origin: string, key: string, color: EmailIconColor = "brand", shape: EmailIconShape = "circle"): string {
+    return `${origin.replace(/\/$/, "")}/email-icons/${EMAIL_ICON_VERSION}/${color}-${shape}/${key}.png`;
 }
 
 const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

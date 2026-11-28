@@ -26,7 +26,8 @@ describe("SignaturesTab", () => {
         await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
         const [created] = await listSignatures();
         expect(created).toMatchObject({ standalone: true, cvId: null });
-        expect(push).toHaveBeenCalledWith(`/signatures/${created.id}`);
+        // A new signature opens on the theme gallery.
+        expect(push).toHaveBeenCalledWith(`/signatures/${created.id}?themes`);
     });
 
     it("asks which CV to follow, and creates one linked to it", async () => {

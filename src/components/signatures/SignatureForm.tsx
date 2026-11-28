@@ -5,26 +5,11 @@ import { getCustomLinkIcon } from "@/components/editor/preview/preview-constants
 import { CustomLinkInput, DetailCard, SocialLinkAdder, type CustomLink } from "@/components/links/LinkEditing";
 import { arrayMove, SortableList } from "@/components/ui/sortable";
 import { PaneSection, SelectField, TextAreaField, TextField } from "@/components/letters/fields";
-import { FontPicker } from "@/components/fonts/FontPicker";
-import { ColorSwatch } from "@/components/ui/color-swatch";
-import { RangeSlider } from "@/components/ui/range-slider";
 import { SelectField as UiSelectField } from "@/components/ui/select";
 import { useTranslation } from "@/lib/i18n";
 import { createId } from "@/lib/id";
-import { EMAIL_ICON_STYLES } from "@/lib/icons/link-icons";
-import { fontStackFor } from "@/lib/signatures/render";
 import { detailsFromCv, linksFromCv, type ResolvedSignature } from "@/lib/signatures/resolve";
-import {
-    DETAIL_KEYS,
-    IMAGE_SHAPES,
-    LINK_STYLES,
-    EMAIL_SAFE_FONTS,
-    SIGNATURE_LAYOUTS,
-    type DetailKey,
-    type EmailSignature,
-    type SignatureDesign,
-    type SignatureLayout,
-} from "@/lib/signatures/schema";
+import { BUTTON_KINDS, DETAIL_KEYS, type DetailKey, type EmailSignature } from "@/lib/signatures/schema";
 import type { Resume } from "@/lib/schema";
 import { cn } from "@/lib/utils";
 
@@ -235,16 +220,6 @@ export function ExtrasPane({ signature, resolved, onChange }: { signature: Email
                 <TextField label={t("signatures.image.url")} value={signature.imageUrl} placeholder={t("signatures.urlPlaceholder")} testId="signature-image-url" onChange={(imageUrl: string) => set({ imageUrl })} />
                 <ImageAddressNote value={signature.imageUrl} accepted={resolved.imageUrl} />
             </div>
-            {resolved.imageUrl && (
-                <SelectField
-                    id="signature-image-shape"
-                    label={t("signatures.image.shape")}
-                    value={signature.design.imageShape}
-                    testId="signature-image-shape"
-                    onChange={(imageShape) => set({ design: { ...signature.design, imageShape: imageShape as SignatureDesign["imageShape"] } })}
-                    options={IMAGE_SHAPES.map((shape) => ({ value: shape, label: t(`signatures.image.shape.${shape}`) }))}
-                />
-            )}
             <div className="space-y-1.5">
                 <TextField label={t("signatures.banner.url")} value={signature.bannerUrl} placeholder={t("signatures.urlPlaceholder")} testId="signature-banner-url" onChange={(bannerUrl: string) => set({ bannerUrl })} />
                 <ImageAddressNote value={signature.bannerUrl} accepted={resolved.bannerUrl} />
@@ -252,109 +227,23 @@ export function ExtrasPane({ signature, resolved, onChange }: { signature: Email
             {resolved.bannerUrl && (
                 <TextField label={t("signatures.banner.href")} value={signature.bannerHref} placeholder={t("signatures.urlPlaceholder")} testId="signature-banner-href" onChange={(bannerHref: string) => set({ bannerHref })} />
             )}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <TextField label={t("signatures.button.label")} value={signature.button.label} placeholder={t("signatures.button.placeholder")} testId="signature-button-label" onChange={(label: string) => set({ button: { ...signature.button, label } })} />
-                <TextField label={t("signatures.button.url")} value={signature.button.url} placeholder={t("signatures.urlPlaceholder")} testId="signature-button-url" onChange={(url: string) => set({ button: { ...signature.button, url } })} />
-            </div>
-        </PaneSection>
-    );
-}
-
-/** A small drawing of each layout, so the choice is visual rather than a name to guess at. */
-function LayoutSketch({ layout }: { layout: SignatureLayout }) {
-    const line = (width: string, strong = false) => <span className={cn("block h-1 rounded-full", strong ? "bg-strong/70" : "bg-faint/50")} style={{ width }} />;
-    if (layout === "compact") {
-        return <span className="flex h-full items-center gap-1">{line("30%", true)}<span className="h-2 w-px bg-accent" />{line("25%")}<span className="h-2 w-px bg-accent" />{line("25%")}</span>;
-    }
-    if (layout === "sidebar") {
-        return (
-            <span className="flex h-full items-center gap-1.5">
-                <span className="h-6 w-6 shrink-0 rounded-full bg-faint/40" />
-                <span className="h-8 w-0.5 shrink-0 bg-accent" />
-                <span className="flex flex-1 flex-col gap-1">{line("70%", true)}{line("50%")}{line("80%")}</span>
-            </span>
-        );
-    }
-    return <span className="flex h-full flex-col justify-center gap-1">{line("60%", true)}{line("45%")}<span className="block h-0.5 w-3 bg-accent" />{line("80%")}</span>;
-}
-
-export function DesignPane({ signature, onChange }: { signature: EmailSignature; onChange: Update }) {
-    const { t } = useTranslation();
-    const design = signature.design;
-    const setDesign = (patch: Partial<SignatureDesign>) => onChange((current) => ({ ...current, design: { ...current.design, ...patch } }));
-    return (
-        <PaneSection title={t("signatures.section.design")} testId="signature-design-pane">
-            <div role="radiogroup" aria-label={t("signatures.design.layout")} className="grid grid-cols-3 gap-2">
-                {SIGNATURE_LAYOUTS.map((layout) => {
-                    const active = design.layout === layout;
-                    return (
-                        <button
-                            key={layout}
-                            type="button"
-                            role="radio"
-                            aria-checked={active}
-                            onClick={() => setDesign({ layout })}
-                            data-testid={`signature-layout-${layout}`}
-                            className={cn(
-                                "flex flex-col gap-2 rounded-xl border p-2.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
-                                active ? "border-accent bg-accent/5" : "border-edge bg-surface-1 hover:border-faint",
-                            )}
-                        >
-                            <span className="h-10 rounded-md bg-surface-4 px-2" aria-hidden="true"><LayoutSketch layout={layout} /></span>
-                            <span className={cn("text-xs font-medium", active ? "text-strong" : "text-mid")}>{t(`signatures.layout.${layout}`)}</span>
-                        </button>
-                    );
-                })}
-            </div>
-            <SelectField
-                id="signature-link-style"
-                label={t("signatures.design.linkStyle")}
-                value={design.linkStyle}
-                testId="signature-link-style"
-                onChange={(linkStyle) => setDesign({ linkStyle: linkStyle as SignatureDesign["linkStyle"] })}
-                options={LINK_STYLES.map((style) => ({ value: style, label: t(`signatures.design.linkStyle.${style}`) }))}
-                hint={design.linkStyle !== "text" ? <p className="text-xs text-faint">{t("signatures.design.iconsHint")}</p> : undefined}
-            />
-            {design.linkStyle !== "text" && (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <SelectField
-                    id="signature-icon-style"
-                    label={t("signatures.design.iconStyle")}
-                    value={design.iconStyle}
-                    testId="signature-icon-style"
-                    onChange={(iconStyle) => setDesign({ iconStyle: iconStyle as SignatureDesign["iconStyle"] })}
-                    options={EMAIL_ICON_STYLES.map((style) => ({ value: style, label: t(`signatures.design.iconStyle.${style}`) }))}
+                    id="signature-button-kind"
+                    label={t("signatures.button.kind")}
+                    value={signature.button.kind}
+                    testId="signature-button-kind"
+                    onChange={(kind) => set({ button: { ...signature.button, kind: kind as EmailSignature["button"]["kind"] } })}
+                    options={BUTTON_KINDS.map((kind) => ({ value: kind, label: t(`signatures.button.kind.${kind}`) }))}
                 />
-            )}
-            <div className="space-y-2" data-testid="signature-font">
-                <span className="block text-[11px] font-medium uppercase tracking-wider text-faint">{t("signatures.design.font")}</span>
-                <FontPicker
-                    value={design.font}
-                    onChange={(font) => setDesign({ font })}
-                    groups={[{ label: t("signatures.design.mailSafeFonts"), fonts: Object.entries(EMAIL_SAFE_FONTS).map(([name, family]) => ({ name, family })) }]}
+                <TextField label={t("signatures.button.label")} value={signature.button.label} placeholder={t("signatures.button.placeholder")} testId="signature-button-label" onChange={(label: string) => set({ button: { ...signature.button, label } })} />
+                <TextField
+                    label={t(`signatures.button.target.${signature.button.kind}`)}
+                    value={signature.button.url}
+                    placeholder={signature.button.kind === "url" ? t("signatures.urlPlaceholder") : signature.button.kind === "email" ? t("signatures.button.emailPlaceholder") : t("signatures.button.phonePlaceholder")}
+                    testId="signature-button-url"
+                    onChange={(url: string) => set({ button: { ...signature.button, url } })}
                 />
-                <p className="text-xs text-faint" data-testid="signature-font-note">
-                    {EMAIL_SAFE_FONTS[design.font]
-                        ? t("signatures.design.fontHint")
-                        : t("signatures.design.fontFallback", { font: design.font, fallback: fontStackFor(design.font).split(",")[1]?.replace(/'/g, "").trim() ?? "Arial" })}
-                </p>
-            </div>
-            <div className="space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-faint">
-                    <span>{t("signatures.design.size")}</span>
-                    <span className="normal-case tracking-normal">{design.fontSize}px</span>
-                </div>
-                <RangeSlider aria-label={t("signatures.design.size")} min={11} max={16} step={1} value={design.fontSize} onChange={(event) => setDesign({ fontSize: Number(event.target.value) })} data-testid="signature-font-size" />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-                {(["textColor", "accentColor"] as const).map((key) => (
-                    <div key={key} className="space-y-2">
-                        <span className="block text-[11px] font-medium uppercase tracking-wider text-faint">{t(`signatures.design.${key}`)}</span>
-                        <div className="flex items-center gap-2">
-                            <ColorSwatch label={t(`signatures.design.${key}`)} value={design[key]} onChange={(value) => setDesign({ [key]: value })} testId={`signature-${key}`} />
-                            <span className="text-xs uppercase text-faint">{design[key]}</span>
-                        </div>
-                    </div>
-                ))}
             </div>
         </PaneSection>
     );

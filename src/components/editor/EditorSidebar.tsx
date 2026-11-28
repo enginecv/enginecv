@@ -1030,6 +1030,7 @@ import { Mail, Phone, MapPin, Edit2 } from "lucide-react";
 import { CustomizeSidebar } from "./CustomizeSidebar";
 import { ChoiceInput } from "@/components/ui/choice-input";
 import { CustomLinkInput, DetailCard, SocialLinkAdder, type CustomLink } from "@/components/links/LinkEditing";
+import { EditorTabs } from "@/components/editor/shell/EditorShell";
 
 type ContentSectionDef = ContentSectionDefinition & {
     title: string;
@@ -3042,11 +3043,16 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
     };
 
     const renderSidebarTabs = () => (
-        <div className="grid grid-cols-3 gap-2 bg-surface-1 p-1.5 rounded-[0.875rem] shrink-0 border border-edge">
-            {renderSidebarTabButton("content")}
-            {renderSidebarTabButton("customize")}
-            {renderSidebarTabButton("json")}
-        </div>
+        <EditorTabs
+            tabs={[
+                { id: "content", label: t("editor.contentTab") },
+                { id: "customize", label: t("editor.customizeTab") },
+                { id: "json", label: t("jsonEditor.tab") },
+            ]}
+            active={activeTab}
+            onChange={switchSidebarTab}
+            testIdPrefix="sidebar-tab"
+        />
     );
 
     const mobileFooter = onMobilePreview ? (

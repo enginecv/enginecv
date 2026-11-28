@@ -110,4 +110,26 @@ describe("SignatureEditor", () => {
         await waitFor(async () => expect(await getSignature(signature.id)).toMatchObject({ cvId: null, standalone: true, detailOverrides: { name: "Amina Hodzic" } }));
         await waitFor(() => expect(previewHtml()).toContain("Amina Hodzic"));
     });
+    it("applies a theme from the gallery and keeps the details", async () => {
+        const signature = await openEditor();
+        fireEvent.click(screen.getByTestId("signature-tab-design"));
+        fireEvent.click(screen.getByTestId("signature-browse-themes"));
+        const gallery = await screen.findByTestId("signature-theme-gallery");
+        fireEvent.click(within(gallery).getByTestId("signature-theme-midnight"));
+        await waitFor(() => expect(screen.queryByTestId("signature-theme-gallery")).toBeNull());
+        await waitFor(() => expect(previewHtml()).toContain('bgcolor="#111827"'));
+        expect(previewHtml()).toContain("Amina Hodzic");
+        await waitFor(async () => expect((await getSignature(signature.id))?.design).toMatchObject({ theme: "midnight", columns: 2 }), { timeout: 4000 });
+    });
+
+    it("hides a block, and moves one to the second column", async () => {
+        await openEditor();
+        fireEvent.click(screen.getByTestId("signature-tab-design"));
+        fireEvent.click(screen.getByTestId("signature-block-details-toggle"));
+        await waitFor(() => expect(previewHtml()).not.toContain("mailto:amina@example.com"));
+        fireEvent.click(screen.getByTestId("signature-block-details-toggle"));
+        fireEvent.click(screen.getByTestId("signature-columns-2"));
+        fireEvent.click(await screen.findByTestId("signature-block-details-right"));
+        await waitFor(() => expect(previewHtml().split("<td valign=")).toHaveLength(3));
+    });
 });

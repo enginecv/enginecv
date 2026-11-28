@@ -106,7 +106,12 @@ export function resolveSignature(signature: EmailSignature, cv: Pick<Resume, "ba
         .map((link) => ({ label: link.label.trim() || link.name.trim() || displayUrl(link.url), href: safeHref(link.url), name: link.name, icon: link.icon }))
         .filter((link) => link.href);
 
-    const buttonHref = safeHref(signature.button.url);
+    const target = signature.button.url.trim();
+    const buttonHref = signature.button.kind === "email"
+        ? (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(target) ? `mailto:${target}` : "")
+        : signature.button.kind === "phone"
+            ? (/\d/.test(target) ? `tel:${target.replace(/[^\d+]/g, "")}` : "")
+            : safeHref(target);
     return {
         details,
         sources,

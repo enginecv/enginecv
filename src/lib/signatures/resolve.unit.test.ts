@@ -50,7 +50,7 @@ describe("resolveSignature", () => {
             links: [{ id: "l1", name: "Website", label: "x", url: "javascript:alert(1)", icon: "auto" }],
             imageUrl: "data:image/png;base64,AAAA",
             bannerUrl: "http://example.com/banner.png",
-            button: { label: "Book a call", url: "javascript:alert(1)" },
+            button: { kind: "url", label: "Book a call", url: "javascript:alert(1)" },
         }), makeCv());
         expect(resolved.links).toEqual([]);
         expect(resolved.imageUrl).toBe("");

@@ -23,7 +23,7 @@ export function SignaturePreview({ resolved, html }: { resolved: ResolvedSignatu
     const darkBackground = "#1f1f1f";
     const hardToRead = dark && [resolved.design.textColor, resolved.design.accentColor].some((color) => contrastRatio(color, darkBackground) < 3);
     // Plain dark-grey icons vanish on a dark background; the circled ones do not.
-    const iconsHidden = dark && resolved.links.length > 0 && resolved.design.linkStyle !== "text" && resolved.design.iconStyle === "monochrome";
+    const iconsHidden = dark && resolved.links.length > 0 && resolved.design.links.style !== "text" && resolved.design.links.iconColor === "mono" && resolved.design.links.iconShape === "none";
 
     return (
         <div className="flex h-full flex-col overflow-y-auto" data-testid="signature-preview">

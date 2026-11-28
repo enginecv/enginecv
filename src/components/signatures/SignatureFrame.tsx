@@ -38,7 +38,7 @@ export function SignatureFrame({ html, background = "#ffffff", title, className,
         return () => observer?.disconnect();
     }, [measure]);
 
-    const doc = `<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><base target="_blank"><style>html,body{margin:0;padding:0;background:${background};}${interactive ? "" : "a{pointer-events:none;}"}</style></head><body>${html}</body></html>`;
+    const doc = `<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><base target="_blank"><style>html,body{margin:0;padding:0;background:${background};}${interactive ? "" : "html,body{overflow:hidden;}a{pointer-events:none;}"}</style></head><body>${html}</body></html>`;
 
     return (
         <iframe

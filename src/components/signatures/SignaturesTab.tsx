@@ -86,7 +86,7 @@ export function SignaturesTab({ gridClass = "grid-cols-1 md:grid-cols-2 xl:grid-
         setError(false);
         try {
             const signature = await createSignature({ cvId });
-            router.push(`/signatures/${signature.id}`);
+            router.push(`/signatures/${signature.id}?themes`);
             return true;
         } catch (cause) {
             console.error("[EngineCV] Could not create an email signature.", cause);

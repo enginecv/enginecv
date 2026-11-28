@@ -22,7 +22,7 @@ export interface CustomLink {
 }
 
 /** A card in a reorderable list: drag handle and title, move up and down, and remove when allowed. */
-export function DetailCard({ label, index, count, itemProps, handleProps, isDragging, onMove, onRemove, testId, dragTestId, children }: {
+export function DetailCard({ label, index, count, itemProps, handleProps, isDragging, onMove, onRemove, actions, muted = false, testId, dragTestId, children }: {
     label: string;
     index: number;
     count: number;
@@ -32,9 +32,13 @@ export function DetailCard({ label, index, count, itemProps, handleProps, isDrag
     onMove: (direction: "up" | "down") => void;
     /** Omitted for an entry that cannot be removed. */
     onRemove?: () => void;
+    /** More buttons before the move buttons (a signature block's column and visibility). */
+    actions?: ReactNode;
+    /** Dims the title, for an entry that is hidden. */
+    muted?: boolean;
     testId?: string;
     dragTestId?: string;
-    children: ReactNode;
+    children?: ReactNode;
 }) {
     const { t } = useTranslation();
     const moveButton = "w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center";
@@ -44,7 +48,7 @@ export function DetailCard({ label, index, count, itemProps, handleProps, isDrag
             data-testid={testId}
             className={`bg-surface-1 border rounded-xl p-3 hover:border-faint transition-colors ${isDragging ? "border-accent shadow-lg" : "border-edge"} [&_input]:select-text [&_textarea]:select-text [&_input]:caret-accent [&_textarea]:caret-accent`}
         >
-            <div className="flex items-center justify-between gap-2 mb-3">
+            <div className={`flex items-center justify-between gap-2 ${children ? "mb-3" : ""}`}>
                 <div className="flex items-center min-w-0 gap-2">
                     <button
                         type="button"
@@ -58,9 +62,10 @@ export function DetailCard({ label, index, count, itemProps, handleProps, isDrag
                             {Array.from({ length: 6 }).map((_, dot) => <span key={dot} className="w-[2px] h-[2px] rounded-full bg-current" />)}
                         </span>
                     </button>
-                    <span className="text-sm text-strong/90 truncate">{label}</span>
+                    <span className={`text-sm truncate ${muted ? "text-faint line-through" : "text-strong/90"}`}>{label}</span>
                 </div>
                 <div className="flex items-center gap-1">
+                    {actions}
                     <button type="button" onClick={() => onMove("up")} disabled={index === 0} aria-label={t("editor.moveUp")} className={moveButton}>
                         <ChevronUp className="w-3.5 h-3.5" />
                     </button>
