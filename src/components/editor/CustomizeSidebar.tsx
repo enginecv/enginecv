@@ -35,6 +35,9 @@ import {
     type DesignElementType,
     type DesignObjectFit,
 } from "@/lib/design";
+import { ColorSwatch } from "@/components/ui/color-swatch";
+import { ChoiceInput } from "@/components/ui/choice-input";
+import { RangeSlider } from "@/components/ui/range-slider";
 
 // ---------------------------------------------------
 // Reusable TextStyleToolbar (weight/italic/underline/strikethrough + capitalization)
@@ -1039,16 +1042,7 @@ function BorderEditor({
                     >
                         {t("customize.inheritAccent")}
                     </button>
-                    <div className="relative">
-                        <div className="w-7 h-7 rounded-lg border border-edge cursor-pointer" style={{ backgroundColor: showColor }} />
-                        <input
-                            type="color"
-                            value={showColor}
-                            onInput={(e) => onChange({ color: (e.target as HTMLInputElement).value })}
-                            onChange={(e) => onChange({ color: e.target.value })}
-                            className="absolute inset-0 opacity-0 cursor-pointer"
-                        />
-                    </div>
+                    <ColorSwatch label={t("customize.borderColor")} value={border.color} shown={showColor} onChange={(color) => onChange({ color })} />
                 </div>
             </div>
             <div>
@@ -1565,38 +1559,36 @@ function CompactColorInput({
     onChange,
     allowTransparent,
     transparentLabel,
+    shown,
 }: {
     label: string;
     value: string;
     onChange: (value: string) => void;
+    /** Offers a button that clears the colour (to transparent, or to an inherited one). */
     allowTransparent?: boolean;
+    /** The clear button's label. Defaults to "Transparent". */
     transparentLabel?: string;
+    /** The colour shown while cleared, when clearing inherits one (the accent). */
+    shown?: string;
 }) {
     const { t } = useTranslation();
+    const clearLabel = transparentLabel || t("customize.transparent");
     return (
         <div className="space-y-2">
-            <label className="text-xs font-semibold text-strong/90 block">{label}</label>
+            <span className="text-xs font-semibold text-strong/90 block">{label}</span>
             <div className="flex items-center gap-2">
                 {allowTransparent && (
                     <button
                         type="button"
                         onClick={() => onChange("")}
+                        aria-pressed={!value}
                         className={`text-[10px] px-2 py-1 rounded-lg border transition-colors ${!value ? "bg-edge border-accent text-strong" : "bg-surface-0 border-edge text-faint hover:text-strong"}`}
                     >
-                        {transparentLabel || t("customize.transparent")}
+                        {clearLabel}
                     </button>
                 )}
-                <div className="relative">
-                    <div className="w-8 h-8 rounded-lg border border-edge" style={{ backgroundColor: value || "#ffffff" }} />
-                    <input
-                        type="color"
-                        value={value || "#ffffff"}
-                        onInput={(event) => onChange((event.target as HTMLInputElement).value)}
-                        onChange={(event) => onChange(event.target.value)}
-                        className="absolute inset-0 opacity-0 cursor-pointer"
-                    />
-                </div>
-                <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-faint">{value || transparentLabel || t("customize.transparent")}</span>
+                <ColorSwatch label={label} value={value} shown={shown} onChange={onChange} />
+                <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-faint">{value || clearLabel}</span>
             </div>
         </div>
     );
@@ -1647,18 +1639,10 @@ function ApplyToCheckbox({
     onChange: (checked: boolean) => void;
 }) {
     return (
-        <button
-            type="button"
-            role="checkbox"
-            aria-checked={checked}
-            onClick={() => onChange(!checked)}
-            className="flex items-center gap-2 cursor-pointer group text-left"
-        >
-            <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${checked ? "bg-accent border-accent" : "border-faint group-hover:border-accent"}`}>
-                {checked && <Check className="w-3 h-3 text-surface-1" />}
-            </div>
+        <label className="flex cursor-pointer items-center gap-2 text-left">
+            <ChoiceInput type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
             <span className="text-xs text-strong/80">{label}</span>
-        </button>
+        </label>
     );
 }
 
@@ -3291,52 +3275,22 @@ export function CustomizeSidebar() {
                     </div>
 
                     {/* Border Color */}
-                    <div>
-                        <label className="text-xs font-semibold text-strong/90 mb-2 block">{t("customize.headingBorderColor")}</label>
-                        <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => handleUpdate('headings', { borderColor: "" })}
-                                className={`text-[10px] px-2 py-1 rounded-lg border transition-colors ${!settings.headings.borderColor ? "bg-edge border-accent text-strong" : "bg-surface-1 border-edge text-faint hover:text-strong"}`}
-                            >
-                                {t("customize.inheritAccent")}
-                            </button>
-                            <div className="relative">
-                                <div className="w-7 h-7 rounded-lg border border-edge cursor-pointer" style={{ backgroundColor: settings.headings.borderColor || settings.colors.accent }} />
-                                <input
-                                    type="color"
-                                    value={settings.headings.borderColor || settings.colors.accent}
-                                    onInput={(e) => handleUpdate('headings', { borderColor: (e.target as HTMLInputElement).value })}
-                                    onChange={(e) => handleUpdate('headings', { borderColor: e.target.value })}
-                                    className="absolute inset-0 opacity-0 cursor-pointer"
-                                />
-                            </div>
-                        </div>
-                    </div>
+                    <CompactColorInput
+                        label={t("customize.headingBorderColor")}
+                        value={settings.headings.borderColor}
+                        onChange={(value) => handleUpdate('headings', { borderColor: value })}
+                        allowTransparent
+                        transparentLabel={t("customize.inheritAccent")}
+                        shown={settings.colors.accent}
+                    />
 
                     {/* Background Color */}
-                    <div>
-                        <label className="text-xs font-semibold text-strong/90 mb-2 block">{t("customize.headingBackgroundColor")}</label>
-                        <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => handleUpdate('headings', { backgroundColor: "" })}
-                                className={`text-[10px] px-2 py-1 rounded-lg border transition-colors ${!settings.headings.backgroundColor ? "bg-edge border-accent text-strong" : "bg-surface-1 border-edge text-faint hover:text-strong"}`}
-                            >
-                                {t("customize.transparent")}
-                            </button>
-                            <div className="relative">
-                                <div className="w-7 h-7 rounded-lg border border-edge cursor-pointer" style={{ backgroundColor: settings.headings.backgroundColor || "transparent" }} />
-                                <input
-                                    type="color"
-                                    value={settings.headings.backgroundColor || "#ffffff"}
-                                    onInput={(e) => handleUpdate('headings', { backgroundColor: (e.target as HTMLInputElement).value })}
-                                    onChange={(e) => handleUpdate('headings', { backgroundColor: e.target.value })}
-                                    className="absolute inset-0 opacity-0 cursor-pointer"
-                                />
-                            </div>
-                        </div>
-                    </div>
+                    <CompactColorInput
+                        label={t("customize.headingBackgroundColor")}
+                        value={settings.headings.backgroundColor}
+                        onChange={(value) => handleUpdate('headings', { backgroundColor: value })}
+                        allowTransparent
+                    />
                 </div>
             </CustomizeSectionCard>
             )}
@@ -3486,28 +3440,12 @@ export function CustomizeSidebar() {
                         </div>
                     </div>
 
-                    <div>
-                        <label className="text-xs font-semibold text-strong/90 mb-2 block">{t("customize.contentBackgroundColor")}</label>
-                        <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => handleUpdate("contentStyle" as any, { backgroundColor: "" })}
-                                className={`text-[10px] px-2 py-1 rounded-lg border transition-colors ${!settings.contentStyle.backgroundColor ? "bg-edge border-accent text-strong" : "bg-surface-1 border-edge text-faint hover:text-strong"}`}
-                            >
-                                {t("customize.transparent")}
-                            </button>
-                            <div className="relative">
-                                <div className="w-7 h-7 rounded-lg border border-edge cursor-pointer" style={{ backgroundColor: settings.contentStyle.backgroundColor || "transparent" }} />
-                                <input
-                                    type="color"
-                                    value={settings.contentStyle.backgroundColor || "#ffffff"}
-                                    onInput={(e) => handleUpdate("contentStyle" as any, { backgroundColor: (e.target as HTMLInputElement).value })}
-                                    onChange={(e) => handleUpdate("contentStyle" as any, { backgroundColor: e.target.value })}
-                                    className="absolute inset-0 opacity-0 cursor-pointer"
-                                />
-                            </div>
-                        </div>
-                    </div>
+                    <CompactColorInput
+                        label={t("customize.contentBackgroundColor")}
+                        value={settings.contentStyle.backgroundColor}
+                        onChange={(value) => handleUpdate("contentStyle" as any, { backgroundColor: value })}
+                        allowTransparent
+                    />
                 </div>
             </CustomizeSectionCard>
             )}
@@ -4894,14 +4832,13 @@ export function CustomizeSidebar() {
                                         </button>
                                     </div>
                                     <div className="relative pt-2 pb-4">
-                                        <input
-                                            type="range"
+                                        <RangeSlider
+                                            aria-label={t("customize.columnSplit", { left: settings.layout.leftColumnWidth, right: 100 - settings.layout.leftColumnWidth })}
                                             min="20"
                                             max="80"
                                             step="1"
                                             value={settings.layout.leftColumnWidth}
                                             onChange={(e) => handleUpdate('layout', { leftColumnWidth: parseInt(e.target.value) })}
-                                            className="w-full h-1.5 bg-edge rounded-full appearance-none cursor-pointer outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:shadow-lg hover:[&::-webkit-slider-thumb]:scale-110 active:[&::-webkit-slider-thumb]:scale-95 transition-all"
                                         />
                                     </div>
                                 </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "@/components/ui/select";
 import { useMemo } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { createId } from "@/lib/id";
@@ -84,17 +85,13 @@ export function RepoLinksEditor({ repos, onChange }: RepoLinksEditorProps) {
                                     </button>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                    <select
+                                    <SelectField
                                         value={repo.platform || "auto"}
-                                        onChange={(e) => updateRepo(index, { platform: e.target.value })}
-                                        className="bg-surface-4 border border-edge rounded-lg px-2 py-2 text-xs text-bright focus:outline-none focus:border-faint"
-                                    >
-                                        {platforms.map((p) => (
-                                            <option key={p.value} value={p.value}>
-                                                {p.label}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        onValueChange={(platform) => updateRepo(index, { platform })}
+                                        aria-label={t("editor.repoPlatform")}
+                                        options={platforms}
+                                        className="h-9 rounded-lg bg-surface-4 px-2 text-xs text-bright"
+                                    />
                                     <input
                                         type="text"
                                         value={repo.label || ""}

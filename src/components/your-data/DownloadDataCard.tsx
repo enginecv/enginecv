@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PasswordField } from "@/components/ui/PasswordField";
 import type { StorageTranslate } from "@/lib/storage-registry/messages";
 import { useDataDownload } from "./useDataDownload";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 export function DownloadDataCard({ ts, focusOnMount = false }: { ts: StorageTranslate; focusOnMount?: boolean }) {
     const { state, download } = useDataDownload(ts);
@@ -26,7 +27,7 @@ export function DownloadDataCard({ ts, focusOnMount = false }: { ts: StorageTran
             </div>
 
             <label className="flex items-center gap-2 text-sm text-bright">
-                <input type="checkbox" checked={protect} onChange={(event) => setProtect(event.target.checked)} className="h-4 w-4 accent-accent" />
+                <ChoiceInput type="checkbox" checked={protect} onChange={(event) => setProtect(event.target.checked)} />
                 {ts("yourData.download.protect")}
             </label>
             {protect && (

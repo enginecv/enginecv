@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { AlertTriangle, Loader2, X } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -11,6 +12,7 @@ import { SUBMISSION_CHANNELS, dateOnlySchema, type ApplicationSubmission, type J
 import { CaptureError, captureSubmission, type CaptureProblem, type SlotChoice } from "@/lib/jobs/submissions";
 import type { CvChoice, LetterChoice } from "./useDocumentChoices";
 import { BUTTON_CLASS, FIELD_CLASS, LABEL_CLASS, PRIMARY_BUTTON_CLASS } from "./shared";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 type SlotMode = SlotChoice["kind"];
 type Slot = "cv" | "letter";
@@ -32,29 +34,26 @@ function SlotPicker({ slot, mode, documentId, onMode, onDocument, choices, legen
             <div className="mt-1 space-y-1.5">
                 {modes.map((option) => (
                     <label key={option} className="flex items-start gap-2 text-sm text-mid">
-                        <input
+                        <ChoiceInput
                             type="radio"
                             name={`record-${slot}-mode`}
                             checked={mode === option}
                             onChange={() => onMode(option)}
                             disabled={option === "document" && choices.length === 0}
-                            data-testid={`record-${slot}-${option}`}
-                            className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
-                        />
+                            data-testid={`record-${slot}-${option}`} className="mt-0.5" />
                         <span>{t(`jobs.record.mode.${option}`)}</span>
                     </label>
                 ))}
             </div>
             {mode === "document" && (
-                <select
+                <SelectField
                     aria-label={legend}
                     value={documentId}
-                    onChange={(event) => onDocument(event.target.value)}
-                    data-testid={`record-${slot}-select`}
-                    className={`${FIELD_CLASS} mt-2`}
-                >
-                    {choices.map((choice) => <option key={choice.id} value={choice.id}>{choice.title}</option>)}
-                </select>
+                    onValueChange={onDocument}
+                    testId={`record-${slot}-select`}
+                    className="mt-2"
+                    options={choices.map((choice) => ({ value: choice.id, label: choice.title }))}
+                />
             )}
         </fieldset>
     );
@@ -145,9 +144,8 @@ export function RecordSubmissionDialog({ application, cvs, letters, onClose, onR
                             </div>
                             <div>
                                 <label htmlFor="record-channel" className={LABEL_CLASS}>{t("jobs.record.channel")}</label>
-                                <select id="record-channel" value={channel} onChange={(event) => setChannel(event.target.value as ApplicationSubmission["channel"])} className={FIELD_CLASS} data-testid="record-channel">
-                                    {SUBMISSION_CHANNELS.map((option) => <option key={option} value={option}>{t(`jobs.channel.${option}`)}</option>)}
-                                </select>
+                                <SelectField id="record-channel" value={channel} onValueChange={(value) => setChannel(value as ApplicationSubmission["channel"])} testId="record-channel"
+                                    options={SUBMISSION_CHANNELS.map((option) => ({ value: option, label: t(`jobs.channel.${option}`) }))} />
                             </div>
                             <div className="sm:col-span-2">
                                 <label htmlFor="record-reference" className={LABEL_CLASS}>{t("jobs.record.reference")}</label>

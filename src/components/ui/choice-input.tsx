@@ -3,19 +3,22 @@ import type { InputHTMLAttributes } from "react";
 
 type ChoiceInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "className"> & {
     type: "checkbox" | "radio";
+    /** Spacing for the control's box (for example a top margin to line up with a label's first line). */
+    className?: string;
     /** "danger" for a choice that throws something away. */
     tone?: "accent" | "danger";
 };
 
 /**
- * A native checkbox or radio drawn in the app's colours. The input stays real
+ * The app's checkbox and radio: a native input drawn in the app's colours. Use it instead of a bare
+ * `<input type="checkbox|radio">` so every choice looks the same. The input stays real
  * (focus, keyboard, labels and roles are the browser's); only its look changes.
  */
-export function ChoiceInput({ type, tone = "accent", ...props }: ChoiceInputProps) {
+export function ChoiceInput({ type, tone = "accent", className, ...props }: ChoiceInputProps) {
     const shape = type === "radio" ? "rounded-full" : "rounded-[5px]";
     const checked = tone === "danger" ? "checked:border-danger checked:bg-danger" : "checked:border-accent checked:bg-accent";
     return (
-        <span className="relative inline-flex h-[18px] w-[18px] shrink-0">
+        <span className={`relative inline-flex h-[18px] w-[18px] shrink-0 ${className ?? ""}`}>
             <input
                 type={type}
                 {...props}

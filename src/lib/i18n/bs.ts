@@ -1255,6 +1255,7 @@ export const bs: Translations = {
   "editor.repoLabelPlaceholder": "Opcionalna oznaka",
   "editor.repoPlatformAuto": "Automatski prepoznaj platformu",
   "editor.repoPlatformOther": "Ostalo",
+  "editor.repoPlatform": "Platforma repozitorija",
   "editor.interestName": "Naziv interesovanja",
   "editor.interestNamePlaceholder": "Open-source zajednice",
   "editor.additionalInformation": "Dodatne informacije",

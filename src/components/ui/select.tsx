@@ -5,6 +5,7 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { fieldClassName } from "@/components/ui/input";
 
 const Select = SelectPrimitive.Root;
 const SelectGroup = SelectPrimitive.Group;
@@ -112,7 +113,63 @@ const SelectItem = React.forwardRef<
 ));
 SelectItem.displayName = SelectPrimitive.Item.displayName;
 
+/** Floating menus opened from inside a dialog must sit above every dialog layer (up to z-[240]). */
+export const FLOATING_LAYER = "z-[260]";
+
+export interface SelectFieldOption {
+    value: string;
+    label: React.ReactNode;
+    disabled?: boolean;
+}
+
+/**
+ * A form dropdown in the app's field style. Use it instead of a native `<select>` so menus look the
+ * same everywhere. `value=""` shows the placeholder; option values must not be empty.
+ */
+function SelectField({ id, value, onValueChange, options, placeholder, disabled, testId, className, "aria-label": ariaLabel }: {
+    id?: string;
+    value: string;
+    onValueChange: (value: string) => void;
+    options: readonly SelectFieldOption[];
+    placeholder?: string;
+    disabled?: boolean;
+    testId?: string;
+    className?: string;
+    "aria-label"?: string;
+}) {
+    const [open, setOpen] = React.useState(false);
+    const selected = options.find((option) => option.value === value);
+    return (
+        <Select
+            value={value}
+            open={open}
+            onOpenChange={setOpen}
+            // Radix can report "" while its options re-render; no option is "", so that is never a choice.
+            onValueChange={(next) => {
+                if (next !== "" && next !== value) onValueChange(next);
+            }}
+            disabled={disabled}
+        >
+            <SelectTrigger id={id} aria-label={ariaLabel} data-testid={testId} className={cn(fieldClassName, "h-11 text-left", className)}>
+                {/* The label is given, not looked up from mounted options, so the options can stay unmounted while closed. */}
+                <SelectValue placeholder={placeholder}>{selected?.label}</SelectValue>
+            </SelectTrigger>
+            <SelectContent className={FLOATING_LAYER}>
+                {/*
+                  Options mount only while the menu is open. Radix keeps every closed option mounted to read its
+                  text, which re-renders in a loop under React 19 when the field's surroundings update, and makes
+                  long lists (time zones) slow to render.
+                */}
+                {open && options.map((option) => (
+                    <SelectItem key={option.value} value={option.value} disabled={option.disabled} data-value={option.value}>{option.label}</SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+}
+
 export {
+    SelectField,
     Select,
     SelectGroup,
     SelectValue,

@@ -4,6 +4,7 @@ import { useI18nStore } from "@/lib/i18n";
 import { makeLetter, makeSentLetter } from "../../../test/setup/letter-fixtures";
 import { CopyLettersDialog } from "./CopyLettersDialog";
 import { DeleteCvDialog } from "./DeleteCvDialog";
+import { chooseOption } from "../../../test/setup/select";
 
 // Database-backed UI: give async queries room when the machine is busy.
 configure({ asyncUtilTimeout: 4000 });
@@ -29,25 +30,27 @@ describe("DeleteCvDialog", () => {
         expect(screen.getAllByTestId("delete-cv-draft")).toHaveLength(2);
     });
 
-    it("keeps the delete button off until every draft has an answer", () => {
+    it("keeps the delete button off until every draft has an answer", async () => {
         const { onConfirm } = renderDialog();
         const confirm = screen.getByTestId("delete-cv-confirm");
         expect(confirm).toBeDisabled();
 
-        fireEvent.change(screen.getByTestId("delete-choice-d1"), { target: { value: "link:cv-2" } });
+        await chooseOption(screen.getByTestId("delete-choice-d1"), 'Follow "Research CV" instead');
         expect(confirm).toBeDisabled();
-        fireEvent.change(screen.getByTestId("delete-choice-d2"), { target: { value: "snapshot" } });
+        await chooseOption(screen.getByTestId("delete-choice-d2"), "Keep as a frozen snapshot");
         expect(confirm).toBeEnabled();
 
         fireEvent.click(confirm);
         expect(onConfirm).toHaveBeenCalledWith([{ letterId: "d1", action: "link", cvId: "cv-2" }, { letterId: "d2", action: "snapshot" }]);
     });
 
-    it("applies one choice to every draft with 'same for all'", () => {
+    it("applies one choice to every draft with 'same for all'", async () => {
         const { onConfirm } = renderDialog();
-        fireEvent.change(screen.getByTestId("delete-choice-all"), { target: { value: "link:cv-3" } });
-        expect(screen.getByTestId("delete-choice-d1")).toHaveValue("link:cv-3");
-        expect(screen.getByTestId("delete-choice-d2")).toHaveValue("link:cv-3");
+        await chooseOption(screen.getByTestId("delete-choice-all"), 'Follow "Design CV" instead');
+        expect(screen.getByTestId("delete-choice-d1")).toHaveTextContent('Follow "Design CV" instead');
+        expect(screen.getByTestId("delete-choice-d2")).toHaveTextContent('Follow "Design CV" instead');
+        // The shared picker resets to its prompt, ready for another pick.
+        expect(screen.getByTestId("delete-choice-all")).toHaveTextContent("Choose what happens…");
         fireEvent.click(screen.getByTestId("delete-cv-confirm"));
         expect(onConfirm).toHaveBeenCalledWith([{ letterId: "d1", action: "link", cvId: "cv-3" }, { letterId: "d2", action: "link", cvId: "cv-3" }]);
     });
@@ -59,10 +62,12 @@ describe("DeleteCvDialog", () => {
         expect(onConfirm).toHaveBeenCalledWith([]);
     });
 
-    it("offers only the snapshot when there is no other CV to follow", () => {
+    it("offers only the snapshot when there is no other CV to follow", async () => {
         renderDialog([makeLetter({ id: "d1" })], { otherCvs: [] });
-        const options = within(screen.getByTestId("delete-choice-d1")).getAllByRole("option");
-        expect(options.map((option) => option.getAttribute("value"))).toEqual(["", "snapshot"]);
+        expect(screen.getByTestId("delete-choice-d1")).toHaveTextContent("Choose what happens…");
+        fireEvent.keyDown(screen.getByTestId("delete-choice-d1"), { key: "Enter" });
+        const options = within(await screen.findByRole("listbox")).getAllByRole("option");
+        expect(options.map((option) => option.textContent)).toEqual(["Keep as a frozen snapshot"]);
     });
 
     it("cancels without confirming, and shows a failure plainly", () => {

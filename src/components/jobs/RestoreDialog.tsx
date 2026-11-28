@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "@/components/ui/select";
 import { Loader2, X } from "lucide-react";
 import { useState } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
@@ -110,9 +111,8 @@ export function RestoreDialog({ onClose, onAnnounce }: { onClose: () => void; on
                                     {state.preview.collisions.map(({ local, incoming }) => (
                                         <div key={incoming.id} className="flex flex-col gap-2 rounded-xl border border-edge bg-surface-3 p-3 sm:flex-row sm:items-center" data-testid="restore-collision">
                                             <span className="min-w-0 flex-1 break-words text-strong">{applicationTitle(local)}</span>
-                                            <select aria-label={t("jobs.restore.chooseFor", { job: applicationTitle(local) })} value={choices[incoming.id] ?? "skip"} onChange={(event) => setChoices({ ...choices, [incoming.id]: event.target.value as CollisionChoice })} className={`${FIELD_CLASS} sm:w-56`} data-testid="restore-choice">
-                                                {(["skip", "keep-local", "replace"] as const).map((choice) => <option key={choice} value={choice}>{t(`jobs.restore.choice.${choice}`)}</option>)}
-                                            </select>
+                                            <SelectField aria-label={t("jobs.restore.chooseFor", { job: applicationTitle(local) })} value={choices[incoming.id] ?? "skip"} onValueChange={(value) => setChoices({ ...choices, [incoming.id]: value as CollisionChoice })} className="sm:w-56" testId="restore-choice"
+                                                options={(["skip", "keep-local", "replace"] as const).map((choice) => ({ value: choice, label: t(`jobs.restore.choice.${choice}`) }))} />
                                         </div>
                                     ))}
                                 </fieldset>

@@ -4,6 +4,7 @@ import { Building2 } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "@/lib/i18n";
 import { type NormalizedOrganization } from "@/lib/import/provider";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 interface OrganizationPickerProps {
     organizations: NormalizedOrganization[];
@@ -51,12 +52,10 @@ export function OrganizationPicker({
                                 data-testid="github-import-organization-row"
                                 className="flex cursor-pointer items-start gap-3 rounded-xl border border-edge bg-surface-1 p-3 transition-colors hover:border-faint"
                             >
-                                <input
+                                <ChoiceInput
                                     type="checkbox"
                                     checked={checked}
-                                    onChange={() => onToggle(organization.login)}
-                                    className="mt-1 h-4 w-4 accent-accent"
-                                />
+                                    onChange={() => onToggle(organization.login)} className="mt-1" />
                                 <span className="min-w-0 flex-1">
                                     <span className="flex min-w-0 items-center gap-2">
                                         <Building2 className="h-4 w-4 shrink-0 text-faint" />

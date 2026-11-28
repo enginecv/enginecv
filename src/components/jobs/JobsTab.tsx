@@ -27,6 +27,7 @@ import { NextActions } from "./NextActions";
 import { useNow, useToday } from "./useToday";
 import { useStageChange } from "./useStageChange";
 import { BUTTON_CLASS, PRIMARY_BUTTON_CLASS, applicationTitle, useStageLabel } from "./shared";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 const WIDE_QUERY = "(min-width: 768px)";
 const JOB_VIEWS = ["board", "list", "actions"] as const;
@@ -61,7 +62,7 @@ function FilterGroup({ legend, children }: { legend: string; children: ReactNode
 function FilterCheck({ label, checked, onChange, testId, type = "checkbox", name }: { label: string; checked: boolean; onChange: () => void; testId: string; type?: "checkbox" | "radio"; name?: string }) {
     return (
         <label className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-mid hover:bg-surface-4/70 hover:text-strong">
-            <input type={type} name={name} checked={checked} onChange={onChange} data-testid={testId} className="h-4 w-4 accent-[var(--accent)]" />
+            <ChoiceInput type={type} name={name} checked={checked} onChange={onChange} data-testid={testId} />
             <span className="break-words">{label}</span>
         </label>
     );

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { chooseOption } from "./helpers/select";
 
 async function createBlankResume(page: Page) {
     await page.goto("/dashboard");
@@ -179,7 +180,7 @@ test("deleting a CV with letters never deletes a letter: drafts are moved or fro
     await expect(page.getByTestId("delete-cv-summary")).toContainText("(2)");
     await expect(page.getByTestId("delete-cv-draft")).toHaveCount(1);
     await expect(page.getByTestId("delete-cv-confirm")).toBeDisabled();
-    await dialog.locator('select[data-testid^="delete-choice-"]').first().selectOption(`link:${survivor}`);
+    await chooseOption(page, dialog.locator('[data-testid^="delete-choice-"]').first(), `link:${survivor}`);
     await page.getByTestId("delete-cv-confirm").click();
     await expect(dialog).toBeHidden();
 
@@ -237,16 +238,16 @@ test("the German layout switches the letter to A4 and shows the address field an
     await expect(page).toHaveURL(/\/letters\/[^/]+$/, { timeout: 30_000 });
 
     // Start on US Letter, then choose the German layout.
-    await page.getByTestId("letter-paper").selectOption("letter");
+    await chooseOption(page, page.getByTestId("letter-paper"), "letter");
     await expect.poll(() => pageWidth(page)).toBeCloseTo(816, 0);
-    await page.getByTestId("letter-layout").selectOption("din5008");
+    await chooseOption(page, page.getByTestId("letter-layout"), "din5008");
     await expect(page.getByTestId("letter-layout-notice")).toBeVisible();
     await expect.poll(() => pageWidth(page)).toBeCloseTo(794, 0);
     await expect(firstPage(page).locator('[data-din="address-field"]')).toBeVisible();
     await expect(page.locator("[data-fold-mark]").first()).toBeAttached();
 
     // Back to the standard layout: Letter returns, the marks and the address field go.
-    await page.getByTestId("letter-layout").selectOption("standard");
+    await chooseOption(page, page.getByTestId("letter-layout"), "standard");
     await expect.poll(() => pageWidth(page)).toBeCloseTo(816, 0);
     await expect(page.locator('[data-din="address-field"]')).toHaveCount(0);
 });

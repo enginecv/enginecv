@@ -136,7 +136,7 @@ describe("WorkspacePanel", () => {
         const review = await screen.findByTestId("workspace-first-sync");
         const row = within(review).getByTestId("workspace-sync-row-pair:cv-1");
         expect(within(row).getByTestId("workspace-sync-status-pair:cv-1")).toHaveTextContent("Different");
-        expect(within(row).getByTestId("workspace-sync-choice-pair:cv-1")).toHaveValue("keep-app");
+        expect(within(row).getByTestId("workspace-sync-choice-pair:cv-1")).toHaveTextContent("Keep EngineCV's version");
         expect(within(review).getByTestId("workspace-first-sync-apply")).toBeDisabled();
         fireEvent.click(within(review).getByTestId("workspace-first-sync-reviewed"));
         expect(within(review).getByTestId("workspace-first-sync-apply")).toBeEnabled();

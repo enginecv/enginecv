@@ -108,7 +108,7 @@ export function TimePicker({ value, onChange, id, testId, disabled, className }:
                         <Clock className="h-4 w-4" aria-hidden="true" />
                     </Button>
                 </PopoverTrigger>
-                <PopoverContent className="pointer-events-auto z-[200] w-32 p-1" align="end">
+                <PopoverContent className="pointer-events-auto z-[260] w-32 p-1" align="end">
                     <div ref={listRef} role="listbox" aria-label={t("timePicker.list")} className="max-h-60 overflow-y-auto">
                         {SLOTS.map((slot) => {
                             const selected = slot === value;

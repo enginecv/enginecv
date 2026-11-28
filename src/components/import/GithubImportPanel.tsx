@@ -39,6 +39,7 @@ import { PersonalDetailsPreview, personalDetailRows } from "./PersonalDetailsPre
 import { ProfilePreviewCard } from "./ProfilePreviewCard";
 import { ProfileSuggestionList } from "./ProfileSuggestionList";
 import { getDefaultSelectedRepoNames, RepoPicker } from "./RepoPicker";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 type PanelStep = "input" | "fetching-profile" | "fetching-repos" | "fetching-orgs" | "picking" | "importing" | "error";
 
@@ -600,13 +601,11 @@ export function GithubImportPanel({
                                 { id: "contributions", checked: extraContributions, set: setExtraContributions, label: t("githubImport.extra.contributions"), hint: t("githubImport.extra.contributionsHint") },
                             ] as const).map((extra) => (
                                 <label key={extra.id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-edge bg-surface-1 p-3">
-                                    <input
+                                    <ChoiceInput
                                         type="checkbox"
                                         checked={extra.checked}
                                         onChange={(event) => extra.set(event.target.checked)}
-                                        data-testid={`github-import-extra-${extra.id}`}
-                                        className="mt-1"
-                                    />
+                                        data-testid={`github-import-extra-${extra.id}`} className="mt-1" />
                                     <span className="min-w-0">
                                         <span className="block text-sm font-medium text-strong">{extra.label}</span>
                                         <span className="block text-xs leading-5 text-dim">{extra.hint}</span>

@@ -3,6 +3,7 @@
 import { ShieldAlert } from "lucide-react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { useTranslation } from "@/lib/i18n";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 /**
  * Shown before the first file is written: the files hold personal details, and where the folder
@@ -28,7 +29,7 @@ export function SetupWarning({ hideContact, onHideChange, onContinue, onCancel }
                     </div>
                 </div>
                 <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-edge bg-surface-1 p-3">
-                    <input type="checkbox" checked={hideContact} onChange={(event) => onHideChange(event.target.checked)} data-testid="workspace-warning-hide" className="mt-1" />
+                    <ChoiceInput type="checkbox" checked={hideContact} onChange={(event) => onHideChange(event.target.checked)} data-testid="workspace-warning-hide" className="mt-1" />
                     <span className="min-w-0">
                         <span className="block text-sm font-medium text-strong">{t("workspace.warning.hide")}</span>
                         <span className="block text-xs text-mid">{t("workspace.warning.hideHint")}</span>

@@ -4,6 +4,7 @@ import { Archive, GitFork, Star } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "@/lib/i18n";
 import { type NormalizedRepository } from "@/lib/import/provider";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 interface RepoPickerProps {
     repos: NormalizedRepository[];
@@ -88,12 +89,10 @@ export function RepoPicker({
                             data-testid="github-import-repo-row"
                             className="flex cursor-pointer items-start gap-3 rounded-xl border border-edge bg-surface-1 p-3 transition-colors hover:border-faint"
                         >
-                            <input
+                            <ChoiceInput
                                 type="checkbox"
                                 checked={checked}
-                                onChange={() => onToggle(repo.name)}
-                                className="mt-1 h-4 w-4 accent-accent"
-                            />
+                                onChange={() => onToggle(repo.name)} className="mt-1" />
                             <span className="min-w-0 flex-1">
                                 <span className="flex min-w-0 flex-wrap items-center gap-2">
                                     <span className="break-words text-sm font-medium text-strong">

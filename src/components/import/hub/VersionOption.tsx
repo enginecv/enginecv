@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ChoiceInput } from "./ChoiceInput";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 interface VersionOptionProps {
     /** Radio group name: one per field. */

@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { letterDisplayTitle } from "@/components/dashboard/LetterCard";
@@ -41,14 +42,10 @@ export function DeleteCvDialog({ cvName, letters, otherCvs, busy, error, onConfi
     const decisions = drafts.map((draft) => toDecision(draft.id, choices[draft.id] ?? ""));
     const ready = decisions.every((decision) => decision !== null);
 
-    const options = (
-        <>
-            <option value="">{t("letters.deleteCv.choose")}</option>
-            {otherCvs.map((cv) => <option key={cv.id} value={linkValue(cv.id)}>{t("letters.deleteCv.follow", { cv: cv.label })}</option>)}
-            <option value={SNAPSHOT}>{t("letters.deleteCv.snapshot")}</option>
-        </>
-    );
-    const selectClass = "w-full rounded-xl border border-edge bg-surface-1 px-3 py-2 text-sm text-strong";
+    const options = [
+        ...otherCvs.map((cv) => ({ value: linkValue(cv.id), label: t("letters.deleteCv.follow", { cv: cv.label }) })),
+        { value: SNAPSHOT, label: t("letters.deleteCv.snapshot") },
+    ];
 
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
@@ -65,20 +62,16 @@ export function DeleteCvDialog({ cvName, letters, otherCvs, busy, error, onConfi
                     <div className="mt-4 space-y-3">
                         <p className="text-sm font-medium text-strong">{t("letters.deleteCv.draftsIntro", { count: drafts.length })}</p>
                         {drafts.length > 1 && (
-                            <label className="block space-y-1 text-xs text-faint">
+                            <div className="space-y-1 text-xs text-faint">
                                 <span className="font-medium uppercase tracking-wider">{t("letters.deleteCv.sameForAll")}</span>
-                                <select value="" onChange={(event) => event.target.value && setChoices(Object.fromEntries(drafts.map((draft) => [draft.id, event.target.value])))} data-testid="delete-choice-all" className={selectClass}>
-                                    {options}
-                                </select>
-                            </label>
+                                <SelectField value="" placeholder={t("letters.deleteCv.choose")} aria-label={t("letters.deleteCv.sameForAll")} onValueChange={(value) => setChoices(Object.fromEntries(drafts.map((draft) => [draft.id, value])))} testId="delete-choice-all" options={options} />
+                            </div>
                         )}
                         <ul className="space-y-3">
                             {drafts.map((draft) => (
                                 <li key={draft.id} className="space-y-1" data-testid="delete-cv-draft">
                                     <p className="truncate text-sm text-strong">{letterDisplayTitle(draft, t("letters.editor.untitled"))}</p>
-                                    <select value={choices[draft.id] ?? ""} onChange={(event) => setChoices((current) => ({ ...current, [draft.id]: event.target.value }))} aria-label={letterDisplayTitle(draft, t("letters.editor.untitled"))} data-testid={`delete-choice-${draft.id}`} className={selectClass}>
-                                        {options}
-                                    </select>
+                                    <SelectField value={choices[draft.id] ?? ""} placeholder={t("letters.deleteCv.choose")} onValueChange={(value) => setChoices((current) => ({ ...current, [draft.id]: value }))} aria-label={letterDisplayTitle(draft, t("letters.editor.untitled"))} testId={`delete-choice-${draft.id}`} options={options} />
                                 </li>
                             ))}
                         </ul>

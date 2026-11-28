@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { useTranslation } from "@/lib/i18n";
 import type { RetireChoice } from "@/lib/workspace/lifecycle";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 /** Deleting a document that has a file in the workspace folder: the file is kept unless the person says otherwise. */
 export function DeleteDocumentDialog({ name, description, confirmLabel, busy, onConfirm, onCancel }: { name: string; description: string; confirmLabel: string; busy?: boolean; onConfirm: (choice: RetireChoice) => void; onCancel: () => void }) {
@@ -21,11 +22,11 @@ export function DeleteDocumentDialog({ name, description, confirmLabel, busy, on
                 <fieldset className="mt-2 space-y-2">
                     <legend className="sr-only">{t("workspace.delete.fileQuestion")}</legend>
                     <label className={option}>
-                        <input type="radio" name="workspace-delete-choice" checked={choice === "keep-file"} onChange={() => setChoice("keep-file")} data-testid="workspace-delete-keep" className="mt-0.5" />
+                        <ChoiceInput type="radio" name="workspace-delete-choice" checked={choice === "keep-file"} onChange={() => setChoice("keep-file")} data-testid="workspace-delete-keep" className="mt-0.5" />
                         <span><span className="font-medium text-strong">{t("workspace.delete.keepFile")}</span><span className="block text-xs text-faint">{t("workspace.delete.keepFileHint")}</span></span>
                     </label>
                     <label className={option}>
-                        <input type="radio" name="workspace-delete-choice" checked={choice === "delete-file"} onChange={() => setChoice("delete-file")} data-testid="workspace-delete-remove" className="mt-0.5" />
+                        <ChoiceInput type="radio" name="workspace-delete-choice" checked={choice === "delete-file"} onChange={() => setChoice("delete-file")} data-testid="workspace-delete-remove" className="mt-0.5" />
                         <span><span className="font-medium text-strong">{t("workspace.delete.deleteFile")}</span><span className="block text-xs text-faint">{t("workspace.delete.deleteFileHint")}</span></span>
                     </label>
                 </fieldset>

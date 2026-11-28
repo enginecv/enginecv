@@ -5,6 +5,7 @@ import Cropper, { type Area, type Point } from "react-easy-crop";
 import type { Resume } from "@/lib/schema";
 import { Check, RotateCcw, X } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
+import { RangeSlider } from "@/components/ui/range-slider";
 
 type PhotoEditState = Resume["basics"]["photoEdit"];
 
@@ -215,14 +216,13 @@ export function PhotoCropModal({
                                 <span className="text-strong/90">{t("photoCrop.zoom")}</span>
                                 <span className="text-faint">{zoom.toFixed(2)}x</span>
                             </div>
-                            <input
-                                type="range"
+                            <RangeSlider
+                                aria-label={t("photoCrop.zoom")}
                                 min="1"
                                 max="3"
                                 step="0.01"
                                 value={zoom}
                                 onChange={(event) => setZoom(Number(event.target.value))}
-                                className="w-full h-1.5 bg-edge rounded-full appearance-none cursor-pointer outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:rounded-full"
                             />
                         </div>
                         <div className="space-y-2">
@@ -230,14 +230,13 @@ export function PhotoCropModal({
                                 <span className="text-strong/90">{t("photoCrop.rotation")}</span>
                                 <span className="text-faint">{Math.round(rotation)}°</span>
                             </div>
-                            <input
-                                type="range"
+                            <RangeSlider
+                                aria-label={t("photoCrop.rotation")}
                                 min="-180"
                                 max="180"
                                 step="1"
                                 value={rotation}
                                 onChange={(event) => setRotation(Number(event.target.value))}
-                                className="w-full h-1.5 bg-edge rounded-full appearance-none cursor-pointer outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:bg-accent [&::-webkit-slider-thumb]:rounded-full"
                             />
                         </div>
                     </div>

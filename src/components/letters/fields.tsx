@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField as UiSelectField, type SelectFieldOption } from "@/components/ui/select";
 import { useId, type ReactNode } from "react";
 import { Input } from "@/components/editor/FormUtils";
 import type { LetterTipSection } from "@/lib/letters/tips";
@@ -53,22 +54,20 @@ export function TextAreaField({ label, value, onChange, placeholder, rows = 3, d
     );
 }
 
-export function SelectField({ label, value, onChange, disabled, testId, id, children, hint }: {
+export function SelectField({ label, value, onChange, disabled, testId, id, options, hint }: {
     label: string;
     value: string;
     onChange: (value: string) => void;
     disabled?: boolean;
     testId?: string;
     id: string;
-    children: ReactNode;
+    options: readonly SelectFieldOption[];
     hint?: ReactNode;
 }) {
     return (
         <div className="space-y-2">
             <label htmlFor={id} className={labelClass}>{label}</label>
-            <select id={id} value={value} disabled={disabled} data-testid={testId} onChange={(event) => onChange(event.target.value)} className={controlClass}>
-                {children}
-            </select>
+            <UiSelectField id={id} value={value} disabled={disabled} testId={testId} onValueChange={onChange} options={options} />
             {hint}
         </div>
     );

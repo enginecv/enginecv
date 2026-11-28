@@ -158,4 +158,21 @@ describe("useDialogFocus with an autoFocus field", () => {
         expect(screen.queryByRole("dialog")).toBeNull();
         expect(trigger).toHaveFocus();
     });
+    it("leaves Escape to a menu opened from the dialog, so only the menu closes", async () => {
+        const onClose = vi.fn();
+        render(<Dialog onClose={onClose}><button type="button">Inside</button></Dialog>);
+        // A popover's content is portalled to the body inside a Radix popper wrapper.
+        const wrapper = document.createElement("div");
+        wrapper.setAttribute("data-radix-popper-content-wrapper", "");
+        const option = document.createElement("button");
+        wrapper.appendChild(option);
+        document.body.appendChild(wrapper);
+
+        fireEvent.keyDown(option, { key: "Escape" });
+        expect(onClose).not.toHaveBeenCalled();
+
+        fireEvent.keyDown(screen.getByRole("button", { name: "Inside" }), { key: "Escape" });
+        expect(onClose).toHaveBeenCalledTimes(1);
+        wrapper.remove();
+    });
 });

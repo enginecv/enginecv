@@ -14,6 +14,7 @@ import { FEEDBACK_MAILTO, FEEDBACK_REPO } from "@/lib/feedback/constants";
 import { detectUserAgent } from "@/lib/feedback/userAgent";
 import { APP_VERSION } from "@/lib/app-version";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 interface Props {
     onClose: () => void;
@@ -156,12 +157,10 @@ export function FeedbackDialog({ onClose }: Props) {
                                             key={row.id}
                                             className="flex items-start gap-3 p-3 rounded-lg bg-surface-1 border border-edge cursor-pointer"
                                         >
-                                            <input
+                                            <ChoiceInput
                                                 type="checkbox"
                                                 checked={!redactions[row.id]}
-                                                onChange={() => toggle(row.id)}
-                                                className="mt-0.5 accent-accent"
-                                            />
+                                                onChange={() => toggle(row.id)} className="mt-0.5" />
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-xs text-faint">{row.label}</p>
                                                 <p className="text-sm text-strong truncate" title={row.value}>

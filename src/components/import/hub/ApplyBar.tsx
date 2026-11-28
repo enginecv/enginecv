@@ -3,7 +3,7 @@
 import { FilePlus2, Layers, Loader2, Replace, type LucideIcon } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import type { ApplyMode } from "@/lib/import/staging/types";
-import { ChoiceInput } from "./ChoiceInput";
+import { ChoiceInput } from "@/components/ui/choice-input";
 import type { ImportHub } from "./useImportHub";
 
 interface ApplyBarProps {

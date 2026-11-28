@@ -7,6 +7,7 @@ import { insertApplication } from "@/lib/jobs/repository";
 import { useClientPreferencesStore } from "@/lib/preferences/store";
 import { JobsTab } from "./JobsTab";
 import { makeCv } from "../../../test/setup/letter-fixtures";
+import { chooseOption } from "../../../test/setup/select";
 
 configure({ asyncUtilTimeout: 4000 });
 
@@ -194,7 +195,7 @@ describe("JobsTab", () => {
         const dialog = await screen.findByTestId("interview-dialog");
         fireEvent.change(within(dialog).getByTestId("interview-date"), { target: { value: "2026-12-02" } });
         fireEvent.change(within(dialog).getByTestId("interview-start"), { target: { value: "10:00" } });
-        fireEvent.change(within(dialog).getByTestId("interview-zone"), { target: { value: "Europe/Berlin" } });
+        await chooseOption(within(dialog).getByTestId("interview-zone"), "Europe/Berlin");
         fireEvent.click(within(dialog).getByTestId("interview-save"));
         await waitFor(() => expect(screen.queryByTestId("interview-dialog")).toBeNull());
         const stored = await db.jobApplications.get(job.id);
@@ -209,7 +210,7 @@ describe("JobsTab", () => {
         const dialog = await screen.findByTestId("interview-dialog");
         fireEvent.change(within(dialog).getByTestId("interview-date"), { target: { value: "2026-03-29" } });
         fireEvent.change(within(dialog).getByTestId("interview-start"), { target: { value: "02:30" } });
-        fireEvent.change(within(dialog).getByTestId("interview-zone"), { target: { value: "Europe/Berlin" } });
+        await chooseOption(within(dialog).getByTestId("interview-zone"), "Europe/Berlin");
         fireEvent.click(within(dialog).getByTestId("interview-save"));
         expect(await within(dialog).findByTestId("interview-error")).toHaveTextContent("does not exist");
         expect((await db.jobApplications.get(job.id))?.interviews).toEqual([]);

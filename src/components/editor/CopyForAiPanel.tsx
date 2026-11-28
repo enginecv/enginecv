@@ -6,6 +6,7 @@ import { copyTextToClipboard } from "@/lib/export-clipboard";
 import { useTranslation } from "@/lib/i18n";
 import { AgentHelp } from "./AgentHelp";
 import type { Resume } from "@/lib/schema";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 type AuthoringModule = typeof import("@/lib/agent/authoring");
 
@@ -88,7 +89,7 @@ export function CopyForAiPanel({ resume }: { resume: Resume }) {
             </div>
 
             <label htmlFor={checkboxId} className="mt-2 flex cursor-pointer items-start gap-2 pl-7 text-xs text-mid">
-                <input
+                <ChoiceInput
                     id={checkboxId}
                     type="checkbox"
                     checked={personal}
@@ -96,9 +97,7 @@ export function CopyForAiPanel({ resume }: { resume: Resume }) {
                         setPersonal(event.target.checked);
                         setStatus("idle");
                     }}
-                    data-testid="export-copy-for-ai-personal"
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-accent"
-                />
+                    data-testid="export-copy-for-ai-personal" className="mt-0.5" />
                 <span>
                     <span className="block text-strong">{t("authoring.copyForAi.personal")}</span>
                     <span className="block leading-relaxed text-faint">{t("authoring.copyForAi.personalDesc")}</span>

@@ -1116,6 +1116,7 @@ function DeclarationForm() {
 
 import { Mail, Phone, MapPin, Edit2 } from "lucide-react";
 import { CustomizeSidebar } from "./CustomizeSidebar";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 type ContentSectionDef = ContentSectionDefinition & {
     title: string;
@@ -4002,19 +4003,12 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                                                     className={`group/entry flex cursor-pointer items-start gap-2 rounded-md border px-2 py-2 transition-colors ${isDragging ? "border-accent bg-surface-3 shadow-lg" : selectedSet.has(idx) ? "border-accent/60 bg-accent/5" : "border-transparent hover:border-edge hover:bg-surface-4"} ${rawEntries[idx]?.hidden ? "opacity-50" : ""}`}
                                                 >
                                                     <label className="flex items-center pt-0.5 shrink-0 cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                                                        <input
+                                                        <ChoiceInput
                                                             type="checkbox"
                                                             data-testid={`entry-select-${sectionKey}-${idx}`}
                                                             checked={selectedSet.has(idx)}
                                                             onChange={() => toggleEntrySelected(sectionKey, idx)}
-                                                            className="peer sr-only"
                                                         />
-                                                        <span
-                                                            aria-hidden="true"
-                                                            className="flex h-[18px] w-[18px] items-center justify-center rounded-md border border-edge bg-surface-2 text-transparent transition-colors peer-hover:border-faint peer-checked:border-accent peer-checked:bg-accent peer-checked:text-surface-2 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40"
-                                                        >
-                                                            <Check className="h-3 w-3" strokeWidth={3} />
-                                                        </span>
                                                     </label>
                                                     <div className="flex-1 min-w-0">
                                                         <div className="flex items-center gap-2">

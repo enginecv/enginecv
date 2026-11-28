@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { useTranslation } from "@/lib/i18n";
 import type { DetailsErrors, DetailsField, DetailsForm } from "@/lib/jobs/form";
@@ -68,15 +69,13 @@ export function MoreFields(props: FieldsProps) {
         const id = `${props.idPrefix}-${field}`;
         return (
             <Field id={id} label={label}>
-                <select
+                <SelectField
                     id={id}
                     value={props.form[field]}
-                    onChange={(event) => props.onChange(field, event.target.value as never)}
-                    data-testid={id}
-                    className={FIELD_CLASS}
-                >
-                    {options.map((option) => <option key={option} value={option}>{t(`${optionKey}.${option}`)}</option>)}
-                </select>
+                    onValueChange={(value) => props.onChange(field, value as never)}
+                    testId={id}
+                    options={options.map((option) => ({ value: option, label: t(`${optionKey}.${option}`) }))}
+                />
             </Field>
         );
     };

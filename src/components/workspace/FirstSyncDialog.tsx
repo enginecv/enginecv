@@ -1,10 +1,12 @@
 "use client";
 
+import { SelectField } from "@/components/ui/select";
 import { Loader2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { useTranslation } from "@/lib/i18n";
 import type { PlanChoice, PlanItem } from "@/lib/workspace/first-sync";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 /**
  * What goes where, before anything is written. Each differing document defaults to keeping the app's
@@ -53,16 +55,15 @@ export function FirstSyncDialog({ plan, leftOut, busy, onApply, onCancel }: {
                                     </td>
                                     <td className="px-3 py-2 text-mid" data-testid={`workspace-sync-status-${item.key}`}>{t(`workspace.sync.${item.class}`)}</td>
                                     <td className="px-3 py-2">
-                                        <select
+                                        <SelectField
                                             value={item.choice}
                                             disabled={item.choices.length < 2}
-                                            onChange={(event) => setChoices((current) => ({ ...current, [item.key]: event.target.value as PlanChoice }))}
+                                            onValueChange={(value) => setChoices((current) => ({ ...current, [item.key]: value as PlanChoice }))}
                                             aria-label={`${item.title}: ${t("workspace.firstSync.choice")}`}
-                                            data-testid={`workspace-sync-choice-${item.key}`}
-                                            className="w-full rounded-lg border border-edge bg-surface-1 px-2 py-1.5 text-sm text-strong disabled:opacity-60"
-                                        >
-                                            {item.choices.map((choice) => <option key={choice} value={choice}>{t(`workspace.choice.${choice}`)}</option>)}
-                                        </select>
+                                            testId={`workspace-sync-choice-${item.key}`}
+                                            className="h-9 rounded-lg px-2"
+                                            options={item.choices.map((choice) => ({ value: choice, label: t(`workspace.choice.${choice}`) }))}
+                                        />
                                     </td>
                                 </tr>
                             ))}
@@ -73,7 +74,7 @@ export function FirstSyncDialog({ plan, leftOut, busy, onApply, onCancel }: {
                 <div className="mt-4 flex items-center justify-end gap-2">
                     {needsLook && (
                         <label className="mr-auto flex items-center gap-2 text-xs text-mid">
-                            <input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} data-testid="workspace-first-sync-reviewed" />
+                            <ChoiceInput type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} data-testid="workspace-first-sync-reviewed" />
                             {t("workspace.firstSync.confirmDiffs")}
                         </label>
                     )}

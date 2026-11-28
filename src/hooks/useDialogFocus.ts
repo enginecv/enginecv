@@ -40,6 +40,11 @@ function focusableIn(container: HTMLElement): HTMLElement[] {
     );
 }
 
+/** Whether a key event comes from a floating menu (a Radix popper) rendered outside the dialog. */
+function isInFloatingLayer(target: EventTarget | null, container: HTMLElement): boolean {
+    return target instanceof Element && !container.contains(target) && target.closest("[data-radix-popper-content-wrapper]") !== null;
+}
+
 /**
  * Modal dialog focus management (WCAG 2.4.3 / ARIA dialog pattern):
  * moves focus into the dialog when it opens, keeps Tab and Shift+Tab inside it,
@@ -87,6 +92,9 @@ export function useDialogFocus<T extends HTMLElement = HTMLDivElement>(
 
         const onKeyDown = (event: KeyboardEvent) => {
             if (openDialogs[openDialogs.length - 1] !== container) return;
+            // A menu opened from this dialog (date, time, dropdown) is portalled outside it and handles
+            // its own keys: Escape closes the menu, not the dialog, and Tab stays in the menu.
+            if (isInFloatingLayer(event.target, container)) return;
 
             if (event.key === "Escape" && onEscapeRef.current) {
                 event.preventDefault();

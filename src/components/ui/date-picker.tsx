@@ -250,7 +250,7 @@ function DatePickerBase({
                             <Icon className="w-4 h-4" />
                         </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="z-[200] w-auto p-0 pointer-events-auto" align="end">
+                    <PopoverContent className="z-[260] w-auto p-0 pointer-events-auto" align="end">
                         {precision === "day" ? (
                             <Calendar
                                 mode="single"

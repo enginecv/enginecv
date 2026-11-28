@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TimePicker } from "@/components/ui/time-picker";
 import { AlertTriangle, X } from "lucide-react";
@@ -10,6 +11,7 @@ import { instantFromWallTime, knownTimeZones, viewerTimeZone, wallTimeIn } from 
 import type { InterviewInput } from "@/lib/jobs/operations";
 import { INTERVIEW_OUTCOMES, isSafeWebUrl, isTerminalStage, isValidTimeZone, type ApplicationInterview, type JobApplication } from "@/lib/jobs/schema";
 import { BUTTON_CLASS, FIELD_CLASS, LABEL_CLASS, PRIMARY_BUTTON_CLASS, TEXTAREA_CLASS } from "./shared";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 type Problem = "label" | "date" | "start" | "end" | "order" | "nonexistent" | "link" | "zone";
 
@@ -124,9 +126,8 @@ export function InterviewDialog({ application, interview, onClose, onSave }: {
                         <p className="text-xs text-faint">{t("jobs.interview.timeHint")}</p>
                         <div>
                             <label htmlFor="interview-zone" className={LABEL_CLASS}>{t("jobs.interview.timeZone")}</label>
-                            <select id="interview-zone" value={timeZone} onChange={(event) => setTimeZone(event.target.value)} className={FIELD_CLASS} data-testid="interview-zone">
-                                {(zones.includes(timeZone) ? zones : [timeZone, ...zones]).map((zone) => <option key={zone} value={zone}>{zone.replace(/_/g, " ")}</option>)}
-                            </select>
+                            <SelectField id="interview-zone" value={timeZone} onValueChange={setTimeZone} testId="interview-zone"
+                                options={(zones.includes(timeZone) ? zones : [timeZone, ...zones]).map((zone) => ({ value: zone, label: zone.replace(/_/g, " ") }))} />
                         </div>
                         {ambiguous && (
                             <fieldset className="rounded-xl border border-warning-tint2 bg-warning-tint p-3 text-sm text-strong" data-testid="interview-ambiguous">
@@ -134,7 +135,7 @@ export function InterviewDialog({ application, interview, onClose, onSave }: {
                                 <p className="mb-2">{t("jobs.interview.ambiguous")}</p>
                                 {(["earlier", "later"] as const).map((option, index) => (
                                     <label key={option} className="flex items-center gap-2">
-                                        <input type="radio" name="interview-fold" checked={fold === option} onChange={() => setFold(option)} className="h-4 w-4 accent-[var(--accent)]" />
+                                        <ChoiceInput type="radio" name="interview-fold" checked={fold === option} onChange={() => setFold(option)} />
                                         {offsetLabel(ambiguous.instants[index])}
                                     </label>
                                 ))}
@@ -156,7 +157,7 @@ export function InterviewDialog({ application, interview, onClose, onSave }: {
                                 <div className="flex flex-wrap gap-x-4 gap-y-1">
                                     {application.contacts.map((contact) => (
                                         <label key={contact.id} className="flex items-center gap-2 text-sm text-mid">
-                                            <input type="checkbox" checked={contactIds.includes(contact.id)} onChange={() => setContactIds((ids) => (ids.includes(contact.id) ? ids.filter((id) => id !== contact.id) : [...ids, contact.id]))} className="h-4 w-4 accent-[var(--accent)]" />
+                                            <ChoiceInput type="checkbox" checked={contactIds.includes(contact.id)} onChange={() => setContactIds((ids) => (ids.includes(contact.id) ? ids.filter((id) => id !== contact.id) : [...ids, contact.id]))} />
                                             {contact.name}
                                         </label>
                                     ))}
@@ -169,13 +170,12 @@ export function InterviewDialog({ application, interview, onClose, onSave }: {
                         </div>
                         <div>
                             <label htmlFor="interview-outcome" className={LABEL_CLASS}>{t("jobs.interview.outcome")}</label>
-                            <select id="interview-outcome" value={outcome} onChange={(event) => setOutcome(event.target.value as ApplicationInterview["outcome"])} className={FIELD_CLASS} data-testid="interview-outcome">
-                                {INTERVIEW_OUTCOMES.map((option) => <option key={option} value={option}>{t(`jobs.interview.outcomeValue.${option}`)}</option>)}
-                            </select>
+                            <SelectField id="interview-outcome" value={outcome} onValueChange={(value) => setOutcome(value as ApplicationInterview["outcome"])} testId="interview-outcome"
+                                options={INTERVIEW_OUTCOMES.map((option) => ({ value: option, label: t(`jobs.interview.outcomeValue.${option}`) }))} />
                         </div>
                         {closed && (
                             <label className="flex items-start gap-2 rounded-xl border border-edge bg-surface-3 p-3 text-sm text-mid">
-                                <input type="checkbox" checked={reopen} onChange={(event) => setReopen(event.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--accent)]" data-testid="interview-reopen" />
+                                <ChoiceInput type="checkbox" checked={reopen} onChange={(event) => setReopen(event.target.checked)} data-testid="interview-reopen" className="mt-0.5" />
                                 {t("jobs.interview.reopen")}
                             </label>
                         )}

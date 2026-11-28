@@ -1255,6 +1255,7 @@ export const de: Translations = {
   "editor.repoLabelPlaceholder": "Optionales Etikett",
   "editor.repoPlatformAuto": "Plattform automatisch erkennen",
   "editor.repoPlatformOther": "Sonstige",
+  "editor.repoPlatform": "Repository-Plattform",
   "editor.interestName": "Interessenname",
   "editor.interestNamePlaceholder": "Open-Source-Communities",
   "editor.additionalInformation": "Zusatzinformationen",

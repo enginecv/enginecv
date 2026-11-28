@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectField } from "@/components/ui/select";
 import { AlertTriangle, Copy, ExternalLink, FileText, Link2, Mail, Plus, Send, Unlink } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -86,13 +87,8 @@ function WorkingSlot({ kind, application, linked, choices, onLink, onUnlink, ext
                 <div className="mt-2 space-y-2">
                     {options.length > 0 ? (
                         <div className="flex flex-col gap-2 sm:flex-row">
-                            <select aria-label={t(kind === "cv" ? "jobs.documents.pickCv" : "jobs.documents.pickLetter")} value={selectValue} onChange={(event) => setPicked(event.target.value)} className={`${FIELD_CLASS} sm:flex-1`} data-testid={`working-${kind}-select`}>
-                                {options.map((choice) => (
-                                    <option key={choice.id} value={choice.id}>
-                                        {choice.title}{choice.language ? ` (${choice.language.toUpperCase()})` : ""}
-                                    </option>
-                                ))}
-                            </select>
+                            <SelectField aria-label={t(kind === "cv" ? "jobs.documents.pickCv" : "jobs.documents.pickLetter")} value={selectValue} onValueChange={setPicked} className="sm:flex-1" testId={`working-${kind}-select`}
+                                options={options.map((choice) => ({ value: choice.id, label: `${choice.title}${choice.language ? ` (${choice.language.toUpperCase()})` : ""}` }))} />
                             <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={!selectValue} onClick={() => { onLink(selectValue); setChanging(false); setPicked(""); }} data-testid={`working-${kind}-link`}>
                                 <Link2 className="h-4 w-4" aria-hidden="true" />{t("jobs.documents.link")}
                             </button>

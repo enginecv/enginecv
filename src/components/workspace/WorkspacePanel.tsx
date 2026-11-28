@@ -18,6 +18,7 @@ import { FirstSyncDialog } from "./FirstSyncDialog";
 import { ActivityList } from "./ActivityList";
 import { ReviewDialog } from "./ReviewDialog";
 import { SetupWarning } from "./SetupWarning";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 type Step = { kind: "idle" } | { kind: "warning" } | { kind: "review"; handle: FileSystemDirectoryHandle; analysis: SetupAnalysis };
 
@@ -157,14 +158,14 @@ export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () 
                                 {!state.isLeader && <p className="text-xs text-faint" data-testid="workspace-other-tab">{t("workspace.panel.otherTab")}</p>}
                             </div>
                             <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-edge bg-surface-1 p-3">
-                                <input type="checkbox" checked={state.notify} onChange={(event) => void setNotifications(event.target.checked)} data-testid="workspace-notifications" className="mt-1" />
+                                <ChoiceInput type="checkbox" checked={state.notify} onChange={(event) => void setNotifications(event.target.checked)} data-testid="workspace-notifications" className="mt-1" />
                                 <span className="min-w-0">
                                     <span className="block text-sm font-medium text-strong">{t("workspace.panel.notifications")}</span>
                                     <span className="block text-xs text-mid">{t("workspace.panel.notificationsHint")}</span>
                                 </span>
                             </label>
                             <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-edge bg-surface-1 p-3">
-                                <input type="checkbox" checked={state.hideContact} disabled={!!state.rewriting} onChange={(event) => { if (event.target.checked) setConfirmHide(true); else void applyHideContact(false); }} data-testid="workspace-hide-contact" className="mt-1" />
+                                <ChoiceInput type="checkbox" checked={state.hideContact} disabled={!!state.rewriting} onChange={(event) => { if (event.target.checked) setConfirmHide(true); else void applyHideContact(false); }} data-testid="workspace-hide-contact" className="mt-1" />
                                 <span className="min-w-0">
                                     <span className="block text-sm font-medium text-strong">{t("workspace.warning.hide")}</span>
                                     <span className="block text-xs text-mid">{state.hideContact ? t("workspace.panel.hideOnNote") : t("workspace.warning.hideHint")}</span>
@@ -181,7 +182,7 @@ export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () 
                                 </div>
                             )}
                             <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-edge bg-surface-1 p-3">
-                                <input type="checkbox" checked={state.includeJobs} onChange={(event) => { if (event.target.checked) setConfirmJobs("jobs"); else void setIncludeJobs(false); }} data-testid="workspace-include-jobs" className="mt-1" />
+                                <ChoiceInput type="checkbox" checked={state.includeJobs} onChange={(event) => { if (event.target.checked) setConfirmJobs("jobs"); else void setIncludeJobs(false); }} data-testid="workspace-include-jobs" className="mt-1" />
                                 <span className="min-w-0">
                                     <span className="block text-sm font-medium text-strong">{t("workspace.jobs.include")}</span>
                                     <span className="block text-xs text-mid">{t(state.includeJobs ? "workspace.jobs.includeOn" : "workspace.jobs.includeHint")}</span>
@@ -189,7 +190,7 @@ export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () 
                             </label>
                             {state.includeJobs && (
                                 <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-edge bg-surface-1 p-3">
-                                    <input type="checkbox" checked={state.backupSubmissions} onChange={(event) => { if (event.target.checked) setConfirmJobs("copies"); else void setBackupSubmissions(false); }} data-testid="workspace-backup-copies" className="mt-1" />
+                                    <ChoiceInput type="checkbox" checked={state.backupSubmissions} onChange={(event) => { if (event.target.checked) setConfirmJobs("copies"); else void setBackupSubmissions(false); }} data-testid="workspace-backup-copies" className="mt-1" />
                                     <span className="min-w-0">
                                         <span className="block text-sm font-medium text-strong">{t("workspace.jobs.copies")}</span>
                                         <span className="block text-xs text-mid">{t(state.backupSubmissions ? "workspace.jobs.copiesOn" : "workspace.jobs.copiesOff")}</span>
@@ -256,7 +257,7 @@ export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () 
 
                 {toolsSupported && (
                     <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-edge bg-surface-1 p-3" data-testid="workspace-browser-tools">
-                        <input type="checkbox" checked={toolsOn} onChange={(event) => { setToolsOn(event.target.checked); setBrowserToolsEnabled(event.target.checked); }} data-testid="workspace-browser-tools-toggle" className="mt-1" />
+                        <ChoiceInput type="checkbox" checked={toolsOn} onChange={(event) => { setToolsOn(event.target.checked); setBrowserToolsEnabled(event.target.checked); }} data-testid="workspace-browser-tools-toggle" className="mt-1" />
                         <span className="min-w-0">
                             <span className="block text-sm font-medium text-strong">{t("workspace.tools.label")} <span className="rounded bg-accent/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-accent">{t("workspace.tools.experimental")}</span></span>
                             <span className="block text-xs text-mid">{t("workspace.tools.hint")}</span>

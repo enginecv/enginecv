@@ -14,6 +14,7 @@ import {
 } from "@/lib/tools/cefr-assessment";
 import { saveAssessmentToNewResume, saveAssessmentToResume } from "@/lib/tools/save-assessment";
 import type { ToolPanelProps } from "./ToolPanelSlot";
+import { ChoiceInput } from "@/components/ui/choice-input";
 
 // Suggested in the language field; any other name can be typed.
 const SUGGESTED_LANGUAGES = ["de", "en", "fr", "es", "it", "bs", "hr", "sr"] as const;
@@ -129,14 +130,12 @@ export function CefrAssessmentPanel({ onDone, labelledBy }: ToolPanelProps) {
                                     <div className="mt-2 space-y-1.5">
                                         {CEFR_LEVELS.map((level) => (
                                             <label key={level} className="flex cursor-pointer items-start gap-3 rounded-lg px-2 py-1.5 hover:bg-edge/40">
-                                                <input
+                                                <ChoiceInput
                                                     type="radio"
                                                     name={`${idPrefix}-${skill}`}
                                                     value={level}
                                                     checked={assessment.levels[skill] === level}
-                                                    onChange={() => setLevel(skill, level)}
-                                                    className="mt-1 accent-[var(--color-accent)]"
-                                                />
+                                                    onChange={() => setLevel(skill, level)} className="mt-1" />
                                                 <span className="text-sm leading-6 text-mid">
                                                     <span className="mr-2 font-semibold text-strong">{level}</span>
                                                     {t(`cefr.descriptor.${skill}.${level}`)}
@@ -144,13 +143,12 @@ export function CefrAssessmentPanel({ onDone, labelledBy }: ToolPanelProps) {
                                             </label>
                                         ))}
                                         <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-edge/40">
-                                            <input
+                                            <ChoiceInput
                                                 type="radio"
                                                 name={`${idPrefix}-${skill}`}
                                                 value=""
                                                 checked={assessment.levels[skill] === undefined}
                                                 onChange={() => setLevel(skill, undefined)}
-                                                className="accent-[var(--color-accent)]"
                                             />
                                             <span className="text-sm text-faint">{t("tools.cefr.skip")}</span>
                                         </label>
@@ -237,13 +235,12 @@ export function CefrAssessmentPanel({ onDone, labelledBy }: ToolPanelProps) {
                                 title: resume.meta.title || t("dashboard.untitled"),
                             }))].map((option) => (
                                 <label key={option.id} className="flex cursor-pointer items-center gap-3 rounded-xl border border-edge bg-surface-1 px-3.5 py-2.5">
-                                    <input
+                                    <ChoiceInput
                                         type="radio"
                                         name={`${idPrefix}-target`}
                                         value={option.id}
                                         checked={target === option.id}
                                         onChange={() => setTarget(option.id)}
-                                        className="accent-[var(--color-accent)]"
                                     />
                                     <span className="text-sm text-strong">{option.title}</span>
                                 </label>

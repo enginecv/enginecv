@@ -6,7 +6,7 @@ import { useTranslation } from "@/lib/i18n";
 import { STAGE_SECTIONS, type MergeRow } from "@/lib/import/staging/types";
 import type { ImportHub } from "./useImportHub";
 import { BasicsChoices } from "./BasicsChoices";
-import { ChoiceInput } from "./ChoiceInput";
+import { ChoiceInput } from "@/components/ui/choice-input";
 import { SECTION_LABEL_KEYS, entryDetails, fieldLabelKey, optionLabel, shorten } from "./labels";
 import { VersionOption } from "./VersionOption";
 

@@ -80,3 +80,10 @@ Object.defineProperty(URL, "revokeObjectURL", {
     writable: true,
     value: vi.fn(),
 });
+
+// Radix Select captures the pointer when it opens; jsdom has no pointer capture.
+Object.assign(HTMLElement.prototype, {
+    hasPointerCapture: () => false,
+    setPointerCapture: () => undefined,
+    releasePointerCapture: () => undefined,
+});

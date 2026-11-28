@@ -3,7 +3,6 @@
 import { templateDisplayMeta } from "@/lib/templates/template-display";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { urlAfterDashboardTabSelect } from "@/lib/dashboard-tab-url";
 import { isTerminalStage } from "@/lib/jobs/schema";
 import { useTrackerUsageNote } from "@/components/jobs/useTrackerUsage";
@@ -16,7 +15,7 @@ import {
 import { exportTemplateToJson, importTemplateFromJsonText } from "@/lib/templates/template-io";
 import { templateDocumentSchema, type TemplateDocument } from "@/lib/templates/template-schema";
 import { getBuiltinTemplates } from "@/lib/templates/enginecv-templates";
-import { useEffect, useId, useState, useRef, useCallback, useMemo, Suspense, type ReactNode } from "react";
+import { useEffect, useState, useRef, useCallback, useMemo, Suspense, type ReactNode } from "react";
 import { createId } from "@/lib/id";
 import { duplicateResume } from "@/lib/resume-operations";
 import Image from "next/image";
@@ -78,6 +77,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useClientPreferencesStore } from "@/lib/preferences/store";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
 type DashboardTab = "resumes" | "letters" | "jobs" | "templates";
 
@@ -238,89 +238,6 @@ function TemplateFilterMenu({
                 })}
             </PopoverContent>
         </Popover>
-    );
-}
-
-// ---------------------------------------------
-// Confirmation Modal
-// ---------------------------------------------
-
-function ConfirmModal({
-    open,
-    title,
-    description,
-    confirmLabel,
-    onConfirm,
-    onCancel,
-    destructive,
-}: {
-    open: boolean;
-    title: string;
-    description: string;
-    confirmLabel: string;
-    onConfirm: () => void;
-    onCancel: () => void;
-    destructive?: boolean;
-}) {
-    const { t } = useTranslation();
-    const titleId = useId();
-    const dialogRef = useDialogFocus<HTMLDivElement>(open, onCancel);
-
-    if (!open) return null;
-
-    return (
-        <div
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4"
-            onClick={(event) => {
-                if (event.target === event.currentTarget) {
-                    onCancel();
-                }
-            }}
-        >
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby={titleId}
-                className="relative w-full max-w-md rounded-[1rem] border border-edge bg-surface-4 p-6 shadow-2xl sm:p-8"
-            >
-                <button type="button" onClick={onCancel} aria-label={t("common.close")} className="absolute top-4 right-4 text-faint hover:text-strong transition-colors">
-                    <X className="w-5 h-5" aria-hidden="true" />
-                </button>
-
-                <div className="flex items-center gap-3 mb-4">
-                    {destructive && (
-                        <div className="p-2 rounded-xl bg-red-500/10 text-danger">
-                            <AlertTriangle className="w-5 h-5" />
-                        </div>
-                    )}
-                    <h2 id={titleId} className="text-lg font-semibold text-strong">{title}</h2>
-                </div>
-
-                <p className="text-faint text-sm mb-8 leading-relaxed">{description}</p>
-
-                <div className="flex gap-3 justify-end">
-                    <button
-                        type="button"
-                        onClick={onCancel}
-                        className="px-5 py-2.5 rounded-xl text-sm font-medium text-faint hover:text-strong hover:bg-edge transition-colors"
-                    >
-                        {t("dashboard.cancel")}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={onConfirm}
-                        className={`px-5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                            destructive
-                                ? "bg-red-500 hover:bg-red-600 text-white"
-                                : "bg-accent hover:bg-accent-soft text-surface-2"
-                        }`}
-                    >
-                        {confirmLabel}
-                    </button>
-                </div>
-            </div>
-        </div>
     );
 }
 
