@@ -52,9 +52,16 @@ export const EMAIL_ICON_VERSION = "v1";
 /** Shown size in px (the files are twice that, for sharp screens). */
 export const EMAIL_ICON_SIZE = 24;
 
+/**
+ * The looks the icon images come in, each a full set: on the brand colour, a dark glyph alone, or a
+ * white glyph on a slate circle (readable on light and dark backgrounds).
+ */
+export const EMAIL_ICON_STYLES = ["brand", "monochrome", "monochrome-circle"] as const;
+export type EmailIconStyle = (typeof EMAIL_ICON_STYLES)[number];
+
 /** The address of a link's icon image, under `origin` (enginecv.app in what is copied). */
-export function emailIconUrl(origin: string, key: string): string {
-    return `${origin.replace(/\/$/, "")}/email-icons/${EMAIL_ICON_VERSION}/${key}.png`;
+export function emailIconUrl(origin: string, key: string, style: EmailIconStyle = "brand"): string {
+    return `${origin.replace(/\/$/, "")}/email-icons/${EMAIL_ICON_VERSION}/${style}/${key}.png`;
 }
 
 const slug = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

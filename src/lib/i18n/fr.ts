@@ -3923,4 +3923,9 @@ export const fr: Translations = {
   "signatures.design.linkStyle.text": "Noms",
   "signatures.design.linkStyle.both": "Icônes et noms",
   "signatures.design.iconsHint": "Les icônes sont de petites images hébergées sur enginecv.app. Certaines messageries n’affichent les images qu’après accord du destinataire.",
+  "signatures.design.iconStyle": "Couleur des icônes",
+  "signatures.design.iconStyle.brand": "Couleurs des marques",
+  "signatures.design.iconStyle.monochrome": "Monochrome",
+  "signatures.design.iconStyle.monochrome-circle": "Monochrome, dans des cercles",
+  "signatures.preview.darkIcons": "Les icônes monochromes sont gris foncé et peu visibles sur fond sombre. « Monochrome, dans des cercles » se lit sur les deux.",
 };

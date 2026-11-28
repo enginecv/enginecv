@@ -3924,4 +3924,9 @@ export const es: Translations = {
   "signatures.design.linkStyle.text": "Nombres",
   "signatures.design.linkStyle.both": "Iconos y nombres",
   "signatures.design.iconsHint": "Los iconos son pequeñas imágenes alojadas en enginecv.app. Algunos programas de correo solo muestran imágenes cuando el destinatario las permite.",
+  "signatures.design.iconStyle": "Color de los iconos",
+  "signatures.design.iconStyle.brand": "Colores de marca",
+  "signatures.design.iconStyle.monochrome": "Monocromo",
+  "signatures.design.iconStyle.monochrome-circle": "Monocromo, en círculos",
+  "signatures.preview.darkIcons": "Los iconos monocromos son gris oscuro y se ven mal sobre un fondo oscuro. «Monocromo, en círculos» se lee en ambos.",
 };

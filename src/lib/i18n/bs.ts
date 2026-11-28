@@ -3924,4 +3924,9 @@ export const bs: Translations = {
   "signatures.design.linkStyle.text": "Nazivi",
   "signatures.design.linkStyle.both": "Ikone i nazivi",
   "signatures.design.iconsHint": "Ikone su male slike na enginecv.app. Neki programi za e-poštu prikazuju slike tek kada ih primalac dozvoli.",
+  "signatures.design.iconStyle": "Boja ikona",
+  "signatures.design.iconStyle.brand": "Boje brendova",
+  "signatures.design.iconStyle.monochrome": "Jednobojno",
+  "signatures.design.iconStyle.monochrome-circle": "Jednobojno, u krugovima",
+  "signatures.preview.darkIcons": "Jednobojne ikone su tamnosive i teško se vide na tamnoj pozadini. \"Jednobojno, u krugovima\" se vidi na obje.",
 };

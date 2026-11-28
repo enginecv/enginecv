@@ -22,6 +22,8 @@ export function SignaturePreview({ resolved, html }: { resolved: ResolvedSignatu
     const empty = !Object.values(resolved.details).some(Boolean) && resolved.links.length === 0 && !resolved.imageUrl;
     const darkBackground = "#1f1f1f";
     const hardToRead = dark && [resolved.design.textColor, resolved.design.accentColor].some((color) => contrastRatio(color, darkBackground) < 3);
+    // Plain dark-grey icons vanish on a dark background; the circled ones do not.
+    const iconsHidden = dark && resolved.links.length > 0 && resolved.design.linkStyle !== "text" && resolved.design.iconStyle === "monochrome";
 
     return (
         <div className="flex h-full flex-col overflow-y-auto" data-testid="signature-preview">
@@ -68,10 +70,11 @@ export function SignaturePreview({ resolved, html }: { resolved: ResolvedSignatu
                 </article>
             </div>
 
-            {hardToRead && (
-                <p role="status" className="mx-auto -mt-4 mb-6 w-full max-w-[680px] px-4 text-xs text-mid sm:px-8" data-testid="signature-dark-contrast">
-                    {t("signatures.preview.darkContrast")}
-                </p>
+            {(hardToRead || iconsHidden) && (
+                <div role="status" className="mx-auto -mt-4 mb-6 w-full max-w-[680px] space-y-1 px-4 text-xs text-mid sm:px-8" data-testid="signature-dark-contrast">
+                    {hardToRead && <p>{t("signatures.preview.darkContrast")}</p>}
+                    {iconsHidden && <p data-testid="signature-dark-icons">{t("signatures.preview.darkIcons")}</p>}
+                </div>
             )}
 
             <section className="mx-auto w-full max-w-[680px] space-y-2 px-4 pb-8 sm:px-8" data-testid="signature-setup">

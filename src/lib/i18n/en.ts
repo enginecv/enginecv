@@ -3926,4 +3926,9 @@ export const en: Translations = {
   "signatures.design.linkStyle.text": "Names",
   "signatures.design.linkStyle.both": "Icons and names",
   "signatures.design.iconsHint": "Icons are small images hosted on enginecv.app. Some mail apps show images only after the reader allows them.",
+  "signatures.design.iconStyle": "Icon color",
+  "signatures.design.iconStyle.brand": "Brand colors",
+  "signatures.design.iconStyle.monochrome": "Monochrome",
+  "signatures.design.iconStyle.monochrome-circle": "Monochrome, in circles",
+  "signatures.preview.darkIcons": "Monochrome icons are dark grey and hard to see on a dark background. \"Monochrome, in circles\" reads on both.",
 };

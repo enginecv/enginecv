@@ -11,6 +11,7 @@ import { RangeSlider } from "@/components/ui/range-slider";
 import { SelectField as UiSelectField } from "@/components/ui/select";
 import { useTranslation } from "@/lib/i18n";
 import { createId } from "@/lib/id";
+import { EMAIL_ICON_STYLES } from "@/lib/icons/link-icons";
 import { fontStackFor } from "@/lib/signatures/render";
 import { detailsFromCv, linksFromCv, type ResolvedSignature } from "@/lib/signatures/resolve";
 import {
@@ -314,6 +315,16 @@ export function DesignPane({ signature, onChange }: { signature: EmailSignature;
                 options={LINK_STYLES.map((style) => ({ value: style, label: t(`signatures.design.linkStyle.${style}`) }))}
                 hint={design.linkStyle !== "text" ? <p className="text-xs text-faint">{t("signatures.design.iconsHint")}</p> : undefined}
             />
+            {design.linkStyle !== "text" && (
+                <SelectField
+                    id="signature-icon-style"
+                    label={t("signatures.design.iconStyle")}
+                    value={design.iconStyle}
+                    testId="signature-icon-style"
+                    onChange={(iconStyle) => setDesign({ iconStyle: iconStyle as SignatureDesign["iconStyle"] })}
+                    options={EMAIL_ICON_STYLES.map((style) => ({ value: style, label: t(`signatures.design.iconStyle.${style}`) }))}
+                />
+            )}
             <div className="space-y-2" data-testid="signature-font">
                 <span className="block text-[11px] font-medium uppercase tracking-wider text-faint">{t("signatures.design.font")}</span>
                 <FontPicker

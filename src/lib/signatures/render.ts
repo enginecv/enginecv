@@ -46,7 +46,7 @@ function linksRow(signature: ResolvedSignature, separator: string, options: Rend
     }
     const origin = options.iconOrigin ?? SITE_URL;
     const cells = signature.links.map((entry) => {
-        const src = emailIconUrl(origin, linkIconKey(entry.name ?? entry.label, entry.icon));
+        const src = emailIconUrl(origin, linkIconKey(entry.name ?? entry.label, entry.icon), signature.design.iconStyle);
         const image = `<img src="${escapeHtml(src)}" alt="${escapeHtml(entry.label)}" width="${EMAIL_ICON_SIZE}" height="${EMAIL_ICON_SIZE}" style="display:block;width:${EMAIL_ICON_SIZE}px;height:${EMAIL_ICON_SIZE}px;border:0;" />`;
         const iconLink = `<a href="${escapeHtml(entry.href)}" style="text-decoration:none;">${image}</a>`;
         if (linkStyle === "icons") return `<td style="padding:0 6px 0 0;">${iconLink}</td>`;

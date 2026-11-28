@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createId } from "@/lib/id";
+import { EMAIL_ICON_STYLES } from "@/lib/icons/link-icons";
 
 /**
  * An email signature is its own document. One linked to a CV reads its contact details from that CV
@@ -89,6 +90,8 @@ export const signatureDesignSchema = z.object({
     accentColor: z.string().regex(HEX).default("#2563eb"),
     imageShape: z.enum(IMAGE_SHAPES).default("circle"),
     linkStyle: z.enum(LINK_STYLES).default("icons"),
+    /** Which set the link icons come from (see EMAIL_ICON_STYLES). */
+    iconStyle: z.enum(EMAIL_ICON_STYLES).default("brand"),
 });
 export type SignatureDesign = z.infer<typeof signatureDesignSchema>;
 
@@ -121,6 +124,7 @@ export const emailSignatureSchema = z
             accentColor: "#2563eb",
             imageShape: "circle",
             linkStyle: "icons",
+            iconStyle: "brand",
         }),
         createdAt: z.number().default(() => Date.now()),
         updatedAt: z.number().default(() => Date.now()),
