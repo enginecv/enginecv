@@ -2,7 +2,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useI18nStore } from "@/lib/i18n";
-import { FontImportButton } from "./CustomizeSidebar";
+import { FontImportButton } from "@/components/fonts/FontPicker";
 
 describe("FontImportButton", () => {
     beforeEach(() => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeCv } from "../../../test/setup/letter-fixtures";
-import { renderSignatureHtml, renderSignatureText, mixWithWhite } from "./render";
+import { fontStackFor, renderSignatureHtml, renderSignatureText, mixWithWhite } from "./render";
 import { resolveSignature } from "./resolve";
 import { emailSignatureSchema, SIGNATURE_LAYOUTS, type EmailSignature } from "./schema";
 
@@ -59,5 +59,24 @@ describe("mixWithWhite", () => {
     it("moves a colour toward white", () => {
         expect(mixWithWhite("#000000", 0.5)).toBe("#808080");
         expect(mixWithWhite("#ffffff", 0.3)).toBe("#ffffff");
+    });
+});
+
+describe("fonts", () => {
+    it("writes a mail-safe font as its stack, and any other with a fallback of its kind", () => {
+        expect(fontStackFor("Georgia")).toBe("Georgia, 'Times New Roman', serif");
+        expect(fontStackFor("Inter")).toBe("'Inter', Arial, Helvetica, sans-serif");
+        expect(fontStackFor("Playfair Display")).toContain("serif");
+        expect(fontStackFor("JetBrains Mono")).toContain("monospace");
+        expect(fontStackFor("Source Sans 3")).toContain("sans-serif");
+    });
+
+    it("keeps a font name from breaking out of the style attribute", () => {
+        expect(fontStackFor("x';color:red\"><script>")).toBe("'xcolorredscript', Arial, Helvetica, sans-serif");
+    });
+
+    it("reads font keys saved before the shared picker as their names", () => {
+        expect(emailSignatureSchema.parse({ id: "s", standalone: true, design: { font: "courier" } }).design.font).toBe("Courier New");
+        expect(emailSignatureSchema.parse({ id: "s", standalone: true, design: { font: "Lobster" } }).design.font).toBe("Lobster");
     });
 });

@@ -2,7 +2,8 @@
 
 import { Palette, RotateCcw, Type } from "lucide-react";
 import type { ReactNode } from "react";
-import { ColorPickerCard, FontSelect, Select, TickSlider } from "@/components/editor/CustomizeSidebar";
+import { ColorPickerCard, Select, TickSlider } from "@/components/editor/CustomizeSidebar";
+import { FontPicker } from "@/components/fonts/FontPicker";
 import { useTranslation } from "@/lib/i18n";
 import type { DesignKey, LetterDesign, LetterDocument } from "@/lib/letters/schema";
 import { PaneSection } from "./fields";
@@ -97,7 +98,7 @@ export function DesignPane({ design, baseDesign, overridden, standalone, onChang
             <p className="text-xs text-mid">{t(standalone ? "letters.design.hintStandalone" : "letters.design.hint")}</p>
             <div className={`space-y-5 ${readOnly ? "pointer-events-none opacity-60" : ""}`} aria-disabled={readOnly}>
                 <DesignRow changed={overridden.includes("fontFamily")} readOnly={readOnly} onReset={() => reset("fontFamily")} keys="fontFamily" label={t("customize.fontFamily")}>
-                    <FontSelect value={design.fontFamily} customFonts={[]} onChange={(family) => setValue("fontFamily", family)} />
+                    <FontPicker value={design.fontFamily} onChange={(family) => setValue("fontFamily", family)} />
                 </DesignRow>
                 <DesignRow changed={overridden.includes("fontSize")} readOnly={readOnly} onReset={() => reset("fontSize")} keys="fontSize" label={t("customize.fontSize")} value={`${design.fontSize} pt`}>
                     <TickSlider value={design.fontSize} min={8} max={16} step={0.5} ticks={17} onChange={(value) => setValue("fontSize", value)} />
@@ -120,7 +121,7 @@ export function DesignPane({ design, baseDesign, overridden, standalone, onChang
                     </DesignRow>
                 </div>
                 <DesignRow changed={overridden.includes("headerFontFamily")} readOnly={readOnly} onReset={() => reset("headerFontFamily")} keys="headerFontFamily" label={t("letters.design.headerFont")}>
-                    <FontSelect value={design.headerFontFamily} customFonts={[]} showInherit inheritLabel={t("letters.design.sameAsBody")} onChange={(family) => setValue("headerFontFamily", family)} />
+                    <FontPicker value={design.headerFontFamily} showInherit inheritLabel={t("letters.design.sameAsBody")} onChange={(family) => setValue("headerFontFamily", family)} />
                 </DesignRow>
                 <div className="grid gap-3 sm:grid-cols-2">
                     <DesignRow changed={overridden.includes("headerFontWeight")} readOnly={readOnly} onReset={() => reset("headerFontWeight")} keys="headerFontWeight" label={t("letters.design.headerWeight")}>

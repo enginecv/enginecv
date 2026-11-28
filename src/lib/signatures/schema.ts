@@ -10,20 +10,25 @@ export const SIGNATURE_LAYOUTS = ["classic", "sidebar", "compact"] as const;
 export type SignatureLayout = (typeof SIGNATURE_LAYOUTS)[number];
 
 /**
- * Fonts every mail app has, as the stacks the signature is written with. Web fonts do not load in
- * most mail apps, so only these are offered.
+ * Fonts every mail app has, with the stacks the signature is written with. Other fonts (the app's own
+ * and those added to the font library) can be chosen too, but show only where they are installed;
+ * everyone else sees the fallback.
  */
-export const SIGNATURE_FONTS = {
-    arial: "Arial, Helvetica, sans-serif",
-    verdana: "Verdana, Geneva, sans-serif",
-    tahoma: "Tahoma, Verdana, sans-serif",
-    trebuchet: "'Trebuchet MS', Helvetica, sans-serif",
-    georgia: "Georgia, 'Times New Roman', serif",
-    times: "'Times New Roman', Times, serif",
-    courier: "'Courier New', Courier, monospace",
-} as const;
-export type SignatureFont = keyof typeof SIGNATURE_FONTS;
-export const SIGNATURE_FONT_KEYS = Object.keys(SIGNATURE_FONTS) as SignatureFont[];
+export const EMAIL_SAFE_FONTS: Record<string, string> = {
+    Arial: "Arial, Helvetica, sans-serif",
+    Verdana: "Verdana, Geneva, sans-serif",
+    Tahoma: "Tahoma, Verdana, sans-serif",
+    "Trebuchet MS": "'Trebuchet MS', Helvetica, sans-serif",
+    Georgia: "Georgia, 'Times New Roman', serif",
+    "Times New Roman": "'Times New Roman', Times, serif",
+    "Courier New": "'Courier New', Courier, monospace",
+};
+
+/** Font keys stored before signatures shared the app's font picker. */
+const LEGACY_FONT_KEYS: Record<string, string> = {
+    arial: "Arial", verdana: "Verdana", tahoma: "Tahoma", trebuchet: "Trebuchet MS",
+    georgia: "Georgia", times: "Times New Roman", courier: "Courier New",
+};
 
 export const IMAGE_SHAPES = ["circle", "rounded", "square"] as const;
 export type ImageShape = (typeof IMAGE_SHAPES)[number];
@@ -56,7 +61,8 @@ const HEX = /^#[0-9a-f]{6}$/i;
 
 export const signatureDesignSchema = z.object({
     layout: z.enum(SIGNATURE_LAYOUTS).default("classic"),
-    font: z.enum(SIGNATURE_FONT_KEYS as [SignatureFont, ...SignatureFont[]]).default("arial"),
+    /** A font family name, from the app's shared font picker. */
+    font: z.preprocess((value) => (typeof value === "string" ? LEGACY_FONT_KEYS[value] ?? value : value), z.string().trim().min(1).max(80)).default("Arial"),
     /** Body text size in px; the name is drawn larger. */
     fontSize: z.number().int().min(11).max(16).default(13),
     textColor: z.string().regex(HEX).default("#1f2933"),
@@ -88,7 +94,7 @@ export const emailSignatureSchema = z
         disclaimer: z.string().default(""),
         design: signatureDesignSchema.default({
             layout: "classic",
-            font: "arial",
+            font: "Arial",
             fontSize: 13,
             textColor: "#1f2933",
             accentColor: "#2563eb",

@@ -3863,7 +3863,7 @@ export const es: Translations = {
   "signatures.layout.sidebar": "Imagen al lado",
   "signatures.layout.compact": "Una línea",
   "signatures.design.font": "Fuente",
-  "signatures.design.fontHint": "Solo fuentes que tienen todos los programas de correo, para que la firma se vea igual para todos.",
+  "signatures.design.fontHint": "Todos los programas de correo tienen esta fuente, así que todos la ven como tú.",
   "signatures.design.size": "Tamaño del texto",
   "signatures.design.textColor": "Color del texto",
   "signatures.design.accentColor": "Color de acento",
@@ -3917,4 +3917,6 @@ export const es: Translations = {
   "signatures.preview.darkContrast": "Tu color de texto o de acento se lee mal sobre un fondo oscuro. Algunos programas de correo lo aclaran en modo oscuro y otros no, así que un tono intermedio es lo más seguro.",
   "signatures.export.title": "Obtén tu firma",
   "signatures.export.subtitle": "Cópiala en tu programa de correo o guárdala como código, texto o archivo.",
+  "signatures.design.mailSafeFonts": "Fuentes que tienen todos los programas de correo",
+  "signatures.design.fontFallback": "{font} solo se ve si la persona la tiene instalada. Los demás ven {fallback}.",
 };

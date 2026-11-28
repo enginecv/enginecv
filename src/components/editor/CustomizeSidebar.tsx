@@ -2,20 +2,20 @@ import { useResumeStore } from "@/lib/store";
 import { createId } from "@/lib/id";
 import { useTranslation } from "@/lib/i18n";
 import { CV_LANGUAGE_OPTIONS, formatCvDate, getDefaultCvDateFormat } from "@/lib/cv-language";
-import { Type, Layout, Palette, AlignLeft, AlignCenter, AlignRight, ChevronDown, ChevronLeft, ChevronRight, Check, Plus, Link, Italic, Underline, Strikethrough, Heading, RotateCcw, Globe, Search, GripVertical, Briefcase, GraduationCap, Award, FolderGit2, Code2, Minus, Maximize2, Circle, Type as TypeIcon, Image as ImageIcon, Square, Users, Contact, PenLine, Puzzle, Heart, BookOpen, Trash2, List, LayoutTemplate, Undo2 } from "lucide-react";
+import { Layout, Palette, AlignLeft, AlignCenter, AlignRight, ChevronDown, ChevronLeft, ChevronRight, Check, Plus, Italic, Underline, Strikethrough, RotateCcw, Globe, Search, GripVertical, Briefcase, GraduationCap, Award, FolderGit2, Code2, Minus, Maximize2, Circle, Type as TypeIcon, Image as ImageIcon, Square, Users, Contact, PenLine, Puzzle, Heart, BookOpen, Trash2, List, LayoutTemplate, Undo2 } from "lucide-react";
 import { TemplateBrowserDialog } from "./TemplateBrowserDialog";
 import { arrayMove, SortableList } from "@/components/ui/sortable";
 import { TemplatePreviewCard } from "@/components/templates/TemplatePreviewCard";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { getBuiltinTemplates } from "@/lib/templates/enginecv-templates";
-import { FONT_ROLES, PRESET_FONTS, type FontRole, type RoleFonts, roleRef, parseRoleRef, getRoleFonts } from "@/lib/fonts";
+import { type FontRole, getRoleFonts } from "@/lib/fonts";
 import { getVisibleContentKeys } from "@/lib/preview/visibility";
 import { hasSectionStyleOverride, resolveSectionSettings } from "@/lib/customization";
 import type { InterestsDisplay, InterestsSeparator, ResumeSettings, SectionStyleKey, SkillLevelStyle } from "@/lib/schema";
 import { DEFAULT_INTERESTS_SECTION, DEFAULT_SKILLS_SECTION } from "@/lib/schema";
 import { resolvePlacement, resolveSectionPlacements } from "@/lib/layout/section-placement";
 import type { LucideIcon } from "lucide-react";
-import { createContext, useContext, useId, useState, useRef, useEffect, useMemo, type ChangeEvent, type ReactNode } from "react";
+import { createContext, useContext, useState, useRef, useEffect, useMemo, type ChangeEvent, type ReactNode } from "react";
 import {
     CUSTOMIZE_GROUPS,
     CUSTOMIZE_SECTION_BY_ID,
@@ -36,6 +36,8 @@ import {
     type DesignObjectFit,
 } from "@/lib/design";
 import { ColorSwatch } from "@/components/ui/color-swatch";
+import { FontPicker } from "@/components/fonts/FontPicker";
+import type { LinkedFont } from "@/lib/font-library";
 import { ChoiceInput } from "@/components/ui/choice-input";
 import { RangeSlider } from "@/components/ui/range-slider";
 
@@ -230,155 +232,6 @@ function TextStyleToolbar({ fontWeight, fontStyle, textDecoration, textTransform
                         </button>
                     ))}
                 </>
-            )}
-        </div>
-    );
-}
-
-// ---------------------------------------------------
-// FontSelect dropdown
-// ---------------------------------------------------
-
-const FONT_ROLE_LABEL_KEYS: Record<FontRole, string> = {
-    primary: "customize.fontRolePrimary",
-    secondary: "customize.fontRoleSecondary",
-    mono: "customize.fontRoleMono",
-};
-
-export function FontSelect({
-    value,
-    customFonts,
-    showInherit,
-    inheritLabel,
-    roleFonts,
-    onChange
-}: {
-    value: string,
-    customFonts: Array<{ name: string, url: string }>,
-    showInherit?: boolean,
-    inheritLabel?: string,
-    // When provided, the dropdown offers "use a global font role" options and
-    // renders role-reference values ("var:<role>") with the role's font.
-    roleFonts?: RoleFonts | null,
-    onChange: (val: string) => void
-}) {
-    const { t } = useTranslation();
-    const [isOpen, setIsOpen] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event: PointerEvent) => {
-            if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-                setIsOpen(false);
-            }
-        };
-        document.addEventListener("pointerdown", handleClickOutside);
-        return () => document.removeEventListener("pointerdown", handleClickOutside);
-    }, []);
-
-    const isInherited = value === "";
-    const activeRole = parseRoleRef(value);
-    const customFontNames = customFonts.map(f => f.name);
-    const isCustom = customFontNames.includes(value);
-
-    // The font used to visually preview the current selection in the trigger.
-    const previewFamily = activeRole && roleFonts ? roleFonts[activeRole] : (isInherited ? undefined : value);
-    const triggerLabel = isInherited
-        ? (inheritLabel || t("customize.inherit"))
-        : activeRole
-            ? t(FONT_ROLE_LABEL_KEYS[activeRole])
-            : value;
-
-    return (
-        <div className="relative mb-3" ref={containerRef}>
-            <button
-                type="button"
-                onClick={() => setIsOpen(!isOpen)}
-                className="touch-manipulation w-full bg-surface-1 border border-edge rounded-xl px-3 py-2.5 text-sm text-strong focus:outline-none focus:border-faint transition-colors flex items-center justify-between"
-                style={{ fontFamily: previewFamily }}
-            >
-                <span className="truncate pr-2 flex items-center gap-1.5">
-                    {triggerLabel}
-                    {isInherited && <RotateCcw className="w-3 h-3 text-faint shrink-0" />}
-                    {activeRole && <Type className="w-3.5 h-3.5 text-accent shrink-0" />}
-                    {isCustom && <Link className="w-3.5 h-3.5 text-accent shrink-0" />}
-                </span>
-                <ChevronDown className="w-4 h-4 text-faint shrink-0" />
-            </button>
-
-            {isOpen && (
-                <div className="absolute z-50 top-full left-0 right-0 mt-2 bg-surface-4 border border-edge rounded-xl shadow-xl overflow-hidden py-1 max-h-60 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-                    {showInherit && (
-                        <>
-                            <button
-                                type="button"
-                                onClick={() => { onChange(""); setIsOpen(false); }}
-                                className="w-full text-left px-3 py-2 text-sm text-strong hover:bg-edge flex items-center justify-between transition-colors"
-                            >
-                                <span className="flex items-center gap-1.5 text-faint">
-                                    <RotateCcw className="w-3.5 h-3.5" />
-                                    {inheritLabel || t("customize.inherit")}
-                                </span>
-                                {isInherited && <Check className="w-4 h-4 text-accent" />}
-                            </button>
-                            <div className="h-px bg-edge my-1 mx-2" />
-                        </>
-                    )}
-                    {roleFonts && (
-                        <>
-                            <div className="px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-faint">{t("customize.fontRoles")}</div>
-                            {FONT_ROLES.map(role => (
-                                <button
-                                    key={role}
-                                    type="button"
-                                    onClick={() => { onChange(roleRef(role)); setIsOpen(false); }}
-                                    className="w-full text-left px-3 py-2 text-sm text-strong hover:bg-edge flex items-center justify-between transition-colors"
-                                    style={{ fontFamily: roleFonts[role] }}
-                                >
-                                    <span className="flex items-center gap-1.5">
-                                        <Type className="w-3.5 h-3.5 text-accent shrink-0" />
-                                        {t(FONT_ROLE_LABEL_KEYS[role])}
-                                        <span className="text-faint">· {roleFonts[role]}</span>
-                                    </span>
-                                    {activeRole === role && <Check className="w-4 h-4 text-accent" />}
-                                </button>
-                            ))}
-                            <div className="h-px bg-edge my-1 mx-2" />
-                        </>
-                    )}
-                    {PRESET_FONTS.map(font => (
-                        <button
-                            key={font}
-                            type="button"
-                            onClick={() => { onChange(font); setIsOpen(false); }}
-                            className="w-full text-left px-3 py-2 text-sm text-strong hover:bg-edge flex items-center justify-between transition-colors"
-                            style={{ fontFamily: font }}
-                        >
-                            <span>{font}</span>
-                            {value === font && <Check className="w-4 h-4 text-accent" />}
-                        </button>
-                    ))}
-                    {customFonts.length > 0 && (
-                        <>
-                            <div className="h-px bg-edge my-1 mx-2" />
-                            {customFonts.map(font => (
-                                <button
-                                    key={font.name}
-                                    type="button"
-                                    onClick={() => { onChange(font.name); setIsOpen(false); }}
-                                    className="w-full text-left px-3 py-2 text-sm text-strong hover:bg-edge flex items-center justify-between transition-colors"
-                                    style={{ fontFamily: font.name }}
-                                >
-                                    <span className="flex items-center gap-1.5">
-                                        {font.name}
-                                        <Link className="w-3 h-3 text-accent shrink-0" />
-                                    </span>
-                                    {value === font.name && <Check className="w-4 h-4 text-accent" />}
-                                </button>
-                            ))}
-                        </>
-                    )}
-                </div>
             )}
         </div>
     );
@@ -1650,64 +1503,6 @@ function ApplyToCheckbox({
 // Font Import Button
 // ---------------------------------------------------
 
-export function FontImportButton({ onImport }: { onImport: (name: string, url: string) => void }) {
-    const { t } = useTranslation();
-    const [isImporting, setIsImporting] = useState(false);
-    const [importUrl, setImportUrl] = useState("");
-    const inputId = useId();
-    const noteId = useId();
-
-    if (!isImporting) {
-        return (
-            <button
-                type="button"
-                onClick={() => setIsImporting(true)}
-                className="text-xs text-accent hover:text-strong transition-colors flex items-center gap-1.5"
-            >
-                <Plus className="w-3.5 h-3.5" />
-                {t("customize.importCustomFont")}
-            </button>
-        );
-    }
-
-    return (
-        <div className="bg-surface-1 border border-edge rounded-xl p-3 animate-in fade-in zoom-in-95 duration-200">
-            <label htmlFor={inputId} className="text-[10px] font-medium text-faint mb-2 block uppercase tracking-wider">{t("customize.pasteGoogleFontUrl")}</label>
-            <div className="flex gap-2">
-                <input
-                    id={inputId}
-                    type="text"
-                    aria-describedby={noteId}
-                    placeholder="https://fonts.googleapis.com/css2?family=..."
-                    value={importUrl}
-                    onChange={(e) => setImportUrl(e.target.value)}
-                    className="flex-1 min-w-0 bg-surface-4 border border-edge rounded-lg px-2.5 py-1.5 text-xs text-strong focus:outline-none focus:border-accent transition-colors placeholder:text-faint/50"
-                    autoFocus
-                />
-                <button
-                    type="button"
-                    onClick={() => {
-                        if (importUrl) {
-                            const familyMatch = importUrl.match(/family=([^&:]+)/);
-                            if (familyMatch && familyMatch[1]) {
-                                onImport(familyMatch[1].replace(/\+/g, ' '), importUrl);
-                            }
-                        }
-                        setIsImporting(false);
-                        setImportUrl('');
-                    }}
-                    className="bg-edge hover:bg-accent hover:text-surface-1 text-strong px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0"
-                >
-                    {t("customize.add")}
-                </button>
-            </div>
-            <p id={noteId} data-testid="custom-font-privacy-note" className="mt-2 text-[11px] leading-4 text-faint">
-                {t("customize.customFontPrivacyNote")}
-            </p>
-        </div>
-    );
-}
-
 type CustomizeNavigatorContextValue = {
     scope: CustomizeScope;
     activeSection: CustomizeSectionKey | null;
@@ -2345,25 +2140,15 @@ export function CustomizeSidebar() {
         });
     };
 
-    const handleImportFont = (name: string, url: string, selectIn?: string) => {
-        const updated = [...allCustomFonts];
-        if (!updated.some(f => f.name === name)) {
-            updated.push({ name, url });
+    /**
+     * Wraps a font choice: a linked font from the app-wide library is copied into this CV's own fonts
+     * too, so the CV keeps rendering (and exporting) it on its own.
+     */
+    const withAdoptedFont = (apply: (family: string) => void) => (family: string, linked: LinkedFont | null) => {
+        if (linked && !settings.customFonts.some((font) => font.name === linked.name)) {
+            updateSettings({ customFonts: [...settings.customFonts, linked] });
         }
-        const patch: any = { customFonts: updated };
-        if (selectIn === 'fontPrimary') {
-            patch.typography = { fonts: { ...typographyFonts, primary: name } };
-        } else if (selectIn === 'fontMono') {
-            patch.typography = { fonts: { ...typographyFonts, mono: name } };
-        } else if (selectIn) {
-            patch[selectIn] = { fontFamily: name };
-        }
-        if (scope === "section" && selectedCustomizeSection && selectIn === "headings") {
-            updateSettings({ customFonts: updated });
-            updateSectionStyle(selectedCustomizeSection, "headings", { fontFamily: name });
-            return;
-        }
-        updateSettings(patch);
+        apply(family);
     };
     const dateFormatOptions = [
         { value: 'DD/MM/YYYY', label: 'DD/MM/YYYY', preview: formatCvDate('2026-03-08', 'DD/MM/YYYY', settings.language) },
@@ -2532,12 +2317,13 @@ export function CustomizeSidebar() {
 
                         <div>
                             <label className="text-xs font-semibold text-strong/90 mb-2 block">{t("customize.fontFamily")}</label>
-                            <FontSelect
+                            <FontPicker
                                 value={selectedDesignElement.style.fontFamily}
-                                customFonts={allCustomFonts}
+                                documentFonts={allCustomFonts}
                                 showInherit
                                 inheritLabel={t("customize.inherit")}
-                                onChange={(fontFamily) => handleSelectedDesignStyleUpdate({ fontFamily })}
+                                onChange={withAdoptedFont((fontFamily) => handleSelectedDesignStyleUpdate({ fontFamily }))}
+                                allowImport={false}
                             />
                         </div>
 
@@ -2963,36 +2749,33 @@ export function CustomizeSidebar() {
                     <p className="text-[11px] text-faint leading-relaxed">{t("customize.fontRolesHint")}</p>
                     <div>
                         <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.fontPrimary")}</label>
-                        <FontSelect
+                        <FontPicker
                             value={typographyFonts.primary || ""}
-                            customFonts={allCustomFonts}
+                            documentFonts={allCustomFonts}
                             showInherit
                             inheritLabel={`${t("customize.inherit")} (${roleFonts.secondary})`}
-                            onChange={(family) => updateRoleFont('primary', family)}
+                            onChange={withAdoptedFont((family) => updateRoleFont('primary', family))}
                         />
-                        <FontImportButton onImport={(name, url) => handleImportFont(name, url, 'fontPrimary')} />
                     </div>
 
                     <div>
                         <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.fontSecondary")}</label>
-                        <FontSelect
+                        <FontPicker
                             value={settings.typography.fontFamily}
-                            customFonts={allCustomFonts}
-                            onChange={(fontFamily) => handleUpdate('typography', { fontFamily })}
+                            documentFonts={allCustomFonts}
+                            onChange={withAdoptedFont((fontFamily) => handleUpdate('typography', { fontFamily }))}
                         />
-                        <FontImportButton onImport={(name, url) => handleImportFont(name, url, 'typography')} />
                     </div>
 
                     <div>
                         <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.fontMono")}</label>
-                        <FontSelect
+                        <FontPicker
                             value={typographyFonts.mono || ""}
-                            customFonts={allCustomFonts}
+                            documentFonts={allCustomFonts}
                             showInherit
                             inheritLabel={`${t("customize.inherit")} (${roleFonts.secondary})`}
-                            onChange={(family) => updateRoleFont('mono', family)}
+                            onChange={withAdoptedFont((family) => updateRoleFont('mono', family))}
                         />
-                        <FontImportButton onImport={(name, url) => handleImportFont(name, url, 'fontMono')} />
                     </div>
 
                     <div>
@@ -3017,15 +2800,14 @@ export function CustomizeSidebar() {
                 <div className="space-y-4">
                     <div>
                         <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.fontFamily")}</label>
-                        <FontSelect
+                        <FontPicker
                             value={settings.header.fontFamily}
-                            customFonts={allCustomFonts}
+                            documentFonts={allCustomFonts}
                             showInherit
                             roleFonts={roleFonts}
                             inheritLabel={`${t("customize.inherit")} (${t("customize.fontRolePrimary")})`}
-                            onChange={(fontFamily) => handleUpdate('header', { fontFamily })}
+                            onChange={withAdoptedFont((fontFamily) => handleUpdate('header', { fontFamily }))}
                         />
-                        <FontImportButton onImport={(name, url) => handleImportFont(name, url, 'header')} />
                     </div>
 
                     <div>
@@ -3112,15 +2894,14 @@ export function CustomizeSidebar() {
                     {/* Font Family */}
                     <div>
                         <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.fontFamily")}</label>
-                        <FontSelect
+                        <FontPicker
                             value={settings.headings.fontFamily || ""}
-                            customFonts={allCustomFonts}
+                            documentFonts={allCustomFonts}
                             roleFonts={roleFonts}
                             showInherit
                             inheritLabel={`${t("customize.inherit")} (${t("customize.fontRolePrimary")})`}
-                            onChange={(fontFamily) => handleUpdate('headings', { fontFamily })}
+                            onChange={withAdoptedFont((fontFamily) => handleUpdate('headings', { fontFamily }))}
                         />
-                        <FontImportButton onImport={(name, url) => handleImportFont(name, url, 'headings')} />
                     </div>
 
                     {/* Font Size */}

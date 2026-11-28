@@ -2,17 +2,18 @@
 
 import { Eye, EyeOff, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { PaneSection, SelectField, TextAreaField, TextField } from "@/components/letters/fields";
+import { FontPicker } from "@/components/fonts/FontPicker";
 import { ColorSwatch } from "@/components/ui/color-swatch";
 import { RangeSlider } from "@/components/ui/range-slider";
 import { SelectField as UiSelectField } from "@/components/ui/select";
 import { useTranslation } from "@/lib/i18n";
 import { createId } from "@/lib/id";
+import { fontStackFor } from "@/lib/signatures/render";
 import { detailsFromCv, linksFromCv, type ResolvedSignature } from "@/lib/signatures/resolve";
 import {
     DETAIL_KEYS,
     IMAGE_SHAPES,
-    SIGNATURE_FONT_KEYS,
-    SIGNATURE_FONTS,
+    EMAIL_SAFE_FONTS,
     SIGNATURE_LAYOUTS,
     type DetailKey,
     type EmailSignature,
@@ -281,15 +282,19 @@ export function DesignPane({ signature, onChange }: { signature: EmailSignature;
                     );
                 })}
             </div>
-            <SelectField
-                id="signature-font"
-                label={t("signatures.design.font")}
-                value={design.font}
-                testId="signature-font"
-                onChange={(font) => setDesign({ font: font as SignatureDesign["font"] })}
-                options={SIGNATURE_FONT_KEYS.map((font) => ({ value: font, label: <span style={{ fontFamily: SIGNATURE_FONTS[font] }}>{SIGNATURE_FONTS[font].split(",")[0].replace(/'/g, "")}</span> }))}
-                hint={<p className="text-xs text-faint">{t("signatures.design.fontHint")}</p>}
-            />
+            <div className="space-y-2" data-testid="signature-font">
+                <span className="block text-[11px] font-medium uppercase tracking-wider text-faint">{t("signatures.design.font")}</span>
+                <FontPicker
+                    value={design.font}
+                    onChange={(font) => setDesign({ font })}
+                    groups={[{ label: t("signatures.design.mailSafeFonts"), fonts: Object.entries(EMAIL_SAFE_FONTS).map(([name, family]) => ({ name, family })) }]}
+                />
+                <p className="text-xs text-faint" data-testid="signature-font-note">
+                    {EMAIL_SAFE_FONTS[design.font]
+                        ? t("signatures.design.fontHint")
+                        : t("signatures.design.fontFallback", { font: design.font, fallback: fontStackFor(design.font).split(",")[1]?.replace(/'/g, "").trim() ?? "Arial" })}
+                </p>
+            </div>
             <div className="space-y-2">
                 <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-faint">
                     <span>{t("signatures.design.size")}</span>

@@ -20,7 +20,7 @@ const ALLOWED = new Set([
     "src/components/editor/AIChat.tsx: Enabled BypassPerfRequirement",
     "src/components/editor/AIChat.tsx: Optimization Guide On Device Model",
     "src/components/editor/AIChat.tsx: Check for update",
-    "src/components/editor/CustomizeSidebar.tsx: https://fonts.googleapis.com/css2?family=...",
+    "src/components/fonts/FontPicker.tsx: https://fonts.googleapis.com/css2?family=...",
     "src/components/editor/EditorSidebar.tsx: linkedin.com/in/username",
     "src/components/editor/EditorSidebar.tsx: example.com",
     // Alt text inside the resume document, which follows the CV language.

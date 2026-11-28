@@ -3863,7 +3863,7 @@ export const de: Translations = {
   "signatures.layout.sidebar": "Bild seitlich",
   "signatures.layout.compact": "Eine Zeile",
   "signatures.design.font": "Schrift",
-  "signatures.design.fontHint": "Nur Schriften, die jedes Mail-Programm hat, damit die Signatur bei allen gleich aussieht.",
+  "signatures.design.fontHint": "Jedes Mail-Programm hat diese Schrift, alle sehen sie also wie Sie.",
   "signatures.design.size": "Textgröße",
   "signatures.design.textColor": "Textfarbe",
   "signatures.design.accentColor": "Akzentfarbe",
@@ -3917,4 +3917,6 @@ export const de: Translations = {
   "signatures.preview.darkContrast": "Ihre Text- oder Akzentfarbe ist auf dunklem Hintergrund schwer zu lesen. Manche Mail-Programme hellen sie im Dunkelmodus auf, andere nicht; ein mittlerer Farbton ist am sichersten.",
   "signatures.export.title": "Ihre Signatur holen",
   "signatures.export.subtitle": "Kopieren Sie sie in Ihr Mail-Programm oder behalten Sie sie als Code, Text oder Datei.",
+  "signatures.design.mailSafeFonts": "Schriften, die jedes Mail-Programm hat",
+  "signatures.design.fontFallback": "{font} erscheint nur bei Personen, die sie installiert haben. Alle anderen sehen {fallback}.",
 };

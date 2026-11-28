@@ -77,6 +77,10 @@ export const clientPreferencesSchema = z.object({
         successfulExportCount: z.number().int().min(0).catch(0).default(0),
         exportPromptDismissed: z.boolean().default(false),
     }).default({ successfulExportCount: 0, exportPromptDismissed: false }),
+    // Fonts the person added from a link (Google Fonts), offered in every font picker in the app.
+    fonts: z.object({
+        library: z.array(z.object({ name: z.string().min(1), url: z.string() })).catch([]).default([]),
+    }).default({ library: [] }),
     onboarding: z.object({
         // The export dialog explains the print dialog until the first PDF export.
         printTipSeen: z.boolean().catch(false).default(false),

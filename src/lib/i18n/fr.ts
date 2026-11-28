@@ -3862,7 +3862,7 @@ export const fr: Translations = {
   "signatures.layout.sidebar": "Image à côté",
   "signatures.layout.compact": "Une ligne",
   "signatures.design.font": "Police",
-  "signatures.design.fontHint": "Uniquement des polices présentes dans toutes les messageries, pour que la signature soit identique pour tous.",
+  "signatures.design.fontHint": "Toutes les messageries ont cette police : chacun la voit comme vous.",
   "signatures.design.size": "Taille du texte",
   "signatures.design.textColor": "Couleur du texte",
   "signatures.design.accentColor": "Couleur d’accent",
@@ -3916,4 +3916,6 @@ export const fr: Translations = {
   "signatures.preview.darkContrast": "Votre couleur de texte ou d’accent est difficile à lire sur fond sombre. Certaines messageries l’éclaircissent en mode sombre, d’autres non : une teinte intermédiaire est le choix le plus sûr.",
   "signatures.export.title": "Obtenir votre signature",
   "signatures.export.subtitle": "Copiez-la dans votre messagerie, ou gardez-la en code, en texte ou en fichier.",
+  "signatures.design.mailSafeFonts": "Polices présentes dans toutes les messageries",
+  "signatures.design.fontFallback": "{font} ne s’affiche que chez les personnes qui l’ont installée. Les autres voient {fallback}.",
 };

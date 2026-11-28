@@ -3863,7 +3863,7 @@ export const bs: Translations = {
   "signatures.layout.sidebar": "Slika sa strane",
   "signatures.layout.compact": "Jedan red",
   "signatures.design.font": "Font",
-  "signatures.design.fontHint": "Samo fontovi koje ima svaki program za e-poštu, da potpis svima izgleda isto.",
+  "signatures.design.fontHint": "Svaki program za e-poštu ima ovaj font, pa ga svi vide kao vi.",
   "signatures.design.size": "Veličina teksta",
   "signatures.design.textColor": "Boja teksta",
   "signatures.design.accentColor": "Boja naglaska",
@@ -3917,4 +3917,6 @@ export const bs: Translations = {
   "signatures.preview.darkContrast": "Vaša boja teksta ili naglaska se teško čita na tamnoj pozadini. Neki programi za e-poštu je u tamnom načinu posvijetle, a neki ne, pa je srednji ton najsigurniji izbor.",
   "signatures.export.title": "Preuzmite svoj potpis",
   "signatures.export.subtitle": "Kopirajte ga u svoj program za e-poštu ili ga sačuvajte kao kod, tekst ili datoteku.",
+  "signatures.design.mailSafeFonts": "Fontovi koje ima svaki program za e-poštu",
+  "signatures.design.fontFallback": "{font} se prikazuje samo osobama koje ga imaju instaliranog. Svi ostali vide {fallback}.",
 };

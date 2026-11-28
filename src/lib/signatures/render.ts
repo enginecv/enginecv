@@ -1,7 +1,7 @@
 import type { ResolvedSignature } from "./resolve";
 import { displayUrl } from "./resolve";
 import { mixWithWhite } from "./color";
-import { SIGNATURE_FONTS } from "./schema";
+import { EMAIL_SAFE_FONTS } from "./schema";
 
 export { mixWithWhite };
 
@@ -111,9 +111,24 @@ function table(content: string, style: string): string {
     return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;${style}">${content}</table>`;
 }
 
+const SERIF = /serif|garamond|georgia|times|merriweather|playfair|lora|baskerville|bodoni|caslon|crimson|libre|roman/i;
+const MONO = /mono|code|courier|consol|inconsolata|menlo/i;
+
+/**
+ * The font-family for a signature: a mail-safe stack as is, or the chosen font followed by a fallback
+ * of the same kind, since most readers do not have it. Only letters, digits, spaces and hyphens of
+ * the name are kept, so it cannot break out of the style attribute.
+ */
+export function fontStackFor(font: string): string {
+    if (EMAIL_SAFE_FONTS[font]) return EMAIL_SAFE_FONTS[font];
+    const name = font.replace(/[^A-Za-z0-9 \-]/g, "").trim();
+    const fallback = MONO.test(name) ? EMAIL_SAFE_FONTS["Courier New"] : SERIF.test(name) && !/sans/i.test(name) ? EMAIL_SAFE_FONTS.Georgia : EMAIL_SAFE_FONTS.Arial;
+    return name ? `'${name}', ${fallback}` : fallback;
+}
+
 export function renderSignatureHtml(signature: ResolvedSignature): string {
     const { font, fontSize, textColor, accentColor, layout } = signature.design;
-    const base = `font-family:${SIGNATURE_FONTS[font]};font-size:${fontSize}px;line-height:1.45;color:${textColor};`;
+    const base = `font-family:${fontStackFor(font)};font-size:${fontSize}px;line-height:1.45;color:${textColor};`;
 
     let body: string;
     if (layout === "compact") {

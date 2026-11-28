@@ -3865,7 +3865,7 @@ export const en: Translations = {
   "signatures.layout.sidebar": "Side image",
   "signatures.layout.compact": "One line",
   "signatures.design.font": "Font",
-  "signatures.design.fontHint": "Only fonts every mail app has, so the signature looks the same for everyone.",
+  "signatures.design.fontHint": "Every mail app has this font, so everyone sees it as you do.",
   "signatures.design.size": "Text size",
   "signatures.design.textColor": "Text color",
   "signatures.design.accentColor": "Accent color",
@@ -3919,4 +3919,6 @@ export const en: Translations = {
   "signatures.preview.darkContrast": "Your text or accent color is hard to read on a dark background. Some mail apps lighten it in dark mode and some do not, so a middle tone is the safest choice.",
   "signatures.export.title": "Get your signature",
   "signatures.export.subtitle": "Copy it into your mail app, or keep it as code, text or a file.",
+  "signatures.design.mailSafeFonts": "Fonts every mail app has",
+  "signatures.design.fontFallback": "{font} shows only for people who have it installed. Everyone else sees {fallback}.",
 };

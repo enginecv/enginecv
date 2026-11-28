@@ -7,6 +7,7 @@ import { PAPER } from "@/components/editor/preview/preview-constants";
 import { DIN5008_A4, dinBlocks, mmToPx, usableBodyHeightMm } from "@/lib/letters/din5008";
 import { paginateBlocks, type PageBlock } from "@/lib/letters/paginate";
 import type { ResolvedLetter } from "@/lib/letters/resolve";
+import { useFontLibrary, useFontStylesheets } from "@/lib/font-library";
 import { LetterMarkdown } from "./LetterMarkdown";
 
 /** Page sizes in CSS pixels at 96 dpi: the CV preview's own paper table. */
@@ -153,6 +154,9 @@ const EDIT_ONLY_STYLES = `
  * PDF and HTML export paths work on them unchanged.
  */
 export function LetterPreview({ letter }: { letter: ResolvedLetter }) {
+    // A font added to the app-wide library draws here too (the bundled ones are already loaded).
+    const library = useFontLibrary();
+    useFontStylesheets(library.filter((font) => font.name === letter.design.fontFamily || font.name === letter.design.headerFontFamily));
     const blocks = useMemo(() => buildBlocks(letter), [letter]);
     const [pages, setPages] = useState<string[][]>(() => [blocks.map((block) => block.id)]);
     const measurerRef = useRef<HTMLDivElement>(null);
