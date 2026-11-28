@@ -75,13 +75,13 @@ import {
     toggleContentSectionHidden,
 } from "@/lib/content-operations";
 import { ArrowLeft, Loader2, Bug, Eye, EyeOff, FileText, FileJson, SlidersHorizontal, Menu, X, History, Copy, BookmarkPlus, Save, RefreshCw, Download, Upload, Languages, Keyboard, Search, Sun, Moon, Monitor, Maximize2, Columns3, PanelLeftClose, PanelLeftOpen, Plus, FolderOpen, LayoutTemplate, Clock3, ListTree, FilePlus2, CopyPlus, Paintbrush, Trash2, BringToFront, SendToBack, Pin, Undo2, Redo2, RotateCcw, ZoomIn, ZoomOut, Type, ShieldCheck, Radiation, Mail, Star } from "lucide-react";
-import { Group, Panel, Separator, type GroupImperativeHandle } from "react-resizable-panels";
-import Link from "next/link";
+import { Group, Panel, type GroupImperativeHandle } from "react-resizable-panels";
 import { localeLabels, useTranslation, type Locale } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { useTheme, type ThemePreference } from "@/lib/theme";
 import { Kbd } from "@/components/ui/kbd";
+import { EditorBackLink, EditorFrame, EditorHeader, EditorSurface, MobilePaneBar, MobilePaneButton, PanelSeparator, SaveStatus, useEditorMobileLayout } from "@/components/editor/shell/EditorShell";
 const FeedbackDialog = dynamic(() => import("@/components/feedback/FeedbackDialog").then(module => module.FeedbackDialog), { ssr: false });
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 
@@ -203,7 +203,7 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
     }, []);
     const checklistHidden = useClientPreferencesStore((state) => state.preferences.onboarding.checklistHidden);
     const [showHistoryPanel, setShowHistoryPanel] = useState(false);
-    const [isMobileLayout, setIsMobileLayout] = useState(false);
+    const isMobileLayout = useEditorMobileLayout();
     const [mobilePane, setMobilePane] = useState<"content" | "preview" | "history">("content");
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [selectedHistoryId, setSelectedHistoryId] = useState<number | null>(null);
@@ -341,18 +341,10 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
         }
     }, [autoSaveEnabled, isLoaded, showHistoryPanel]);
 
+    // The phone actions menu has no place in the desktop header.
     useEffect(() => {
-        const update = () => {
-            const mobile = window.innerWidth < 1024;
-            setIsMobileLayout(mobile);
-            if (!mobile) {
-                setMobileMenuOpen(false);
-            }
-        };
-        update();
-        window.addEventListener("resize", update);
-        return () => window.removeEventListener("resize", update);
-    }, []);
+        if (!isMobileLayout) setMobileMenuOpen(false);
+    }, [isMobileLayout]);
 
     useEffect(() => {
         if (!isLoaded || !activeResumeId || !isDirty || !autoSaveEnabled) {
@@ -1903,92 +1895,40 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
         </div>
     );
 
-    const renderMobileFooterButton = (
-        key: "content" | "customize" | "preview",
-        icon: ReactNode,
-        label: string,
-        onClick: () => void,
-        isActive: boolean,
-    ) => {
-        return (
-            <button
-                key={key}
-                type="button"
-                onClick={onClick}
-                data-state={isActive ? "active" : "inactive"}
-                aria-pressed={isActive}
-                className={`inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl border px-1.5 text-[11px] font-medium transition-all duration-200 ${isActive ? "border-faint bg-edge text-strong shadow-sm" : "border-edge bg-surface-4 text-faint hover:border-faint hover:text-strong"}`}
-            >
-                {icon}
-                <span className="min-w-0 truncate max-[374px]:hidden">{label}</span>
-            </button>
-        );
-    };
-
     const mobilePersistentFooter = (
-        <div className="fixed inset-x-0 bottom-0 z-40 grid shrink-0 grid-cols-3 items-center gap-2 border-t border-edge bg-surface-2/95 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2 shadow-[0_-12px_30px_rgba(0,0,0,0.28)] backdrop-blur lg:hidden">
-            {renderMobileFooterButton(
-                "content",
-                <FileText className="h-3.5 w-3.5 shrink-0" />,
-                t("editor.contentTab"),
-                () => {
+        <MobilePaneBar>
+            <MobilePaneButton key="content" icon={<FileText className="h-3.5 w-3.5 shrink-0" />} label={t("editor.contentTab")} onClick={() => {
                     setSidebarTab("content");
                     setMobilePane("content");
-                },
-                mobilePane === "content" && sidebarTab === "content",
-            )}
-            {renderMobileFooterButton(
-                "customize",
-                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />,
-                t("editor.customizeTab"),
-                () => {
+                }} active={mobilePane === "content" && sidebarTab === "content"} />
+            <MobilePaneButton key="customize" icon={<SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />} label={t("editor.customizeTab")} onClick={() => {
                     setSidebarTab("customize");
                     setMobilePane("content");
-                },
-                mobilePane === "content" && sidebarTab === "customize",
-            )}
-            {renderMobileFooterButton(
-                "preview",
-                <Eye className="h-3.5 w-3.5 shrink-0" />,
-                t("editor.preview"),
-                () => setMobilePane("preview"),
-                mobilePane === "preview",
-            )}
-        </div>
+                }} active={mobilePane === "content" && sidebarTab === "customize"} />
+            <MobilePaneButton key="preview" icon={<Eye className="h-3.5 w-3.5 shrink-0" />} label={t("editor.preview")} onClick={() => setMobilePane("preview")} active={mobilePane === "preview"} />
+        </MobilePaneBar>
     );
 
     return (
-        <div className="flex h-[100dvh] min-h-screen min-h-[100dvh] flex-col overflow-hidden bg-surface-2 font-sans text-strong print:h-auto print:bg-white print:text-black">
-            <header className={`${mobileMenuOpen ? "relative z-[90]" : "z-10"} flex shrink-0 items-center gap-2 px-3 pt-2 pb-1.5 sm:px-6 transition-all duration-500 print:hidden ${isFocusMode ? "opacity-0 pointer-events-none -translate-y-4" : "opacity-100"}`}>
-                <div className="flex min-w-0 flex-1 items-center gap-1.5 lg:gap-2">
-                    <Link href={backHref} aria-label={t("palette.backToDashboard")} title={t("palette.backToDashboard")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-faint transition-colors hover:bg-edge hover:text-strong lg:-ml-1">
-                        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                    </Link>
-
-                    <div className="h-5 w-px shrink-0 bg-edge" />
-                    <div className="flex min-w-0 flex-1 items-center gap-2">
+        <EditorFrame>
+            <EditorHeader
+                className={`${mobileMenuOpen ? "relative z-[90]" : ""} transition-all duration-500 ${isFocusMode ? "opacity-0 pointer-events-none -translate-y-4" : "opacity-100"}`}
+                back={<EditorBackLink href={backHref} label={t("palette.backToDashboard")} />}
+                title={
+                    <>
                         <CvTitleInput />
-                        {isSaving ? (
-                            <span className="flex min-w-0 shrink items-center truncate text-[11px] text-info">
-                                <Loader2 className="w-3 h-3 mr-1 shrink-0 animate-spin" /> {t("dashboard.saving")}
-                            </span>
-                        ) : isDirty ? (
-                            <span className="flex min-w-0 shrink items-center gap-1.5 text-[11px] text-accent">
-                                <span className="truncate">{t("dashboard.unsaved")}</span>
-                                <span className="hidden sm:inline-flex"><Kbd>{getSaveShortcut()}</Kbd></span>
-                            </span>
-                        ) : lastSavedAt ? (
-                            <span className="hidden min-w-0 truncate text-[11px] text-faint sm:inline">
-                                {t("dashboard.savedAt", { time: new Date(lastSavedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) })}
-                            </span>
-                        ) : (
-                            <span className="hidden min-w-0 truncate text-[11px] text-faint sm:inline">{t("dashboard.allSaved")}</span>
-                        )}
-                    </div>
-                </div>
-
-                {!isMobileLayout && (
-                    <div className="flex shrink-0 items-center justify-end gap-1">
+                        <SaveStatus
+                            state={
+                                isSaving ? { kind: "saving" }
+                                    : isDirty ? { kind: "unsaved", shortcut: getSaveShortcut() }
+                                        : lastSavedAt ? { kind: "saved", at: lastSavedAt }
+                                            : { kind: "idle" }
+                            }
+                        />
+                    </>
+                }
+                actions={!isMobileLayout ? (
+                    <>
                         <button
                             type="button"
                             onClick={() => setIsPaletteOpen(true)}
@@ -2034,11 +1974,9 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
                         <ThemeToggle />
                         <LanguageSwitcher compact />
                         <ExportMenu resume={resume} paperSize={paperSize} variant="primary" />
-                    </div>
-                )}
-
-                {isMobileLayout && (
-                    <div className="flex shrink-0 items-center justify-end gap-1">
+                    </>
+                ) : (
+                    <>
                         <button
                             type="button"
                             onClick={() => void handleManualSave()}
@@ -2122,9 +2060,9 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
                                 </div>
                             )}
                         </div>
-                    </div>
+                    </>
                 )}
-            </header>
+            />
 
 
             <ExportDialog
@@ -2193,16 +2131,12 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
                                 />
                             )}
                             {mobilePane === "preview" && (
-                                <div className="h-full bg-surface-4 rounded-[1rem] sm:rounded-[1.25rem] relative w-full border border-edge print:border-none print:w-auto print:h-auto">
-                                    {previewBanner}
-                                    <div className="absolute inset-0 overflow-hidden rounded-[1rem] sm:rounded-[1.25rem] print:static print:overflow-visible">
-                                        {previewElement}
-                                    </div>
-                                </div>
+                                <EditorSurface banner={previewBanner}>
+                                    {previewElement}
+                                </EditorSurface>
                             )}
                             {mobilePane === "history" && showHistoryPanel && (
-                                <div className="h-full bg-surface-4 rounded-[1rem] sm:rounded-[1.25rem] relative border border-edge">
-                                    <div className="absolute inset-0 overflow-hidden rounded-[1rem] sm:rounded-[1.25rem] flex flex-col">
+                                <EditorSurface innerClassName="flex flex-col">
                                         {rightPanelHeader}
                                         <div className="flex-1 min-h-0">
                                             <HistoryPanel
@@ -2216,8 +2150,7 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
                                                 canDuplicateSelected={canActOnSelectedHistory}
                                             />
                                         </div>
-                                    </div>
-                                </div>
+                                </EditorSurface>
                             )}
                         </div>
                     </div>
@@ -2229,30 +2162,26 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
                                     <EditorSidebar />
                                 </Panel>
 
-                                <Separator className="w-6 bg-transparent transition-colors flex items-center justify-center cursor-col-resize print:hidden group">
-                                    <div className="w-1.5 h-12 rounded-full bg-edge group-hover:bg-faint transition-colors" />
-                                </Separator>
+                                <PanelSeparator />
                             </>
                         )}
 
                         <Panel id={PANEL_ID.preview} defaultSize={isFocusMode ? 100 : 45} minSize={30} className="flex justify-center print:py-0 print:px-0 print:bg-white print:block h-full print:h-auto print:max-h-none print:overflow-visible transition-all duration-500">
-                            <div className={`flex-1 bg-surface-4 rounded-[1.25rem] relative w-full h-full border border-edge print:border-none print:w-auto print:h-auto print:max-h-none print:overflow-visible print:bg-white transition-all duration-500 ${isFocusMode ? "border-transparent bg-transparent" : ""}`}>
-                                {previewBanner}
-                                <div className={`absolute inset-0 overflow-hidden rounded-[1.25rem] print:static print:overflow-visible print:h-auto print:max-h-none transition-all duration-500 ${isFocusMode ? "scale-[1.02]" : ""}`}>
-                                    {previewElement}
-                                </div>
-                            </div>
+                            <EditorSurface
+                                banner={previewBanner}
+                                className={`print:max-h-none print:overflow-visible transition-all duration-500 ${isFocusMode ? "border-transparent bg-transparent" : ""}`}
+                                innerClassName={`print:max-h-none transition-all duration-500 ${isFocusMode ? "scale-[1.02]" : ""}`}
+                            >
+                                {previewElement}
+                            </EditorSurface>
                         </Panel>
 
                         {showHistoryPanel && !isFocusMode && (
                             <>
-                                <Separator className="w-6 bg-transparent transition-colors flex items-center justify-center cursor-col-resize print:hidden group">
-                                    <div className="w-1.5 h-12 rounded-full bg-edge group-hover:bg-faint transition-colors" />
-                                </Separator>
+                                <PanelSeparator />
 
                                 <Panel id={PANEL_ID.right} defaultSize={25} minSize={20} className="flex flex-col print:hidden z-10">
-                                    <div className="flex-1 bg-surface-4 rounded-[1.25rem] relative border border-edge">
-                                        <div className="absolute inset-0 overflow-hidden rounded-[1.25rem] flex flex-col">
+                                    <EditorSurface innerClassName="flex flex-col">
                                             {rightPanelHeader}
                                             <div className="flex-1 min-h-0">
                                                 <HistoryPanel
@@ -2266,8 +2195,7 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
                                                     canDuplicateSelected={canActOnSelectedHistory}
                                                 />
                                             </div>
-                                        </div>
-                                    </div>
+                                    </EditorSurface>
                                 </Panel>
                             </>
                         )}
@@ -2286,6 +2214,6 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
                 }}
                 initialName={resume.meta?.title ? `${resume.meta.title} template` : "Untitled template"}
             />
-        </div>
+        </EditorFrame>
     );
 }

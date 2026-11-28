@@ -2761,6 +2761,7 @@ export const de: Translations = {
   "templateEditor.title": "Vorlageneditor",
   "templateEditor.description": "Vorlagenbeschreibung",
   "templateEditor.deleteConfirm": "Diese Vorlage löschen?",
+  "templateEditor.deleteDescription": "Die Vorlage „{name}“ wird endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
   "input.disabilityStatus": "Behinderungsstatus auswählen",
   "input.describeOptional": "Beschreibung (optional)",
   "input.describeDisability": "Behinderung beschreiben",

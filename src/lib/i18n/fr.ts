@@ -2760,6 +2760,7 @@ export const fr: Translations = {
   "templateEditor.title": "Éditeur de modèles",
   "templateEditor.description": "Description du modèle",
   "templateEditor.deleteConfirm": "Supprimer ce modèle ?",
+  "templateEditor.deleteDescription": "Le modèle « {name} » sera supprimé définitivement. Cette action est irréversible.",
   "input.disabilityStatus": "Choisir le statut de handicap",
   "input.describeOptional": "Description (facultative)",
   "input.describeDisability": "Décrire le handicap",

@@ -1,12 +1,13 @@
 "use client";
 
-import { AlertTriangle, ArrowLeft, Eye, FileText, Loader2, Pencil } from "lucide-react";
+import { AlertTriangle, Eye, FileText, Loader2 } from "lucide-react";
 import { useLiveQuery } from "dexie-react-hooks";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { ensureWorkspace } from "@/lib/workspace/controller";
-import { Group, Panel, Separator } from "react-resizable-panels";
+import { Group, Panel } from "react-resizable-panels";
+import { DocumentTitleInput, EditorBackLink, EditorFrame, EditorHeader, EditorSurface, MobilePaneBar, MobilePaneButton, PanelSeparator, SaveStatus, useEditorMobileLayout } from "@/components/editor/shell/EditorShell";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -38,22 +39,6 @@ const LETTERS_HREF = "/dashboard?tab=letters";
 /** Stable ids so the panel group can address each panel. */
 const PANEL_ID = { sidebar: "letter-form-panel", preview: "letter-preview-panel" } as const;
 
-function MobileFooterButton({ active, onClick, icon, label, testId }: { active: boolean; onClick: () => void; icon: ReactNode; label: string; testId: string }) {
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            data-testid={testId}
-            data-state={active ? "active" : "inactive"}
-            aria-pressed={active}
-            className={`inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl border px-1.5 text-[11px] font-medium transition-all duration-200 ${active ? "border-faint bg-edge text-strong shadow-sm" : "border-edge bg-surface-4 text-faint hover:border-faint hover:text-strong"}`}
-        >
-            {icon}
-            <span className="min-w-0 truncate max-[374px]:hidden">{label}</span>
-        </button>
-    );
-}
-
 /**
  * The cover letter editor, in the CV editor's shell: the same header, a resizable split between
  * the form and the live preview, and the same phone layout with a footer to switch panes.
@@ -64,7 +49,7 @@ export function LetterEditor({ letterId }: { letterId: string }) {
     const { loadState, letter, cv, resolved, saveState, conflict, update, keepMine, loadTheirs, flush } = useLetter(letterId);
     const router = useRouter();
     const [pane, setPane] = useState<"edit" | "preview">("edit");
-    const [isMobileLayout, setIsMobileLayout] = useState(false);
+    const isMobileLayout = useEditorMobileLayout();
     const [dialog, setDialog] = useState<"send" | "unfreeze" | "link" | null>(null);
     const [busy, setBusy] = useState(false);
     const [actionError, setActionError] = useState(false);
@@ -73,14 +58,6 @@ export function LetterEditor({ letterId }: { letterId: string }) {
     // A connected workspace folder keeps syncing after a reload or a direct link to this letter.
     useEffect(() => {
         void ensureWorkspace();
-    }, []);
-
-    // The same breakpoint as the CV editor: below it, one pane at a time with a footer to switch.
-    useEffect(() => {
-        const update = () => setIsMobileLayout(window.innerWidth < 1024);
-        update();
-        window.addEventListener("resize", update);
-        return () => window.removeEventListener("resize", update);
     }, []);
 
     /** Runs a status change. Pending text is saved first, so it is part of what gets frozen. */
@@ -172,60 +149,45 @@ export function LetterEditor({ letterId }: { letterId: string }) {
 
     // The CV editor's preview container: a bordered surface holding the zoomable, pannable viewport.
     const preview = (
-        <div className="flex-1 bg-surface-4 rounded-[1.25rem] relative w-full h-full border border-edge print:border-none print:w-auto print:h-auto print:bg-white" data-testid="letter-preview-pane">
-            <div className="absolute inset-0 overflow-hidden rounded-[1.25rem] print:static print:overflow-visible print:h-auto">
-                {resolved && <LetterPreview letter={resolved} />}
-            </div>
-        </div>
+        <EditorSurface testId="letter-preview-pane">
+            {resolved && <LetterPreview letter={resolved} />}
+        </EditorSurface>
     );
 
-    const savedTime = new Date(letter.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
     return (
-        <div className="flex h-[100dvh] min-h-screen min-h-[100dvh] flex-col overflow-hidden bg-surface-2 font-sans text-strong print:h-auto print:bg-white print:text-black" data-testid="letter-editor">
-            <header className="z-10 flex shrink-0 items-center gap-2 px-3 pt-2 pb-1.5 sm:px-6 print:hidden">
-                <div className="flex min-w-0 flex-1 items-center gap-1.5 lg:gap-2">
-                    <Link href={backHref} aria-label={t("letters.editor.back")} title={t("letters.editor.back")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-faint transition-colors hover:bg-edge hover:text-strong lg:-ml-1">
-                        <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-                    </Link>
-
-                    <div className="h-5 w-px shrink-0 bg-edge" />
-                    <div className="flex min-w-0 flex-1 items-center gap-2">
-                        <label className="group flex shrink-0 cursor-text items-center gap-1" title={t("letters.editor.titleLabel")}>
-                            <input
-                                type="text"
-                                value={title}
-                                disabled={readOnly}
-                                aria-label={t("letters.editor.titleLabel")}
-                                placeholder={placeholder}
-                                data-testid="letter-title"
-                                onChange={(event) => update((current) => ({ ...current, title: event.target.value }))}
-                                className="min-w-0 max-w-[34vw] flex-none truncate border-none bg-transparent p-0 text-sm font-medium sm:max-w-[16rem] text-strong/90 outline-none transition-colors placeholder:text-strong/50 focus:ring-0 group-hover:text-strong"
-                                style={{ width: `${Math.max(3, Math.min(18, (title || placeholder).length + 1))}ch` }}
-                            />
-                            <Pencil className="pointer-events-none h-3 w-3 shrink-0 text-faint opacity-0 transition-opacity group-hover:opacity-100" />
-                        </label>
+        <EditorFrame testId="letter-editor">
+            <EditorHeader
+                back={<EditorBackLink href={backHref} label={t("letters.editor.back")} />}
+                title={
+                    <>
+                        <DocumentTitleInput
+                            value={title}
+                            placeholder={placeholder}
+                            label={t("letters.editor.titleLabel")}
+                            disabled={readOnly}
+                            testId="letter-title"
+                            onChange={(value) => update((current) => ({ ...current, title: value }))}
+                        />
                         <DocStateBadge docId={letter.id} />
-                        <span role="status" aria-live="polite" className={`flex min-w-0 shrink items-center truncate text-[11px] ${saveState === "error" ? "text-danger" : saveState === "saving" ? "text-info" : "text-faint"}`} data-testid="letter-save-state">
-                            {saveState === "saving" ? (
-                                <><Loader2 className="w-3 h-3 mr-1 shrink-0 animate-spin" /> {t("dashboard.saving")}</>
-                            ) : saveState === "error" ? (
-                                t("letters.editor.saveError")
-                            ) : saveState === "saved" ? (
-                                <span className="hidden truncate sm:inline">{t("dashboard.savedAt", { time: savedTime })}</span>
-                            ) : (
-                                <span className="hidden truncate sm:inline">{t("dashboard.allSaved")}</span>
-                            )}
-                        </span>
-                    </div>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-1">
-                    <ThemeToggle />
-                    <LanguageSwitcher compact />
-                    {resolved && <LetterExportMenu letter={resolved} onNeedPreview={isMobileLayout ? () => setPane("preview") : undefined} />}
-                </div>
-            </header>
+                        <SaveStatus
+                            testId="letter-save-state"
+                            state={
+                                saveState === "saving" ? { kind: "saving" }
+                                    : saveState === "error" ? { kind: "error", message: t("letters.editor.saveError") }
+                                        : saveState === "saved" ? { kind: "saved", at: letter.updatedAt }
+                                            : { kind: "idle" }
+                            }
+                        />
+                    </>
+                }
+                actions={
+                    <>
+                        <ThemeToggle />
+                        <LanguageSwitcher compact />
+                        {resolved && <LetterExportMenu letter={resolved} onNeedPreview={isMobileLayout ? () => setPane("preview") : undefined} />}
+                    </>
+                }
+            />
 
             {conflict && (
                 <div role="alert" className="mx-3 mb-2 flex flex-wrap items-center gap-3 rounded-xl border border-accent/30 bg-surface-4 px-4 py-3 sm:mx-6 print:hidden" data-testid="letter-conflict">
@@ -262,9 +224,7 @@ export function LetterEditor({ letterId }: { letterId: string }) {
                             {form}
                         </Panel>
 
-                        <Separator className="w-6 bg-transparent transition-colors flex items-center justify-center cursor-col-resize print:hidden group">
-                            <div className="w-1.5 h-12 rounded-full bg-edge group-hover:bg-faint transition-colors" />
-                        </Separator>
+                        <PanelSeparator />
 
                         <Panel id={PANEL_ID.preview} defaultSize={60} minSize={30} className="flex justify-center print:py-0 print:px-0 print:bg-white print:block h-full print:h-auto">
                             {preview}
@@ -274,10 +234,10 @@ export function LetterEditor({ letterId }: { letterId: string }) {
             </main>
 
             {isMobileLayout && (
-                <div className="fixed inset-x-0 bottom-0 z-40 grid shrink-0 grid-cols-2 items-center gap-2 border-t border-edge bg-surface-2/95 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2 shadow-[0_-12px_30px_rgba(0,0,0,0.28)] backdrop-blur lg:hidden print:hidden">
-                    <MobileFooterButton testId="letter-pane-edit" active={pane === "edit"} onClick={() => setPane("edit")} icon={<FileText className="h-3.5 w-3.5 shrink-0" />} label={t("letters.editor.pane.edit")} />
-                    <MobileFooterButton testId="letter-pane-preview" active={pane === "preview"} onClick={() => setPane("preview")} icon={<Eye className="h-3.5 w-3.5 shrink-0" />} label={t("letters.editor.pane.preview")} />
-                </div>
+                <MobilePaneBar>
+                    <MobilePaneButton testId="letter-pane-edit" active={pane === "edit"} onClick={() => setPane("edit")} icon={<FileText className="h-3.5 w-3.5 shrink-0" />} label={t("letters.editor.pane.edit")} />
+                    <MobilePaneButton testId="letter-pane-preview" active={pane === "preview"} onClick={() => setPane("preview")} icon={<Eye className="h-3.5 w-3.5 shrink-0" />} label={t("letters.editor.pane.preview")} />
+                </MobilePaneBar>
             )}
 
             {dialog === "link" && (
@@ -294,6 +254,6 @@ export function LetterEditor({ letterId }: { letterId: string }) {
                 onConfirm={() => void act(async () => { await unfreeze(letter.id); })}
                 onCancel={() => setDialog(null)}
             />
-        </div>
+        </EditorFrame>
     );
 }

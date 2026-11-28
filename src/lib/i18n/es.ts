@@ -2761,6 +2761,7 @@ export const es: Translations = {
   "templateEditor.title": "Editor de plantillas",
   "templateEditor.description": "Descripción de la plantilla",
   "templateEditor.deleteConfirm": "¿Eliminar esta plantilla?",
+  "templateEditor.deleteDescription": "La plantilla «{name}» se eliminará para siempre. No se puede deshacer.",
   "input.disabilityStatus": "Seleccionar situación de discapacidad",
   "input.describeOptional": "Descripción (opcional)",
   "input.describeDisability": "Describir discapacidad",

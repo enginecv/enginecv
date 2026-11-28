@@ -2763,6 +2763,7 @@ export const en: Translations = {
   "templateEditor.title": "Template editor",
   "templateEditor.description": "Template description",
   "templateEditor.deleteConfirm": "Delete this template?",
+  "templateEditor.deleteDescription": "The template \"{name}\" will be deleted for good. This can't be undone.",
   "input.disabilityStatus": "Select disability status",
   "input.describeOptional": "Describe (optional)",
   "input.describeDisability": "Describe disability",

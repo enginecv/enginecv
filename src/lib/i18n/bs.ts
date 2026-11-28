@@ -2761,6 +2761,7 @@ export const bs: Translations = {
   "templateEditor.title": "Uređivač predložaka",
   "templateEditor.description": "Opis predloška",
   "templateEditor.deleteConfirm": "Obrisati ovaj predložak?",
+  "templateEditor.deleteDescription": "Predložak \"{name}\" bit će trajno obrisan. Ovo se ne može poništiti.",
   "input.disabilityStatus": "Odaberite status invaliditeta",
   "input.describeOptional": "Opis (opcionalno)",
   "input.describeDisability": "Opišite invaliditet",
