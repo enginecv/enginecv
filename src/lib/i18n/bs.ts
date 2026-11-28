@@ -2175,6 +2175,8 @@ export const bs: Translations = {
   "datePicker.openCalendar": "Otvori kalendar",
   "datePicker.today": "Danas",
   "datePicker.typeHint": "Unesite {format} ili odaberite iz kalendara.",
+  "timePicker.open": "Otvori listu vremena",
+  "timePicker.list": "Vremena",
   "country.showInPreview": "Prikaži u pregledu",
   "country.flag": "Zastava",
   "country.name": "Naziv",

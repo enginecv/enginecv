@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker } from "@/components/ui/date-picker";
 import { CalendarDays, CalendarPlus, Check, Pencil, Plus, RotateCcw, Trash2, UserRound, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "@/lib/i18n";
@@ -86,7 +87,7 @@ function TaskForm({ run }: { run: Run }) {
             </div>
             <div>
                 <label htmlFor="task-due" className={LABEL_CLASS}>{t("jobs.task.dueOn")}</label>
-                <input id="task-due" type="date" value={dueOn} onChange={(event) => setDueOn(event.target.value)} className={FIELD_CLASS} data-testid="task-due" />
+                <DatePicker id="task-due" value={dueOn} onChange={setDueOn} testId="task-due" />
             </div>
             <button type="submit" disabled={!title.trim()} className={BUTTON_CLASS} data-testid="task-add"><Plus className="h-4 w-4" aria-hidden="true" />{t("jobs.task.add")}</button>
         </form>

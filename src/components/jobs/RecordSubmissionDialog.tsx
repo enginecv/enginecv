@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker } from "@/components/ui/date-picker";
 import { AlertTriangle, Loader2, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
@@ -140,7 +141,7 @@ export function RecordSubmissionDialog({ application, cvs, letters, onClose, onR
                         <div className="grid gap-3 sm:grid-cols-2">
                             <div>
                                 <label htmlFor="record-sent-on" className={LABEL_CLASS}>{t("jobs.record.sentOn")}</label>
-                                <input id="record-sent-on" type="date" value={sentOn} max={today} onChange={(event) => setSentOn(event.target.value)} className={FIELD_CLASS} data-autofocus data-testid="record-sent-on" />
+                                <DatePicker id="record-sent-on" value={sentOn} maxDate={new Date()} onChange={setSentOn} testId="record-sent-on" dialogAutoFocus />
                             </div>
                             <div>
                                 <label htmlFor="record-channel" className={LABEL_CLASS}>{t("jobs.record.channel")}</label>

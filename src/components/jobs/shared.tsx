@@ -2,13 +2,15 @@
 
 import { Check, ChevronDown } from "lucide-react";
 import { useCallback, useState } from "react";
+import { fieldClassName } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useTranslation } from "@/lib/i18n";
 import { defaultContext, type OperationContext } from "@/lib/jobs/operations";
 import { StaleApplicationError, updateApplication } from "@/lib/jobs/repository";
 import { APPLICATION_STAGES, isTerminalStage, type ApplicationStage, type JobApplication } from "@/lib/jobs/schema";
 
-export const FIELD_CLASS = "h-10 w-full rounded-xl border border-edge bg-surface-4 px-3 text-sm text-strong placeholder:text-faint focus:border-faint focus:outline-none";
+/** The app-wide field look, so tracker forms match every other form. */
+export const FIELD_CLASS = fieldClassName;
 export const TEXTAREA_CLASS = "min-h-28 w-full rounded-xl border border-edge bg-surface-4 px-3 py-2 text-sm text-strong placeholder:text-faint focus:border-faint focus:outline-none";
 export const LABEL_CLASS = "mb-1 block text-xs font-semibold text-mid";
 export const BUTTON_CLASS = "flex h-10 items-center justify-center gap-2 rounded-xl border border-edge bg-surface-4 px-3 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong disabled:opacity-60";

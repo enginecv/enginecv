@@ -1,5 +1,7 @@
 "use client";
 
+import { DatePicker } from "@/components/ui/date-picker";
+import { TimePicker } from "@/components/ui/time-picker";
 import { AlertTriangle, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useDialogFocus } from "@/hooks/useDialogFocus";
@@ -108,15 +110,15 @@ export function InterviewDialog({ application, interview, onClose, onSave }: {
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                             <div className="col-span-2 sm:col-span-1">
                                 <label htmlFor="interview-date" className={LABEL_CLASS}>{t("jobs.interview.date")}</label>
-                                <input id="interview-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} className={FIELD_CLASS} data-testid="interview-date" />
+                                <DatePicker id="interview-date" value={date} onChange={setDate} testId="interview-date" />
                             </div>
                             <div>
                                 <label htmlFor="interview-start" className={LABEL_CLASS}>{t("jobs.interview.start")}</label>
-                                <input id="interview-start" type="time" value={start} onChange={(event) => setStart(event.target.value)} className={FIELD_CLASS} data-testid="interview-start" />
+                                <TimePicker id="interview-start" value={start} onChange={setStart} testId="interview-start" />
                             </div>
                             <div>
                                 <label htmlFor="interview-end" className={LABEL_CLASS}>{t("jobs.interview.end")}</label>
-                                <input id="interview-end" type="time" value={end} onChange={(event) => setEnd(event.target.value)} className={FIELD_CLASS} data-testid="interview-end" />
+                                <TimePicker id="interview-end" value={end} onChange={setEnd} testId="interview-end" />
                             </div>
                         </div>
                         <p className="text-xs text-faint">{t("jobs.interview.timeHint")}</p>

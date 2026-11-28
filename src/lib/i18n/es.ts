@@ -2175,6 +2175,8 @@ export const es: Translations = {
   "datePicker.openCalendar": "Abrir calendario",
   "datePicker.today": "Hoy",
   "datePicker.typeHint": "Escribe {format} o elige en el calendario.",
+  "timePicker.open": "Abrir la lista de horas",
+  "timePicker.list": "Horas",
   "country.showInPreview": "Mostrar en la vista previa",
   "country.flag": "Bandera",
   "country.name": "Nombre",

@@ -42,6 +42,12 @@ export interface DatePickerProps {
     disabled?: boolean;
     testId?: string;
     language?: string;
+    /** Lets a `<label htmlFor>` outside the picker name the field. */
+    id?: string;
+    /** The latest day the calendar offers. */
+    maxDate?: Date;
+    /** Marks the field as the one a dialog focuses first. */
+    dialogAutoFocus?: boolean;
 }
 
 function getPrecisionFormat(precision: DatePrecision) {
@@ -137,6 +143,9 @@ function DatePickerBase({
     endMonth,
     defaultMonth,
     disabled,
+    id,
+    maxDate,
+    dialogAutoFocus,
 }: Omit<DatePickerProps, "disabled"> & {
     captionLayout?: React.ComponentProps<typeof Calendar>["captionLayout"];
     startMonth?: Date;
@@ -146,7 +155,7 @@ function DatePickerBase({
     disabled?: boolean | React.ComponentProps<typeof Calendar>["disabled"];
 }) {
     const locked = disabled === true;
-    const dayMatcher = typeof disabled === "boolean" ? undefined : disabled;
+    const dayMatcher = disabled === undefined || typeof disabled === "boolean" ? (maxDate ? { after: maxDate } : undefined) : disabled;
     const { t, locale } = useTranslation();
     language ??= locale;
     const presentLabel = getCvLanguageLabels(language).present;
@@ -223,7 +232,10 @@ function DatePickerBase({
                     disabled={locked}
                     data-testid={testId}
                     inputMode={allowPresent ? "text" : "numeric"}
-                    aria-label={label ? `${label} (${hint})` : hint}
+                    id={id}
+                    data-autofocus={dialogAutoFocus || undefined}
+                    // An outside label (via `id`) names the field; the format is then only described.
+                    aria-label={label ? `${label} (${hint})` : id ? undefined : hint}
                 />
                 <Popover open={open} onOpenChange={setOpen}>
                     <PopoverTrigger asChild>
