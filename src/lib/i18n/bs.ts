@@ -2786,6 +2786,8 @@ export const bs: Translations = {
   "datePicker.previousYears": "Prethodne godine",
   "datePicker.nextYear": "Sljedeća godina",
   "datePicker.nextYears": "Sljedeće godine",
+  "datePicker.chooseMonthYear": "Odaberi mjesec i godinu",
+  "datePicker.chooseYear": "Odaberi godinu",
   "legal.lastUpdated": "Posljednja izmjena {date}",
   "customize.paperLetter": "US Letter",
   "social.portfolio": "Portfolio stranica",

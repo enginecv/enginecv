@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { format, parse, isValid } from "date-fns";
-import { CalendarIcon, ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
+import { CalendarIcon, ChevronDown, ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -138,7 +138,6 @@ function DatePickerBase({
     showToday = false,
     testId,
     language,
-    captionLayout,
     startMonth,
     endMonth,
     defaultMonth,
@@ -147,7 +146,6 @@ function DatePickerBase({
     maxDate,
     dialogAutoFocus,
 }: Omit<DatePickerProps, "disabled"> & {
-    captionLayout?: React.ComponentProps<typeof Calendar>["captionLayout"];
     startMonth?: Date;
     endMonth?: Date;
     defaultMonth?: Date;
@@ -170,6 +168,8 @@ function DatePickerBase({
     );
     const [text, setText] = React.useState(displayedValue);
     const [open, setOpen] = React.useState(false);
+    // The day calendar's title opens a year and month grid to jump far; picking a month returns to its days.
+    const [jumping, setJumping] = React.useState(false);
     const [month, setMonth] = React.useState<Date | undefined>(
         parsedFromValue ?? defaultMonth
     );
@@ -237,7 +237,13 @@ function DatePickerBase({
                     // An outside label (via `id`) names the field; the format is then only described.
                     aria-label={label ? `${label} (${hint})` : id ? undefined : hint}
                 />
-                <Popover open={open} onOpenChange={setOpen}>
+                <Popover
+                    open={open}
+                    onOpenChange={(next) => {
+                        setOpen(next);
+                        if (next) setJumping(false);
+                    }}
+                >
                     <PopoverTrigger asChild>
                         <Button
                             type="button"
@@ -251,13 +257,27 @@ function DatePickerBase({
                         </Button>
                     </PopoverTrigger>
                     <PopoverContent className="z-[260] w-auto p-0 pointer-events-auto" align="end">
-                        {precision === "day" ? (
+                        {precision === "day" && jumping ? (
+                            <MonthYearPicker
+                                precision="month"
+                                startInYears
+                                value={parsedFromValue}
+                                viewDate={month}
+                                language={language}
+                                startMonth={startMonth}
+                                endMonth={endMonth ?? (maxDate ? new Date(maxDate.getFullYear(), maxDate.getMonth(), 1) : undefined)}
+                                onSelect={(date) => {
+                                    setMonth(date);
+                                    setJumping(false);
+                                }}
+                            />
+                        ) : precision === "day" ? (
                             <Calendar
                                 mode="single"
                                 selected={parsedFromValue}
                                 month={month}
                                 onMonthChange={setMonth}
-                                captionLayout={captionLayout}
+                                onCaptionClick={() => setJumping(true)}
                                 startMonth={startMonth}
                                 endMonth={endMonth}
                                 disabled={dayMatcher}
@@ -326,6 +346,8 @@ function DatePickerBase({
 function MonthYearPicker({
     precision,
     value,
+    viewDate,
+    startInYears = false,
     language,
     startMonth,
     endMonth,
@@ -334,6 +356,10 @@ function MonthYearPicker({
 }: {
     precision: Exclude<DatePrecision, "day">;
     value?: Date;
+    /** The year to open on, when it differs from the value's. */
+    viewDate?: Date;
+    /** Opens on the year grid rather than the months. */
+    startInYears?: boolean;
     language: string;
     startMonth?: Date;
     endMonth?: Date;
@@ -342,8 +368,10 @@ function MonthYearPicker({
 }) {
     const { t } = useTranslation();
     const today = new Date();
-    const initialYear = value?.getFullYear() ?? defaultMonth?.getFullYear() ?? today.getFullYear();
+    const initialYear = viewDate?.getFullYear() ?? value?.getFullYear() ?? defaultMonth?.getFullYear() ?? today.getFullYear();
     const [viewYear, setViewYear] = React.useState(initialYear);
+    // Years show 12 at a time, so a year decades away is a few clicks, not dozens.
+    const [showYears, setShowYears] = React.useState(precision === "year" || startInYears);
     const minYear = startMonth?.getFullYear();
     const maxYear = endMonth?.getFullYear();
     const monthLabels = React.useMemo(
@@ -364,71 +392,87 @@ function MonthYearPicker({
     const years = Array.from({ length: 12 }, (_, index) => yearGridStart + index);
     const selectedYear = value?.getFullYear();
     const selectedMonth = value?.getMonth();
+    const step = showYears ? 12 : 1;
+    const canGoBack = minYear === undefined || (showYears ? yearGridStart > minYear : viewYear > minYear);
+    const canGoForward = maxYear === undefined || (showYears ? yearGridStart + 11 < maxYear : viewYear < maxYear);
+    const navButton = "inline-flex h-8 w-8 items-center justify-center rounded-md text-dim transition-colors hover:bg-surface-4 hover:text-strong disabled:pointer-events-none disabled:opacity-30";
+    const cell = (selected: boolean) => cn(
+        "h-10 rounded-md text-sm transition-colors hover:bg-surface-4 disabled:pointer-events-none disabled:text-edge",
+        selected ? "bg-accent font-medium text-surface-1 hover:bg-accent-soft" : "text-strong"
+    );
 
     return (
         <div className="w-72 p-3 text-strong">
             <div className="mb-3 flex items-center justify-between gap-2">
                 <button
                     type="button"
-                    onClick={() => setViewYear((year) => year - (precision === "year" ? 12 : 1))}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-dim transition-colors hover:bg-surface-4 hover:text-strong"
-                    aria-label={t(precision === "year" ? "datePicker.previousYears" : "datePicker.previousYear")}
+                    disabled={!canGoBack}
+                    onClick={() => setViewYear((year) => year - step)}
+                    className={navButton}
+                    aria-label={t(showYears ? "datePicker.previousYears" : "datePicker.previousYear")}
                 >
                     <ChevronLeft className="h-4 w-4" />
                 </button>
-                <div className="text-sm font-medium">
-                    {precision === "year" ? `${yearGridStart}-${yearGridStart + 11}` : viewYear}
-                </div>
+                {showYears ? (
+                    <div className="text-sm font-medium">{`${yearGridStart}–${yearGridStart + 11}`}</div>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={() => setShowYears(true)}
+                        title={t("datePicker.chooseYear")}
+                        aria-label={`${viewYear}. ${t("datePicker.chooseYear")}`}
+                        className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-sm font-medium transition-colors hover:bg-surface-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+                    >
+                        {viewYear}
+                        <ChevronDown className="h-3.5 w-3.5 text-faint" aria-hidden="true" />
+                    </button>
+                )}
                 <button
                     type="button"
-                    onClick={() => setViewYear((year) => year + (precision === "year" ? 12 : 1))}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-dim transition-colors hover:bg-surface-4 hover:text-strong"
-                    aria-label={t(precision === "year" ? "datePicker.nextYears" : "datePicker.nextYear")}
+                    disabled={!canGoForward}
+                    onClick={() => setViewYear((year) => year + step)}
+                    className={navButton}
+                    aria-label={t(showYears ? "datePicker.nextYears" : "datePicker.nextYear")}
                 >
                     <ChevronRight className="h-4 w-4" />
                 </button>
             </div>
 
-            {precision === "month" ? (
+            {showYears ? (
                 <div className="grid grid-cols-3 gap-1.5">
-                    {monthLabels.map((label, monthIndex) => {
-                        const selected = selectedYear === viewYear && selectedMonth === monthIndex;
-                        return (
-                            <button
-                                key={label}
-                                type="button"
-                                disabled={!canUseMonth(monthIndex)}
-                                onClick={() => onSelect(new Date(viewYear, monthIndex, 1))}
-                                className={cn(
-                                    "h-10 rounded-md text-sm transition-colors hover:bg-surface-4 disabled:pointer-events-none disabled:text-edge",
-                                    selected ? "bg-accent font-medium text-surface-1 hover:bg-accent-soft" : "text-strong"
-                                )}
-                                aria-label={`${label} ${viewYear}`}
-                            >
-                                {label}
-                            </button>
-                        );
-                    })}
+                    {years.map((year) => (
+                        <button
+                            key={year}
+                            type="button"
+                            disabled={!canUseYear(year)}
+                            onClick={() => {
+                                if (precision === "year") {
+                                    onSelect(new Date(year, 0, 1));
+                                    return;
+                                }
+                                setViewYear(year);
+                                setShowYears(false);
+                            }}
+                            className={cell(precision === "year" ? selectedYear === year : viewYear === year)}
+                        >
+                            {year}
+                        </button>
+                    ))}
                 </div>
             ) : (
                 <div className="grid grid-cols-3 gap-1.5">
-                    {years.map((year) => {
-                        const selected = selectedYear === year;
-                        return (
-                            <button
-                                key={year}
-                                type="button"
-                                disabled={!canUseYear(year)}
-                                onClick={() => onSelect(new Date(year, 0, 1))}
-                                className={cn(
-                                    "h-10 rounded-md text-sm transition-colors hover:bg-surface-4 disabled:pointer-events-none disabled:text-edge",
-                                    selected ? "bg-accent font-medium text-surface-1 hover:bg-accent-soft" : "text-strong"
-                                )}
-                            >
-                                {year}
-                            </button>
-                        );
-                    })}
+                    {monthLabels.map((label, monthIndex) => (
+                        <button
+                            key={label}
+                            type="button"
+                            disabled={!canUseMonth(monthIndex)}
+                            onClick={() => onSelect(new Date(viewYear, monthIndex, 1))}
+                            className={cell(selectedYear === viewYear && selectedMonth === monthIndex)}
+                            aria-label={`${label} ${viewYear}`}
+                        >
+                            {label}
+                        </button>
+                    ))}
                 </div>
             )}
         </div>
@@ -455,7 +499,6 @@ export function DateOfBirthPicker({
         <DatePickerBase
             label={label ?? t("form.dateOfBirth")}
             {...rest}
-            captionLayout="dropdown"
             startMonth={new Date(minYear, 0)}
             endMonth={new Date(maxYear, 11)}
             defaultMonth={new Date(maxYear - 25, 0, 1)}

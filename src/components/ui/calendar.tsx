@@ -1,95 +1,46 @@
 "use client";
 
 import * as React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { DayPicker, type DropdownProps } from "react-day-picker";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { DayPicker } from "react-day-picker";
 import { bs, de, enUS, es, fr } from "react-day-picker/locale";
 import { useTranslation } from "@/lib/i18n";
 
 import { cn } from "@/lib/utils";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 
-export type CalendarProps = React.ComponentProps<typeof DayPicker>;
+export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
+    /** Makes the month title a button, for jumping to another month or year. */
+    onCaptionClick?: () => void;
+};
 
-function CalendarDropdown({ value, onChange, options }: DropdownProps) {
-    const selected = options?.find((o) => o.value === value);
-    const handleChange = (next: string) => {
-        if (!onChange) return;
-        const event = {
-            target: { value: next },
-            currentTarget: { value: next },
-        } as unknown as React.ChangeEvent<HTMLSelectElement>;
-        onChange(event);
-    };
-    return (
-        <Select
-            value={value !== undefined ? String(value) : undefined}
-            onValueChange={handleChange}
-        >
-            <SelectTrigger className="h-7 min-w-[5rem]">
-                <SelectValue>{selected?.label}</SelectValue>
-            </SelectTrigger>
-            <SelectContent className="max-h-72">
-                {options?.map((opt) => (
-                    <SelectItem
-                        key={opt.value}
-                        value={String(opt.value)}
-                        disabled={opt.disabled}
-                    >
-                        {opt.label}
-                    </SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
-    );
-}
+const NAV_BUTTON =
+    "pointer-events-auto h-7 w-7 cursor-pointer inline-flex items-center justify-center rounded-md bg-transparent text-dim hover:bg-surface-4 hover:text-strong transition-colors disabled:cursor-not-allowed disabled:opacity-30";
 
 function Calendar({
     className,
     classNames,
     showOutsideDays = true,
-    captionLayout,
+    components,
+    onCaptionClick,
     ...props
 }: CalendarProps) {
-    const { locale } = useTranslation();
-    const isDropdown = captionLayout?.startsWith("dropdown");
+    const { t, locale } = useTranslation();
 
     return (
         <DayPicker
             locale={{ en: enUS, bs, de, fr, es }[locale]}
             showOutsideDays={showOutsideDays}
-            captionLayout={captionLayout}
             className={cn("p-3", className)}
             classNames={{
                 root: "text-strong",
                 months: "flex flex-col sm:flex-row gap-4 relative",
                 month: "flex flex-col gap-4",
-                month_caption: cn(
-                    "flex items-center w-full",
-                    isDropdown ? "justify-center h-8 px-1" : "h-7 justify-center relative"
-                ),
-                caption_label: cn(
-                    "text-sm font-medium text-strong",
-                    isDropdown && "hidden"
-                ),
-                nav: cn(
-                    "flex items-center",
-                    isDropdown
-                        ? "hidden"
-                        : "absolute inset-x-0 top-0 h-7 justify-between px-1"
-                ),
-                button_previous:
-                    "h-7 w-7 cursor-pointer inline-flex items-center justify-center rounded-md bg-transparent text-dim hover:bg-surface-4 hover:text-strong transition-colors disabled:cursor-not-allowed disabled:opacity-30",
-                button_next:
-                    "h-7 w-7 cursor-pointer inline-flex items-center justify-center rounded-md bg-transparent text-dim hover:bg-surface-4 hover:text-strong transition-colors disabled:cursor-not-allowed disabled:opacity-30",
-                dropdowns: "flex items-center justify-center gap-2",
-                dropdown_root: "relative inline-flex",
+                month_caption: "flex h-7 w-full items-center justify-center",
+                caption_label: "text-sm font-medium text-strong",
+                // Drawn over the caption row: only the arrows take clicks, so the title between them stays clickable.
+                nav: "pointer-events-none absolute inset-x-0 top-0 z-10 flex h-7 items-center justify-between px-1",
+                button_previous: NAV_BUTTON,
+                button_next: NAV_BUTTON,
                 month_grid: "w-full border-collapse",
                 weekdays: "flex w-full",
                 weekday:
@@ -115,7 +66,22 @@ function Calendar({
                         return <ChevronRight className="h-4 w-4" />;
                     return <ChevronLeft className="h-4 w-4" />;
                 },
-                Dropdown: CalendarDropdown,
+                CaptionLabel: ({ children, className: labelClassName, ...rest }) =>
+                    onCaptionClick ? (
+                        <button
+                            type="button"
+                            onClick={onCaptionClick}
+                            title={t("datePicker.chooseMonthYear")}
+                            aria-label={`${typeof children === "string" ? `${children}. ` : ""}${t("datePicker.chooseMonthYear")}`}
+                            className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-sm font-medium text-strong transition-colors hover:bg-surface-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+                        >
+                            {children}
+                            <ChevronDown className="h-3.5 w-3.5 text-faint" aria-hidden="true" />
+                        </button>
+                    ) : (
+                        <span className={labelClassName} {...rest}>{children}</span>
+                    ),
+                ...components,
             }}
             {...props}
         />

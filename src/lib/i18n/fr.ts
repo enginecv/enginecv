@@ -2785,6 +2785,8 @@ export const fr: Translations = {
   "datePicker.previousYears": "Années précédentes",
   "datePicker.nextYear": "Année suivante",
   "datePicker.nextYears": "Années suivantes",
+  "datePicker.chooseMonthYear": "Choisir le mois et l’année",
+  "datePicker.chooseYear": "Choisir l’année",
   "legal.lastUpdated": "Dernière mise à jour : {date}",
   "customize.paperLetter": "Lettre US",
   "social.portfolio": "Site portfolio",

@@ -2788,6 +2788,8 @@ export const en: Translations = {
   "datePicker.previousYears": "Previous years",
   "datePicker.nextYear": "Next year",
   "datePicker.nextYears": "Next years",
+  "datePicker.chooseMonthYear": "Choose month and year",
+  "datePicker.chooseYear": "Choose year",
   "legal.lastUpdated": "Last updated {date}",
   "customize.paperLetter": "US Letter",
   "social.portfolio": "Portfolio Site",
