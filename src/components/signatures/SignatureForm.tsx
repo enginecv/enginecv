@@ -1,6 +1,9 @@
 "use client";
 
-import { Eye, EyeOff, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Eye, EyeOff, RotateCcw } from "lucide-react";
+import { getCustomLinkIcon } from "@/components/editor/preview/preview-constants";
+import { CustomLinkInput, DetailCard, SocialLinkAdder, type CustomLink } from "@/components/links/LinkEditing";
+import { arrayMove, SortableList } from "@/components/ui/sortable";
 import { PaneSection, SelectField, TextAreaField, TextField } from "@/components/letters/fields";
 import { FontPicker } from "@/components/fonts/FontPicker";
 import { ColorSwatch } from "@/components/ui/color-swatch";
@@ -135,7 +138,10 @@ export function DetailsPane({ signature, cv, resolved, onChange }: { signature: 
     );
 }
 
-/** Profile links. A linked signature shows the CV's until the person makes a list of its own. */
+/**
+ * Profile links, edited with the same cards, fields, icon picker and network chips as the CV's Personal
+ * Details. A linked signature shows the CV's links until the person makes a list of its own.
+ */
 export function LinksPane({ signature, cv, onChange }: { signature: EmailSignature; cv: Resume | null; onChange: Update }) {
     const { t } = useTranslation();
     const following = signature.links === null && !signature.standalone;
@@ -143,7 +149,12 @@ export function LinksPane({ signature, cv, onChange }: { signature: EmailSignatu
     const links = signature.links ?? [];
 
     const setLinks = (next: EmailSignature["links"]) => onChange((current) => ({ ...current, links: next }));
-    const editLink = (id: string, patch: { label?: string; url?: string }) => setLinks(links.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)));
+    const editLink = (id: string, patch: Partial<CustomLink>) => setLinks(links.map((entry) => (entry.id === id ? { ...entry, ...patch } : entry)));
+    const move = (index: number, direction: "up" | "down") => {
+        const target = direction === "up" ? index - 1 : index + 1;
+        if (target < 0 || target >= links.length) return;
+        setLinks(arrayMove(links, index, target));
+    };
 
     return (
         <PaneSection title={t("signatures.section.links")} testId="signature-links-pane">
@@ -151,13 +162,17 @@ export function LinksPane({ signature, cv, onChange }: { signature: EmailSignatu
                 <>
                     <p className="text-xs text-mid">{t(cvLinks.length > 0 ? "signatures.links.fromCv" : "signatures.links.noneInCv")}</p>
                     {cvLinks.length > 0 && (
-                        <ul className="space-y-1 rounded-xl border border-edge bg-surface-1 p-3 text-sm" data-testid="signature-cv-links">
-                            {cvLinks.map((entry) => (
-                                <li key={`${entry.label}-${entry.url}`} className="flex min-w-0 gap-2">
-                                    <span className="shrink-0 font-medium text-strong">{entry.label}</span>
-                                    <span className="truncate text-faint">{entry.url}</span>
-                                </li>
-                            ))}
+                        <ul className="space-y-1.5 rounded-xl border border-edge bg-surface-1 p-3 text-sm" data-testid="signature-cv-links">
+                            {cvLinks.map((entry) => {
+                                const Icon = getCustomLinkIcon(entry.name, entry.icon);
+                                return (
+                                    <li key={`${entry.name}-${entry.url}`} className="flex min-w-0 items-center gap-2">
+                                        <Icon className="h-3.5 w-3.5 shrink-0 text-faint" aria-hidden="true" />
+                                        <span className="shrink-0 font-medium text-strong">{entry.label || entry.name}</span>
+                                        <span className="truncate text-faint">{entry.url}</span>
+                                    </li>
+                                );
+                            })}
                         </ul>
                     )}
                     <button type="button" onClick={() => setLinks(cvLinks.map((entry) => ({ id: createId(), ...entry })))} data-testid="signature-links-own" className="rounded-lg border border-edge bg-surface-4 px-3 py-1.5 text-xs font-medium text-strong transition-colors hover:border-faint">
@@ -166,27 +181,34 @@ export function LinksPane({ signature, cv, onChange }: { signature: EmailSignatu
                 </>
             ) : (
                 <>
-                    {links.map((entry, index) => (
-                        <div key={entry.id} className="grid grid-cols-[1fr_1.6fr_auto] items-end gap-2" data-testid="signature-link-row">
-                            <TextField label={t("signatures.links.label")} value={entry.label} testId={`signature-link-label-${index}`} onChange={(label: string) => editLink(entry.id, { label })} />
-                            <TextField label={t("signatures.links.url")} value={entry.url} placeholder={t("signatures.urlPlaceholder")} testId={`signature-link-url-${index}`} onChange={(url: string) => editLink(entry.id, { url })} />
-                            <button type="button" onClick={() => setLinks(links.filter((link) => link.id !== entry.id))} aria-label={t("signatures.links.remove")} title={t("signatures.links.remove")} className="mb-1 flex h-9 w-9 items-center justify-center rounded-lg border border-edge text-faint transition-colors hover:border-faint hover:text-danger">
-                                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            </button>
+                    {links.length > 0 && (
+                        <div className="space-y-3">
+                            <SortableList items={links} getId={(entry) => entry.id} onReorder={(from, to) => setLinks(arrayMove(links, from, to))} describe={(entry) => entry.label || entry.name}>
+                                {(entry, index, { itemProps, handleProps, isDragging }) => (
+                                    <DetailCard
+                                        label={entry.label || entry.name}
+                                        index={index}
+                                        count={links.length}
+                                        itemProps={itemProps}
+                                        handleProps={handleProps}
+                                        isDragging={isDragging}
+                                        onMove={(direction) => move(index, direction)}
+                                        onRemove={() => setLinks(links.filter((link) => link.id !== entry.id))}
+                                        testId="signature-link-row"
+                                    >
+                                        <CustomLinkInput link={entry} onChange={(patch) => editLink(entry.id, patch)} />
+                                    </DetailCard>
+                                )}
+                            </SortableList>
                         </div>
-                    ))}
-                    <div className="flex flex-wrap gap-2">
-                        <button type="button" onClick={() => setLinks([...links, { id: createId(), label: "", url: "" }])} data-testid="signature-link-add" className="flex items-center gap-1.5 rounded-lg border border-edge bg-surface-4 px-3 py-1.5 text-xs font-medium text-strong transition-colors hover:border-faint">
-                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                            {t("signatures.links.add")}
+                    )}
+                    <SocialLinkAdder existing={links.map((entry) => entry.name)} onAdd={(name) => setLinks([...links, { id: createId(), name, url: "", label: "", icon: "auto" }])} />
+                    {!signature.standalone && (
+                        <button type="button" onClick={() => setLinks(null)} data-testid="signature-links-follow" className="flex items-center gap-1.5 rounded-lg px-1 py-1.5 text-xs text-accent hover:underline">
+                            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                            {t("signatures.links.followCv")}
                         </button>
-                        {!signature.standalone && (
-                            <button type="button" onClick={() => setLinks(null)} data-testid="signature-links-follow" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs text-accent hover:underline">
-                                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                                {t("signatures.links.followCv")}
-                            </button>
-                        )}
-                    </div>
+                    )}
                 </>
             )}
         </PaneSection>

@@ -106,12 +106,10 @@ import {
 
 import {
     OPTIONAL_PERSONAL_DETAILS,
-    SOCIAL_NETWORKS,
 
     CUSTOM_ICON_LUCIDE_MAP,
     PERSONAL_DETAIL_ICON_MAP,
     SOCIAL_BRAND_SLUG_MAP,
-    SocialBrandIcon,
     CustomIconSelect,
     AutocompleteInput,
     Input,
@@ -161,7 +159,6 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
         }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
-    const [socialSearch, setSocialSearch] = useState("");
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [photoCropSource, setPhotoCropSource] = useState<string | null>(null);
     const [photoCropInitial, setPhotoCropInitial] = useState<typeof resume.basics.photoEdit>(null);
@@ -315,12 +312,11 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
         const newLinks = [...(resume.basics.customLinks || []), { id, name: network, url: "", label: "", icon: "auto" }];
         updateBasics({ customLinks: newLinks });
         ensureOrderHas(getCustomOrderKey(id));
-        setSocialSearch("");
     };
 
-    const updateCustomLinkField = (id: string, field: string, value: string) => {
+    const updateCustomLink = (id: string, patch: Partial<CustomLink>) => {
         const newLinks = (resume.basics.customLinks || []).map(link =>
-            link.id === id ? { ...link, [field]: value } : link
+            link.id === id ? { ...link, ...patch } : link
         );
         updateBasics({ customLinks: newLinks });
     };
@@ -336,13 +332,6 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
         setShowOptional(prev => ({ ...prev, [id]: next }));
         if (next) ensureOrderHas(getFieldOrderKey(id));
     };
-
-    // Filter available social networks (exclude ones already added)
-    const availableNetworks = SOCIAL_NETWORKS.filter(
-        network => network === "Website" || !(resume.basics.customLinks || []).some(link => link.name === network)
-    ).filter(
-        network => network.toLowerCase().includes(socialSearch.toLowerCase())
-    );
 
     const detailEditorEntries = (() => {
         const staticEntries = maybeVisibleDetails
@@ -480,75 +469,28 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                             const optionalDetail = OPTIONAL_PERSONAL_DETAILS.find(d => d.id === entry.id);
                             const measurementSystem = resume.settings?.measurementSystem === "imperial" ? "imperial" : "metric";
 
+                            const isRequired = entry.type === "field" && (entry.id === "email" || entry.id === "phone" || entry.id === "location");
                             return (
-                                <div
-                                    {...itemProps}
-                                    data-testid={`detail-card-${entry.key}`}
-                                    className={`bg-surface-1 border rounded-xl p-3 hover:border-faint transition-colors ${isDragging ? "border-accent shadow-lg" : "border-edge"} [&_input]:select-text [&_textarea]:select-text [&_input]:caret-accent [&_textarea]:caret-accent`}
+                                <DetailCard
+                                    label={entry.label}
+                                    index={index}
+                                    count={detailEditorEntries.length}
+                                    itemProps={itemProps}
+                                    handleProps={handleProps}
+                                    isDragging={isDragging}
+                                    onMove={(direction) => moveDetailOrder(entry.key, direction)}
+                                    onRemove={isRequired ? undefined : () => {
+                                        if (entry.type === "custom") {
+                                            removeCustomLink(entry.id);
+                                            return;
+                                        }
+                                        updateBasics({ [entry.id]: "" });
+                                        setShowOptional(prev => ({ ...prev, [entry.id]: false }));
+                                        removeFromOrder(getFieldOrderKey(entry.id));
+                                    }}
+                                    testId={`detail-card-${entry.key}`}
+                                    dragTestId={`detail-drag-${entry.key}`}
                                 >
-                                    <div className="flex items-center justify-between gap-2 mb-3">
-                                        <div className="flex items-center min-w-0 gap-2">
-                                            <button
-                                                type="button"
-                                                {...handleProps}
-                                                data-testid={`detail-drag-${entry.key}`}
-                                                aria-label={t("editor.dragFromHere")}
-                                                className="w-6 h-6 rounded-md border border-edge text-faint hover:text-strong hover:border-faint cursor-grab active:cursor-grabbing flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                                                title={t("editor.dragFromHere")}
-                                            >
-                                                <span className="grid grid-cols-2 gap-[2px]">
-                                                    <span className="w-[2px] h-[2px] rounded-full bg-current" />
-                                                    <span className="w-[2px] h-[2px] rounded-full bg-current" />
-                                                    <span className="w-[2px] h-[2px] rounded-full bg-current" />
-                                                    <span className="w-[2px] h-[2px] rounded-full bg-current" />
-                                                    <span className="w-[2px] h-[2px] rounded-full bg-current" />
-                                                    <span className="w-[2px] h-[2px] rounded-full bg-current" />
-                                                </span>
-                                            </button>
-                                            <span className="text-sm text-strong/90 truncate">{entry.label}</span>
-                                        </div>
-                                        <div className="flex items-center gap-1">
-                                            <button
-                                                type="button"
-                                                onClick={() => moveDetailOrder(entry.key, "up")}
-                                                disabled={index === 0}
-                                                className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
-                                            >
-                                                <ChevronUp className="w-3.5 h-3.5" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => moveDetailOrder(entry.key, "down")}
-                                                disabled={index === detailEditorEntries.length - 1}
-                                                className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
-                                            >
-                                                <ChevronDown className="w-3.5 h-3.5" />
-                                            </button>
-                                            {(() => {
-                                                const isRequired = entry.type === "field" && (entry.id === "email" || entry.id === "phone" || entry.id === "location");
-                                                if (isRequired) return null;
-                                                return (
-                                                    <button
-                                                        type="button"
-                                                        aria-label={t("editor.removeField", { name: entry.label })}
-                                                        onClick={() => {
-                                                            if (entry.type === "custom") {
-                                                                removeCustomLink(entry.id);
-                                                                return;
-                                                            }
-                                                            updateBasics({ [entry.id]: "" });
-                                                            setShowOptional(prev => ({ ...prev, [entry.id]: false }));
-                                                            removeFromOrder(getFieldOrderKey(entry.id));
-                                                        }}
-                                                        className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-danger hover:border-danger/60 transition-colors flex items-center justify-center"
-                                                    >
-                                                        <Trash2 className="w-3.5 h-3.5" />
-                                                    </button>
-                                                );
-                                            })()}
-                                        </div>
-                                    </div>
-
                                     {entry.type === "field" && entry.id === "email" && (
                                         <MultiEmailInput
                                             label={t("editor.emailLabel")}
@@ -722,20 +664,14 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                                             const link = (resume.basics.customLinks || []).find(l => l.id === entry.id);
                                             if (!link) return null;
                                             return (
-                                                <LinkInput
-                                                    label={link.name}
-                                                    url={link.url}
-                                                    displayLabel={link.label || ""}
-                                                    onUrlChange={(v) => updateCustomLinkField(link.id, "url", v)}
-                                                    onLabelChange={(v) => updateCustomLinkField(link.id, "label", v)}
-                                                    iconValue={link.icon || "auto"}
-                                                    onIconChange={(v) => updateCustomLinkField(link.id, "icon", v)}
-                                                    placeholder={link.name === "Website" || link.name === "Portfolio Site" ? "example.com" : `${link.name.toLowerCase()}.com/username`}
+                                                <CustomLinkInput
+                                                    link={link}
+                                                    onChange={(patch) => updateCustomLink(link.id, patch)}
                                                 />
                                             );
                                         })()
                                     )}
-                                </div>
+                                </DetailCard>
                             );
                         }}
                         </SortableList>
@@ -770,31 +706,7 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                     <div className="space-y-3">
                         <span className="text-xs font-medium text-faint">{t("editor.linksSocial")}</span>
 
-                        <div className="relative">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-faint" />
-                            <input
-                                type="text"
-                                value={socialSearch}
-                                onChange={(e) => setSocialSearch(e.target.value)}
-                                placeholder={t("editor.search")}
-                                className="w-full bg-surface-1 border border-edge rounded-lg pl-9 pr-4 py-2 text-sm focus:outline-none focus:border-faint transition-colors placeholder:text-faint/50 text-strong"
-                            />
-                        </div>
-                        <div className="flex flex-wrap gap-2 pt-2">
-                            {availableNetworks.map(network => {
-                                return (
-                                    <button
-                                        key={network}
-                                        onClick={() => addCustomLink(network)}
-                                        className="flex items-center gap-2 px-3.5 py-2 bg-surface-1 border border-edge rounded-xl text-sm hover:bg-edge transition-colors text-faint hover:text-strong"
-                                    >
-                                        <Plus className="w-3 h-3" />
-                                        <SocialBrandIcon name={network} className="w-3 h-3" />
-                                        {network === "Website" ? t("social.website") : network === "Portfolio Site" ? t("social.portfolio") : network}
-                                    </button>
-                                );
-                            })}
-                        </div>
+                        <SocialLinkAdder existing={(resume.basics.customLinks || []).map(link => link.name)} onAdd={addCustomLink} />
                     </div>
                 </div>
 
@@ -1117,6 +1029,7 @@ function DeclarationForm() {
 import { Mail, Phone, MapPin, Edit2 } from "lucide-react";
 import { CustomizeSidebar } from "./CustomizeSidebar";
 import { ChoiceInput } from "@/components/ui/choice-input";
+import { CustomLinkInput, DetailCard, SocialLinkAdder, type CustomLink } from "@/components/links/LinkEditing";
 
 type ContentSectionDef = ContentSectionDefinition & {
     title: string;

@@ -1,12 +1,15 @@
 import { toDocumentLink } from "@/lib/document-model";
 import type { Resume } from "@/lib/schema";
-import { DETAIL_KEYS, type DetailKey, type EmailSignature, type SignatureDesign, type SignatureDetails } from "./schema";
+import { DETAIL_KEYS, type DetailKey, type EmailSignature, type SignatureDesign, type SignatureDetails, type SignatureLink } from "./schema";
 
 export type DetailSource = "cv" | "override" | "hidden" | "empty";
 
 export interface ResolvedLink {
     label: string;
     href: string;
+    /** The network name and icon choice, to pick the link's icon. */
+    name?: string;
+    icon?: string;
 }
 
 /** A signature with every value settled: what the preview and every export draw. */
@@ -44,13 +47,13 @@ export function detailsFromCv(cv: Pick<Resume, "basics">): SignatureDetails {
     };
 }
 
-/** The CV's profile links, in the order the CV shows them. */
-export function linksFromCv(cv: Pick<Resume, "basics">): { label: string; url: string }[] {
+/** The CV's profile links, in the CV's own link shape and order. */
+export function linksFromCv(cv: Pick<Resume, "basics">): Omit<SignatureLink, "id">[] {
     const basics = cv.basics;
     return [
-        { label: "LinkedIn", url: basics.linkedin },
-        { label: "GitHub", url: basics.github },
-        ...basics.customLinks.map((link) => ({ label: link.label.trim() || link.name.trim(), url: link.url })),
+        { name: "LinkedIn", url: basics.linkedin, label: "", icon: "auto" },
+        { name: "GitHub", url: basics.github, label: "", icon: "auto" },
+        ...basics.customLinks.map((link) => ({ name: link.name, url: link.url, label: link.label, icon: link.icon || "auto" })),
     ].filter((link) => link.url.trim());
 }
 
@@ -100,7 +103,7 @@ export function resolveSignature(signature: EmailSignature, cv: Pick<Resume, "ba
     const useCvLinks = signature.links === null && !signature.standalone;
     const rawLinks = signature.links ?? (cv && useCvLinks ? linksFromCv(cv) : []);
     const links = rawLinks
-        .map((link) => ({ label: link.label.trim() || displayUrl(link.url), href: safeHref(link.url) }))
+        .map((link) => ({ label: link.label.trim() || link.name.trim() || displayUrl(link.url), href: safeHref(link.url), name: link.name, icon: link.icon }))
         .filter((link) => link.href);
 
     const buttonHref = safeHref(signature.button.url);

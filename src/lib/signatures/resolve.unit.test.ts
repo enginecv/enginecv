@@ -29,11 +29,11 @@ describe("resolveSignature", () => {
         cv.basics.linkedin = "linkedin.com/in/amina";
         cv.basics.customLinks = [{ id: "c1", name: "Dribbble", url: "https://dribbble.com/amina", label: "", icon: "auto" }];
         expect(resolveSignature(signature(), cv).links).toEqual([
-            { label: "LinkedIn", href: "https://linkedin.com/in/amina" },
-            { label: "Dribbble", href: "https://dribbble.com/amina" },
+            { label: "LinkedIn", href: "https://linkedin.com/in/amina", name: "LinkedIn", icon: "auto" },
+            { label: "Dribbble", href: "https://dribbble.com/amina", name: "Dribbble", icon: "auto" },
         ]);
-        const own = resolveSignature(signature({ links: [{ id: "l1", label: "Portfolio", url: "amina.design" }] }), cv);
-        expect(own.links).toEqual([{ label: "Portfolio", href: "https://amina.design" }]);
+        const own = resolveSignature(signature({ links: [{ id: "l1", name: "Website", label: "Portfolio", url: "amina.design", icon: "auto" }] }), cv);
+        expect(own.links).toEqual([{ label: "Portfolio", href: "https://amina.design", name: "Website", icon: "auto" }]);
         expect(own.linksFromCv).toBe(false);
     });
 
@@ -47,7 +47,7 @@ describe("resolveSignature", () => {
 
     it("drops links and images that are not safe to put in an email", () => {
         const resolved = resolveSignature(signature({
-            links: [{ id: "l1", label: "x", url: "javascript:alert(1)" }],
+            links: [{ id: "l1", name: "Website", label: "x", url: "javascript:alert(1)", icon: "auto" }],
             imageUrl: "data:image/png;base64,AAAA",
             bannerUrl: "http://example.com/banner.png",
             button: { label: "Book a call", url: "javascript:alert(1)" },
@@ -70,5 +70,12 @@ describe("URL rules", () => {
         expect(safeHref("example.com")).toBe("https://example.com");
         expect(safeHref("mailto:a@b.co")).toBe("mailto:a@b.co");
         expect(safeHref("javascript:alert(1)")).toBe("");
+    });
+});
+
+describe("signature links", () => {
+    it("reads links saved before they had a network name", () => {
+        const parsed = emailSignatureSchema.parse({ id: "s", standalone: true, links: [{ id: "l1", label: "Portfolio", url: "amina.design" }] });
+        expect(parsed.links).toEqual([{ id: "l1", name: "Portfolio", url: "amina.design", label: "", icon: "auto" }]);
     });
 });

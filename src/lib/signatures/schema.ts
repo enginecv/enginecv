@@ -50,11 +50,27 @@ export const detailOverridesSchema = z.object({
 });
 export type DetailOverrides = z.infer<typeof detailOverridesSchema>;
 
-export const signatureLinkSchema = z.object({
-    id: z.string().default(() => createId()),
-    label: z.string().default(""),
-    url: z.string().default(""),
-});
+/**
+ * A link in the CV's own shape (Personal Details): the network's name, its address, optional display
+ * text and an icon choice ("auto" picks one from the name). Rows saved before links had a network
+ * name take their label as the name.
+ */
+export const signatureLinkSchema = z.preprocess(
+    (value) => {
+        if (value && typeof value === "object" && !("name" in value)) {
+            const legacy = value as { label?: unknown };
+            return { ...value, name: typeof legacy.label === "string" && legacy.label.trim() ? legacy.label : "Website", label: "" };
+        }
+        return value;
+    },
+    z.object({
+        id: z.string().default(() => createId()),
+        name: z.string().default("Website"),
+        url: z.string().default(""),
+        label: z.string().default(""),
+        icon: z.string().default("auto"),
+    }),
+);
 export type SignatureLink = z.infer<typeof signatureLinkSchema>;
 
 const HEX = /^#[0-9a-f]{6}$/i;
