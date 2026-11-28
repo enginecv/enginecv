@@ -1,17 +1,16 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import { db } from "@/lib/db";
+import { useAutosavedRecord, type RecordLoadState, type RecordSaveState } from "@/lib/documents/use-autosaved-record";
 import type { Resume } from "@/lib/schema";
 import { resolveLetter, type ResolvedLetter } from "./resolve";
 import type { LetterDocument } from "./schema";
 import { getLetter, loadCv, saveLetter } from "./store";
 
-const AUTOSAVE_DELAY_MS = 600;
-
-export type LetterLoadState = "loading" | "missing" | "ready";
-export type LetterSaveState = "idle" | "saving" | "saved" | "error";
+export type LetterLoadState = RecordLoadState;
+export type LetterSaveState = RecordSaveState;
 
 export interface UseLetter {
     loadState: LetterLoadState;
@@ -37,130 +36,17 @@ export interface UseLetter {
  * derived `resolved` output and never the text being typed.
  */
 export function useLetter(letterId: string): UseLetter {
-    const [loadState, setLoadState] = useState<LetterLoadState>("loading");
-    const [letter, setLetter] = useState<LetterDocument | null>(null);
-    const [saveState, setSaveState] = useState<LetterSaveState>("idle");
-    const [conflict, setConflict] = useState<LetterDocument | null>(null);
-
-    const letterRef = useRef<LetterDocument | null>(null);
-    const loadedUpdatedAt = useRef(0);
-    const dirty = useRef(false);
-    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const saving = useRef<Promise<void> | null>(null);
-    /** True from the moment a save starts until its result is known; the database's echo of it is not "another tab". */
-    const inFlight = useRef(false);
-
-    // First load.
-    useEffect(() => {
-        let cancelled = false;
-        void getLetter(letterId).then((found) => {
-            if (cancelled) return;
-            if (!found) {
-                setLoadState("missing");
-                return;
-            }
-            letterRef.current = found;
-            loadedUpdatedAt.current = found.updatedAt;
-            setLetter(found);
-            setLoadState("ready");
-        });
-        return () => {
-            cancelled = true;
-        };
-    }, [letterId]);
-
-    const save = useCallback(async () => {
-        if (timer.current) {
-            clearTimeout(timer.current);
-            timer.current = null;
-        }
-        const current = letterRef.current;
-        if (!current || !dirty.current) return;
-        dirty.current = false;
-        inFlight.current = true;
-        setSaveState("saving");
-        try {
-            const result = await saveLetter(current, loadedUpdatedAt.current);
-            if (result.ok) {
-                loadedUpdatedAt.current = result.letter.updatedAt;
-                // Keep the person's text; take only what the data layer owns.
-                if (letterRef.current) letterRef.current = { ...letterRef.current, updatedAt: result.letter.updatedAt, lastResolved: result.letter.lastResolved };
-                setSaveState(dirty.current ? "saving" : "saved");
-            } else {
-                dirty.current = true;
-                setConflict(result.conflict);
-                setSaveState("error");
-            }
-        } catch {
-            dirty.current = true;
-            setSaveState("error");
-        } finally {
-            inFlight.current = false;
-        }
-    }, []);
-
-    const flush = useCallback(async () => {
-        await save();
-        await saving.current;
-    }, [save]);
-
-    const schedule = useCallback(() => {
-        if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(() => {
-            saving.current = save();
-        }, AUTOSAVE_DELAY_MS);
-    }, [save]);
-
-    const update = useCallback((change: (current: LetterDocument) => LetterDocument) => {
-        const current = letterRef.current;
-        if (!current) return;
-        const next = change(current);
-        letterRef.current = next;
-        dirty.current = true;
-        setLetter(next);
-        setSaveState("saving");
-        schedule();
-    }, [schedule]);
-
-    // Save what is pending when the tab is hidden or the editor closes.
-    useEffect(() => {
-        const onHide = () => void save();
-        window.addEventListener("pagehide", onHide);
-        document.addEventListener("visibilitychange", onHide);
-        return () => {
-            window.removeEventListener("pagehide", onHide);
-            document.removeEventListener("visibilitychange", onHide);
-            void save();
-        };
-    }, [save]);
-
-    // Another tab (or the dashboard) changed this letter and there is nothing unsaved here: follow it.
-    const stored = useLiveQuery(() => db.coverLetters.get(letterId), [letterId]);
-    useEffect(() => {
-        if (!stored || dirty.current || inFlight.current || !letterRef.current) return;
-        if (stored.updatedAt > loadedUpdatedAt.current) {
-            letterRef.current = stored;
-            loadedUpdatedAt.current = stored.updatedAt;
-            setLetter(stored);
-        }
-    }, [stored]);
-
-    const keepMine = useCallback(() => {
-        if (conflict) loadedUpdatedAt.current = conflict.updatedAt;
-        setConflict(null);
-        dirty.current = true;
-        void save();
-    }, [conflict, save]);
-
-    const loadTheirs = useCallback(() => {
-        if (!conflict) return;
-        letterRef.current = conflict;
-        loadedUpdatedAt.current = conflict.updatedAt;
-        dirty.current = false;
-        setLetter(conflict);
-        setConflict(null);
-        setSaveState("saved");
-    }, [conflict]);
+    const { loadState, record: letter, saveState, conflict, update, keepMine, loadTheirs, flush } = useAutosavedRecord<LetterDocument>({
+        id: letterId,
+        load: getLetter,
+        save: async (current, loadedUpdatedAt) => {
+            const result = await saveLetter(current, loadedUpdatedAt);
+            return result.ok ? { ok: true, record: result.letter } : { ok: false, conflict: result.conflict };
+        },
+        watch: (id) => db.coverLetters.get(id),
+        // The save refreshes what was last read from the CV; the text stays as typed.
+        afterSave: (edited, saved) => ({ ...edited, updatedAt: saved.updatedAt, lastResolved: saved.lastResolved }),
+    });
 
     // The CV, followed live. Each result carries the id it was read for: while the letter loads
     // (or is re-pointed) the query briefly still returns the previous id's result, and treating that
