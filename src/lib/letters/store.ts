@@ -7,6 +7,7 @@ import { buildLastResolved } from "./resolve";
 import { createId } from "@/lib/id";
 import { createLetter, createStandaloneLetter, letterDocumentSchema, paragraphEntrySchema, todayIso, type LetterDocument, type ParagraphEntry, type SenderKey } from "./schema";
 import { buildStarterContent } from "./starters";
+import { detachSignaturesFromCv } from "@/lib/signatures/store";
 
 /**
  * Letters in IndexedDB. Pure rules live in the sibling modules; this file is
@@ -297,7 +298,7 @@ export async function listLettersForCv(cvId: string): Promise<LetterDocument[]> 
  * as they were.
  */
 export async function deleteCvWithLetters(cvId: string, decisions: readonly DeletionDecision[], now: number = Date.now()): Promise<void> {
-    await db.transaction("rw", db.resumes, db.coverLetters, async () => {
+    await db.transaction("rw", db.resumes, db.coverLetters, db.emailSignatures, async () => {
         const plan = planCvDeletion(await listLettersForCv(cvId), cvId);
         for (const decision of decisions) {
             if (decision.action !== "link") continue;
@@ -305,6 +306,9 @@ export async function deleteCvWithLetters(cvId: string, decisions: readonly Dele
         }
         const updated = applyDeletionDecisions(plan, decisions, now);
         await db.coverLetters.bulkPut(updated);
+        // Signatures keep what they showed: they become standalone copies, with nothing to decide.
+        const cv = await loadCv(cvId);
+        if (cv) await detachSignaturesFromCv({ ...cv, id: cvId }, now);
         await db.resumes.delete(cvId);
     });
 }

@@ -12,6 +12,7 @@ export const es: Record<string, string> = {
     "storage.purpose.idb.jobApplications": "Los empleos que sigues: empresas, puestos, etapas, notas, contactos, tareas y entrevistas.",
     "storage.purpose.idb.jobSubmissionPackets": "Copias congeladas de los CV y cartas que registraste como enviados con una candidatura. Editar los originales nunca las cambia.",
     "storage.purpose.idb.jobApplicationHistory": "Versiones anteriores de tus candidaturas, para restaurar una tras un cambio desde la carpeta de trabajo o una copia de seguridad.",
+    "storage.purpose.idb.emailSignatures": "Tus firmas de correo: sus datos, enlaces, direcciones de imágenes y diseño.",
     "storage.purpose.ls.preferences": "Tus ajustes: tema, idioma, panel, editor y exportación.",
     "storage.purpose.ls.consent": "Tu respuesta a la pregunta sobre anuncios y cuándo la diste.",
     "storage.purpose.ls.readmeCredit": "Si la exportación README de GitHub añade una pequeña línea «made with EngineCV».",

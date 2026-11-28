@@ -4,6 +4,7 @@ import type { Resume } from "@/lib/schema";
 import type { LetterDocument, ParagraphEntry } from "@/lib/letters/schema";
 import type { TemplateDocument } from "@/lib/templates/template-schema";
 import type { JobApplication, SubmissionPacketRecord } from "@/lib/jobs/schema";
+import type { EmailSignature } from "@/lib/signatures/schema";
 import {
     ENGINECV_DATABASE,
     invisibleEntries,
@@ -47,6 +48,7 @@ export interface EngineCvContent {
     jobApplications?: JobApplication[];
     jobSubmissionPackets?: SubmissionPacketRecord[];
     jobApplicationHistory?: object[];
+    emailSignatures?: EmailSignature[];
 }
 
 export interface Inventory {
@@ -95,7 +97,7 @@ export function browserAdapters(): BrowserAdapters {
         readEngineCvContent: async () => {
             // Imported here so the inventory never opens (and so creates) the database unless it exists.
             const { db } = await import("@/lib/db");
-            const [resumes, resumeHistory, templates, coverLetters, letterParagraphs, workspace, workspaceDocs, workspaceActivity, letterHistory, jobApplications, jobSubmissionPackets, jobApplicationHistory] = await Promise.all([
+            const [resumes, resumeHistory, templates, coverLetters, letterParagraphs, workspace, workspaceDocs, workspaceActivity, letterHistory, jobApplications, jobSubmissionPackets, jobApplicationHistory, emailSignatures] = await Promise.all([
                 db.resumes.toArray(),
                 db.resumeHistory.toArray(),
                 db.templates.toArray(),
@@ -108,8 +110,9 @@ export function browserAdapters(): BrowserAdapters {
                 db.jobApplications.toArray(),
                 db.jobSubmissionPackets.toArray(),
                 db.jobApplicationHistory.toArray(),
+                db.emailSignatures.toArray(),
             ]);
-            return { resumes, resumeHistory, templates, coverLetters, letterParagraphs, workspace, workspaceDocs, workspaceActivity, letterHistory, jobApplications, jobSubmissionPackets, jobApplicationHistory };
+            return { resumes, resumeHistory, templates, coverLetters, letterParagraphs, workspace, workspaceDocs, workspaceActivity, letterHistory, jobApplications, jobSubmissionPackets, jobApplicationHistory, emailSignatures };
         },
     };
 }
@@ -168,7 +171,7 @@ function storageItems(location: "local-storage" | "session-storage", values: Rec
     });
 }
 
-const TABLES = ["resumes", "resumeHistory", "templates", "coverLetters", "letterParagraphs", "workspace", "workspaceDocs", "workspaceActivity", "letterHistory", "jobApplications", "jobSubmissionPackets", "jobApplicationHistory"] as const;
+const TABLES = ["resumes", "resumeHistory", "templates", "coverLetters", "letterParagraphs", "workspace", "workspaceDocs", "workspaceActivity", "letterHistory", "jobApplications", "jobSubmissionPackets", "jobApplicationHistory", "emailSignatures"] as const;
 
 export async function collectInventory(overrides: Partial<BrowserAdapters> = {}): Promise<Inventory> {
     const adapters = { ...browserAdapters(), ...overrides };

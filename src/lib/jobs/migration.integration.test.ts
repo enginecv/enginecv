@@ -31,7 +31,8 @@ describe("database version 8", () => {
         old.close();
 
         await db.open();
-        expect(db.verno).toBe(8);
+        // Later versions build on 8; what matters here is that upgrading from 7 keeps every row.
+        expect(db.verno).toBeGreaterThanOrEqual(8);
         expect(await db.resumes.toArray()).toEqual([cv]);
         expect(await db.coverLetters.toArray()).toEqual([letter]);
         expect(await db.workspaceDocs.toArray()).toEqual([docRecord]);

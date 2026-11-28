@@ -12,6 +12,7 @@ export const bs: Record<string, string> = {
     "storage.purpose.idb.jobApplications": "Poslovi koje pratite: kompanije, pozicije, faze, bilješke, kontakti, zadaci i intervjui.",
     "storage.purpose.idb.jobSubmissionPackets": "Zamrznute kopije biografija i pisama koje ste zabilježili kao poslane uz prijavu. Izmjene originala ih nikad ne mijenjaju.",
     "storage.purpose.idb.jobApplicationHistory": "Ranije verzije vaših prijava, da možete vratiti jednu nakon promjene iz radne mape ili sigurnosne kopije.",
+    "storage.purpose.idb.emailSignatures": "Vaši potpisi e-pošte: njihovi podaci, linkovi, adrese slika i dizajn.",
     "storage.purpose.ls.preferences": "Vaše postavke: tema, jezik, kontrolna tabla, uređivač i izvoz.",
     "storage.purpose.ls.consent": "Vaš odgovor na pitanje o reklamama i kada ste ga dali.",
     "storage.purpose.ls.readmeCredit": "Da li izvoz GitHub README-a dodaje mali red „made with EngineCV“.",

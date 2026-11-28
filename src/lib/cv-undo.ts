@@ -8,11 +8,14 @@ type Row<T> = T extends Table<infer R, never, never> ? R : T extends Table<infer
 type ResumeRow = Row<typeof db.resumes>;
 type LetterRow = Row<typeof db.coverLetters>;
 type TemplateRow = Row<typeof db.templates>;
+type SignatureRow = Row<typeof db.emailSignatures>;
 
 /** Everything a CV delete removes or rewrites, kept for a few seconds so the delete can be undone. */
 export interface DeletedCvSnapshot {
     resume: ResumeRow;
     letters: LetterRow[];
+    /** Signatures linked to the CV, as they were before the delete made them standalone. */
+    signatures: SignatureRow[];
     /** The workspace row, only when the file was kept (a deleted file is not brought back). */
     workspaceRow: WorkspaceDocRecord | undefined;
 }
@@ -24,15 +27,18 @@ export async function snapshotCvForUndo(cvId: string): Promise<DeletedCvSnapshot
     return {
         resume,
         letters: await listLettersForCv(cvId),
+        signatures: await db.emailSignatures.where("cvId").equals(cvId).toArray(),
         workspaceRow: await db.workspaceDocs.get(cvId),
     };
 }
 
-/** Puts the CV, its letters (as they were before any choice) back. */
+/** Puts the CV, its letters (as they were before any choice) and its signatures (linked again) back. */
 export async function restoreDeletedCv(snapshot: DeletedCvSnapshot, fileKept: boolean): Promise<void> {
-    await db.transaction("rw", db.resumes, db.coverLetters, async () => {
+    await db.transaction("rw", db.resumes, db.coverLetters, db.emailSignatures, async () => {
         await db.resumes.put(snapshot.resume);
         if (snapshot.letters.length > 0) await db.coverLetters.bulkPut(snapshot.letters);
+        // Older snapshots (taken before signatures existed) have none.
+        if (snapshot.signatures?.length) await db.emailSignatures.bulkPut(snapshot.signatures);
     });
     if (fileKept && snapshot.workspaceRow) await restoreRetiredDocument(snapshot.workspaceRow).catch(() => undefined);
 }

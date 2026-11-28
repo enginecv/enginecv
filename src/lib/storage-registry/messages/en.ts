@@ -19,6 +19,7 @@ export const en: Record<string, string> = {
     "storage.purpose.idb.jobApplications": "The jobs you track: companies, roles, stages, notes, contacts, tasks and interviews.",
     "storage.purpose.idb.jobSubmissionPackets": "Frozen copies of the CVs and letters you recorded as sent with an application. Editing the originals never changes them.",
     "storage.purpose.idb.jobApplicationHistory": "Earlier versions of tracked applications, so you can restore one after a change from the workspace folder or a backup.",
+    "storage.purpose.idb.emailSignatures": "Your email signatures: their details, links, image addresses and design.",
     "storage.purpose.ls.preferences": "Your settings: theme, language, dashboard, editor and export choices.",
     "storage.purpose.ls.consent": "Your answer to the ad question, and when you gave it.",
     "storage.purpose.ls.readmeCredit": "Whether the GitHub README export adds a small \"made with EngineCV\" line.",

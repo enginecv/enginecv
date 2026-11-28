@@ -1,6 +1,7 @@
 import Dexie, { type Table } from "dexie";
 import { type Resume } from "./schema";
 import type { LetterDocument, ParagraphEntry } from "./letters/schema";
+import type { EmailSignature } from "./signatures/schema";
 import { type TemplateDocument } from "./templates/template-schema";
 import type { JobApplication, JobApplicationHistoryEntry, SubmissionPacketRecord } from "./jobs/schema";
 import type { LetterHistoryEntry, WorkspaceActivityRecord, WorkspaceDocRecord, WorkspaceRecord } from "./workspace/types";
@@ -30,6 +31,7 @@ class ResumeDatabase extends Dexie {
     jobApplications!: Table<JobApplication, string>;
     jobSubmissionPackets!: Table<SubmissionPacketRecord, string>;
     jobApplicationHistory!: Table<JobApplicationHistoryEntry, number>;
+    emailSignatures!: Table<EmailSignature, string>;
 
     constructor() {
         super("EngineCVDatabase");
@@ -111,6 +113,22 @@ class ResumeDatabase extends Dexie {
             jobApplications: "id, stage, updatedAt, archivedAt, trashedAt",
             jobSubmissionPackets: "id, applicationId, submissionId, capturedAt",
             jobApplicationHistory: "++id, applicationId, createdAt",
+        });
+        // Email signatures: several per person, each linked to a CV or standalone. Additive.
+        this.version(9).stores({
+            resumes: "id, updatedAt",
+            resumeHistory: "++id, resumeId, createdAt, trigger",
+            templates: "id, updatedAt, createdAt",
+            coverLetters: "id, cvId, updatedAt, status",
+            letterParagraphs: "id, updatedAt",
+            workspace: "id",
+            workspaceDocs: "docId, kind, state",
+            workspaceActivity: "++id, at, docId",
+            letterHistory: "++id, letterId, createdAt",
+            jobApplications: "id, stage, updatedAt, archivedAt, trashedAt",
+            jobSubmissionPackets: "id, applicationId, submissionId, capturedAt",
+            jobApplicationHistory: "++id, applicationId, createdAt",
+            emailSignatures: "id, cvId, updatedAt",
         });
     }
 }

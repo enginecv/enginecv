@@ -108,6 +108,7 @@ export function buildDataExport(
             // Packets keep their exact text: it is what the recorded hash covers.
             jobApplications: content.jobApplications ?? [],
             jobSubmissionPackets: content.jobSubmissionPackets ?? [],
+            emailSignatures: content.emailSignatures ?? [],
         };
     }
 
