@@ -3921,4 +3921,9 @@ export const en: Translations = {
   "signatures.export.subtitle": "Copy it into your mail app, or keep it as code, text or a file.",
   "signatures.design.mailSafeFonts": "Fonts every mail app has",
   "signatures.design.fontFallback": "{font} shows only for people who have it installed. Everyone else sees {fallback}.",
+  "signatures.design.linkStyle": "Links as",
+  "signatures.design.linkStyle.icons": "Icons",
+  "signatures.design.linkStyle.text": "Names",
+  "signatures.design.linkStyle.both": "Icons and names",
+  "signatures.design.iconsHint": "Icons are small images hosted on enginecv.app. Some mail apps show images only after the reader allows them.",
 };

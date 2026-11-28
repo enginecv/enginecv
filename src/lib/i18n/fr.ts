@@ -3918,4 +3918,9 @@ export const fr: Translations = {
   "signatures.export.subtitle": "Copiez-la dans votre messagerie, ou gardez-la en code, en texte ou en fichier.",
   "signatures.design.mailSafeFonts": "Polices présentes dans toutes les messageries",
   "signatures.design.fontFallback": "{font} ne s’affiche que chez les personnes qui l’ont installée. Les autres voient {fallback}.",
+  "signatures.design.linkStyle": "Liens en",
+  "signatures.design.linkStyle.icons": "Icônes",
+  "signatures.design.linkStyle.text": "Noms",
+  "signatures.design.linkStyle.both": "Icônes et noms",
+  "signatures.design.iconsHint": "Les icônes sont de petites images hébergées sur enginecv.app. Certaines messageries n’affichent les images qu’après accord du destinataire.",
 };

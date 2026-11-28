@@ -3919,4 +3919,9 @@ export const es: Translations = {
   "signatures.export.subtitle": "Cópiala en tu programa de correo o guárdala como código, texto o archivo.",
   "signatures.design.mailSafeFonts": "Fuentes que tienen todos los programas de correo",
   "signatures.design.fontFallback": "{font} solo se ve si la persona la tiene instalada. Los demás ven {fallback}.",
+  "signatures.design.linkStyle": "Enlaces como",
+  "signatures.design.linkStyle.icons": "Iconos",
+  "signatures.design.linkStyle.text": "Nombres",
+  "signatures.design.linkStyle.both": "Iconos y nombres",
+  "signatures.design.iconsHint": "Los iconos son pequeñas imágenes alojadas en enginecv.app. Algunos programas de correo solo muestran imágenes cuando el destinatario las permite.",
 };

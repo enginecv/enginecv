@@ -43,7 +43,9 @@ export function SignatureEditor({ signatureId }: { signatureId: string }) {
     const [busy, setBusy] = useState(false);
     const [actionError, setActionError] = useState(false);
     const cvs = useLiveQuery(async () => (await db.resumes.toArray()).map((row) => ({ id: row.id as string, label: row.meta?.title?.trim() || row.basics?.name?.trim() || t("dashboard.untitled") })), [t]) ?? [];
+    // What is copied links its icons on enginecv.app; the preview loads the same files from this site.
     const html = useMemo(() => (resolved ? renderSignatureHtml(resolved) : ""), [resolved]);
+    const previewHtml = useMemo(() => (resolved ? renderSignatureHtml(resolved, { iconOrigin: window.location.origin }) : ""), [resolved]);
 
     if (loadState === "loading") {
         return (
@@ -97,7 +99,7 @@ export function SignatureEditor({ signatureId }: { signatureId: string }) {
 
     const preview = (
         <EditorSurface testId="signature-preview-pane">
-            {resolved && <SignaturePreview resolved={resolved} html={html} />}
+            {resolved && <SignaturePreview resolved={resolved} html={previewHtml} />}
         </EditorSurface>
     );
 

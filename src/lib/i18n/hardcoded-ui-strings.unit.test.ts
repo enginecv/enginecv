@@ -22,7 +22,7 @@ const ALLOWED = new Set([
     "src/components/editor/AIChat.tsx: Check for update",
     "src/components/fonts/FontPicker.tsx: https://fonts.googleapis.com/css2?family=...",
     "src/components/editor/EditorSidebar.tsx: linkedin.com/in/username",
-    "src/components/editor/EditorSidebar.tsx: example.com",
+    "src/components/links/LinkEditing.tsx: example.com",
     // Alt text inside the resume document, which follows the CV language.
     "src/components/editor/ResumePreview.tsx: Signature",
     // Illustrative files and database names in the landing-page diagrams.
@@ -40,7 +40,7 @@ const ALLOWED = new Set([
     "src/components/templates/TemplatePreviewCard.tsx: Projects",
     "src/components/templates/TemplatePreviewCard.tsx: Skills",
     // Literal fragments of example URLs, not interface instructions.
-    "src/components/editor/EditorSidebar.tsx: .com/username",
+    "src/components/links/LinkEditing.tsx: .com/username",
     "src/components/import/OrganizationPicker.tsx: github.com/",
 ]);
 

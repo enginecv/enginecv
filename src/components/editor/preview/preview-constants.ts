@@ -1,11 +1,11 @@
 import {
-    Globe, Linkedin, Github, Twitter, Facebook, Instagram, Youtube,
+    Globe,
     Briefcase, Heart, Star, BookOpen, GraduationCap,
     Award, FolderOpen, Users, Contact, PenLine, Puzzle,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { CUSTOM_ICON_LUCIDE_MAP } from "../FormUtils";
 import { resolveBrandValue, autoMatchBrand, type IconComponent } from "@/lib/icons/brand-icons";
+import { SOCIAL_ICON_MAP, linkIconComponent } from "@/lib/icons/link-icons";
 
 export const PREVIEW_PAGE_GAP_PX = 32;
 
@@ -47,15 +47,7 @@ export function buildPhotoFilterValue(filter: {
 }
 
 // Map social network names to lucide icons
-export const SOCIAL_ICON_MAP: Record<string, LucideIcon> = {
-    LinkedIn: Linkedin,
-    GitHub: Github,
-    X: Twitter,
-    Twitter: Twitter,
-    Facebook: Facebook,
-    Instagram: Instagram,
-    YouTube: Youtube,
-};
+export { SOCIAL_ICON_MAP };
 
 export function getSocialIcon(name: string): LucideIcon {
     return SOCIAL_ICON_MAP[name] || Globe;
@@ -78,16 +70,9 @@ export const SECTION_DEFAULT_ICON_MAP: Record<string, LucideIcon> = {
     custom: Puzzle,
 };
 
+/** A link's icon: one resolver shared with the email signature's linked icons (see lib/icons/link-icons). */
 export function getCustomLinkIcon(name: string, icon?: string): IconComponent {
-    if (icon && icon !== "auto") {
-        const brand = resolveBrandValue(icon);
-        if (brand) return brand.Comp;
-        return CUSTOM_ICON_LUCIDE_MAP[icon] || Globe;
-    }
-    if (SOCIAL_ICON_MAP[name]) return SOCIAL_ICON_MAP[name];
-    const auto = autoMatchBrand(name);
-    if (auto) return auto.Comp;
-    return Globe;
+    return linkIconComponent(name, icon);
 }
 
 // Skill chips only show an icon that means something: an explicit pick or a

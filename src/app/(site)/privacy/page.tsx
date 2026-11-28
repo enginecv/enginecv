@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         >
             <LegalSection title="1. Your resumes stay on your device">
                 <p>
-                    Resumes, cover letters (and the paragraphs you save for them), version history, templates, and preferences
+                    Resumes, cover letters (and the paragraphs you save for them), email signatures, version history, templates, and preferences
                     are stored in your browser on this device (IndexedDB and localStorage). EngineCV has no account system and
                     keeps no server copy of your resumes or letters. Editing, preview, version history, and exports to PDF, DOCX,
                     Markdown, plain text, HTML, LaTeX, and JSON happen in your browser without sending your resume or letter
@@ -81,8 +81,19 @@ export default function PrivacyPage() {
                 <ul className="list-disc space-y-2 pl-6">
                     <li>
                         <strong>Custom fonts you add.</strong> The built-in resume fonts are served by EngineCV itself. If you add
-                        a font by URL in Customize, your browser loads it from the address you entered; for Google Fonts that
-                        means Google receives your IP address and browser details whenever that font is shown or exported.
+                        a font by URL (in any font picker: CV, cover letter or email signature), your browser loads it from the
+                        address you entered; for Google Fonts that means Google receives your IP address and browser details
+                        whenever that font is shown or exported. Added fonts are offered in every font picker in this browser.
+                    </li>
+                    <li>
+                        <strong>Email signatures.</strong> A signature is copied into your own mail app; EngineCV does not send
+                        email. Images you link in a signature (photo, logo, banner) are loaded from the addresses you entered,
+                        by your browser in the preview and by each recipient&apos;s mail app when they open your email. If the
+                        signature shows link icons, it links small icon images on <code>enginecv.app</code>, so a recipient&apos;s
+                        mail app requests them from EngineCV&apos;s hosting provider (section 8), which sees that request&apos;s
+                        IP address and browser details as it does for any page visit. Some mail apps load images through their
+                        own servers instead, and some only after the recipient allows images. Choose &quot;Names&quot; for links
+                        to send a signature with no icon images.
                     </li>
                     <li>
                         <strong>GitHub import.</strong> When you create a CV from a GitHub profile, or add GitHub repositories as

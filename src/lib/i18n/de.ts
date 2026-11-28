@@ -3919,4 +3919,9 @@ export const de: Translations = {
   "signatures.export.subtitle": "Kopieren Sie sie in Ihr Mail-Programm oder behalten Sie sie als Code, Text oder Datei.",
   "signatures.design.mailSafeFonts": "Schriften, die jedes Mail-Programm hat",
   "signatures.design.fontFallback": "{font} erscheint nur bei Personen, die sie installiert haben. Alle anderen sehen {fallback}.",
+  "signatures.design.linkStyle": "Links als",
+  "signatures.design.linkStyle.icons": "Symbole",
+  "signatures.design.linkStyle.text": "Namen",
+  "signatures.design.linkStyle.both": "Symbole und Namen",
+  "signatures.design.iconsHint": "Symbole sind kleine Bilder auf enginecv.app. Manche Mail-Programme zeigen Bilder erst, wenn der Empfänger sie zulässt.",
 };

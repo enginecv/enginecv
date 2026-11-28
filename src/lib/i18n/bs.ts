@@ -3919,4 +3919,9 @@ export const bs: Translations = {
   "signatures.export.subtitle": "Kopirajte ga u svoj program za e-poštu ili ga sačuvajte kao kod, tekst ili datoteku.",
   "signatures.design.mailSafeFonts": "Fontovi koje ima svaki program za e-poštu",
   "signatures.design.fontFallback": "{font} se prikazuje samo osobama koje ga imaju instaliranog. Svi ostali vide {fallback}.",
+  "signatures.design.linkStyle": "Linkovi kao",
+  "signatures.design.linkStyle.icons": "Ikone",
+  "signatures.design.linkStyle.text": "Nazivi",
+  "signatures.design.linkStyle.both": "Ikone i nazivi",
+  "signatures.design.iconsHint": "Ikone su male slike na enginecv.app. Neki programi za e-poštu prikazuju slike tek kada ih primalac dozvoli.",
 };

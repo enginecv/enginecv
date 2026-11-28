@@ -32,7 +32,7 @@ function SignatureCard({ signature, cvLabel, onOpen, onDuplicate, onDelete }: { 
     const { t } = useTranslation();
     const cv = useLiveQuery(() => loadCv(signature.cvId), [signature.cvId]);
     const title = signature.title.trim() || t("signatures.untitled");
-    const html = cv === undefined ? null : renderSignatureHtml(resolveSignature(signature, cv));
+    const html = cv === undefined ? null : renderSignatureHtml(resolveSignature(signature, cv), { iconOrigin: window.location.origin });
     return (
         <article data-testid="signature-card" data-signature-id={signature.id} className="group relative flex h-full flex-col rounded-2xl border border-edge bg-surface-4/80 p-4 transition-all duration-300 hover:border-accent/30 hover:bg-surface-5">
             {/* Mail apps show signatures on white, so the thumbnail does too, in either app theme. */}

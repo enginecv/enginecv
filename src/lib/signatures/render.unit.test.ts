@@ -80,3 +80,30 @@ describe("fonts", () => {
         expect(emailSignatureSchema.parse({ id: "s", standalone: true, design: { font: "Lobster" } }).design.font).toBe("Lobster");
     });
 });
+
+describe("link icons in the email", () => {
+    const withLinks = (linkStyle: "icons" | "text" | "both") => resolved({
+        links: [{ id: "l1", name: "LinkedIn", url: "linkedin.com/in/amina", label: "", icon: "auto" }, { id: "l2", name: "Portfolio Site", url: "amina.design", label: "Work", icon: "briefcase" }],
+        design: { linkStyle } as EmailSignature["design"],
+    });
+
+    it("links each icon's image on enginecv.app, the same icon the editor shows", () => {
+        const html = renderSignatureHtml(withLinks("icons"));
+        expect(html).toContain('<a href="https://linkedin.com/in/amina" style="text-decoration:none;"><img src="https://enginecv.app/email-icons/v1/social-linkedin.png" alt="LinkedIn" width="24" height="24"');
+        expect(html).toContain('src="https://enginecv.app/email-icons/v1/lucide-briefcase.png" alt="Work"');
+        expect(html).not.toMatch(/>LinkedIn<\/a>/);
+    });
+
+    it("loads the icons from another site for the preview", () => {
+        expect(renderSignatureHtml(withLinks("icons"), { iconOrigin: "http://localhost:3000/" })).toContain('src="http://localhost:3000/email-icons/v1/social-linkedin.png"');
+    });
+
+    it("shows names only, or icons with names", () => {
+        const text = renderSignatureHtml(withLinks("text"));
+        expect(text).not.toContain("email-icons");
+        expect(text).toMatch(/>LinkedIn<\/a>/);
+        const both = renderSignatureHtml(withLinks("both"));
+        expect(both).toContain("social-linkedin.png");
+        expect(both).toMatch(/>Work<\/a>/);
+    });
+});

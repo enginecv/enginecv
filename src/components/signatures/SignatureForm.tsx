@@ -16,6 +16,7 @@ import { detailsFromCv, linksFromCv, type ResolvedSignature } from "@/lib/signat
 import {
     DETAIL_KEYS,
     IMAGE_SHAPES,
+    LINK_STYLES,
     EMAIL_SAFE_FONTS,
     SIGNATURE_LAYOUTS,
     type DetailKey,
@@ -304,6 +305,15 @@ export function DesignPane({ signature, onChange }: { signature: EmailSignature;
                     );
                 })}
             </div>
+            <SelectField
+                id="signature-link-style"
+                label={t("signatures.design.linkStyle")}
+                value={design.linkStyle}
+                testId="signature-link-style"
+                onChange={(linkStyle) => setDesign({ linkStyle: linkStyle as SignatureDesign["linkStyle"] })}
+                options={LINK_STYLES.map((style) => ({ value: style, label: t(`signatures.design.linkStyle.${style}`) }))}
+                hint={design.linkStyle !== "text" ? <p className="text-xs text-faint">{t("signatures.design.iconsHint")}</p> : undefined}
+            />
             <div className="space-y-2" data-testid="signature-font">
                 <span className="block text-[11px] font-medium uppercase tracking-wider text-faint">{t("signatures.design.font")}</span>
                 <FontPicker

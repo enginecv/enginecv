@@ -1,5 +1,7 @@
 import type { ResolvedSignature } from "./resolve";
 import { displayUrl } from "./resolve";
+import { EMAIL_ICON_SIZE, emailIconUrl, linkIconKey } from "@/lib/icons/link-icons";
+import { SITE_URL } from "@/lib/site";
 import { mixWithWhite } from "./color";
 import { EMAIL_SAFE_FONTS } from "./schema";
 
@@ -29,6 +31,28 @@ function telHref(phone: string): string {
 
 function link(href: string, text: string, color: string, extra = ""): string {
     return `<a href="${escapeHtml(href)}" style="color:${color};text-decoration:none;${extra}">${escapeHtml(text)}</a>`;
+}
+
+/** Where the link icons are served from. The copied signature always points at enginecv.app. */
+export interface RenderOptions {
+    iconOrigin?: string;
+}
+
+/** A signature's links: a row of icons, the names joined by separators, or icon and name together. */
+function linksRow(signature: ResolvedSignature, separator: string, options: RenderOptions): string {
+    const { accentColor, linkStyle } = signature.design;
+    if (linkStyle === "text") {
+        return joined(signature.links.map((entry) => link(entry.href, entry.label, accentColor, "font-weight:bold;")), separator);
+    }
+    const origin = options.iconOrigin ?? SITE_URL;
+    const cells = signature.links.map((entry) => {
+        const src = emailIconUrl(origin, linkIconKey(entry.name ?? entry.label, entry.icon));
+        const image = `<img src="${escapeHtml(src)}" alt="${escapeHtml(entry.label)}" width="${EMAIL_ICON_SIZE}" height="${EMAIL_ICON_SIZE}" style="display:block;width:${EMAIL_ICON_SIZE}px;height:${EMAIL_ICON_SIZE}px;border:0;" />`;
+        const iconLink = `<a href="${escapeHtml(entry.href)}" style="text-decoration:none;">${image}</a>`;
+        if (linkStyle === "icons") return `<td style="padding:0 6px 0 0;">${iconLink}</td>`;
+        return `<td style="padding:0 6px 0 0;">${iconLink}</td><td style="padding:0 14px 0 0;">${link(entry.href, entry.label, accentColor, "font-weight:bold;")}</td>`;
+    });
+    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;"><tr>${cells.join("")}</tr></table>`;
 }
 
 /** Joins inline items with a thin accent separator. */
@@ -72,7 +96,7 @@ function bannerTag(signature: ResolvedSignature): string {
 }
 
 /** The name, title and contact rows shared by the layouts. */
-function identityRows(signature: ResolvedSignature, options: { accentRule: boolean }): string {
+function identityRows(signature: ResolvedSignature, options: { accentRule: boolean } & RenderOptions): string {
     const { name, title, company, address } = signature.details;
     const { textColor, accentColor, fontSize } = signature.design;
     const muted = mixWithWhite(textColor, 0.35);
@@ -89,7 +113,7 @@ function identityRows(signature: ResolvedSignature, options: { accentRule: boole
     if (contacts.length > 0) rows.push(row(joined(contacts, accentColor)));
     if (address) rows.push(row(escapeHtml(address), `color:${muted};padding-top:2px;`));
     if (signature.links.length > 0) {
-        rows.push(row(joined(signature.links.map((entry) => link(entry.href, entry.label, accentColor, "font-weight:bold;")), muted), "padding-top:6px;"));
+        rows.push(row(linksRow(signature, muted, options), "padding-top:8px;"));
     }
     if (signature.button) rows.push(row(buttonTag(signature), "padding-top:10px;"));
     return rows.join("");
@@ -126,7 +150,7 @@ export function fontStackFor(font: string): string {
     return name ? `'${name}', ${fallback}` : fallback;
 }
 
-export function renderSignatureHtml(signature: ResolvedSignature): string {
+export function renderSignatureHtml(signature: ResolvedSignature, options: RenderOptions = {}): string {
     const { font, fontSize, textColor, accentColor, layout } = signature.design;
     const base = `font-family:${fontStackFor(font)};font-size:${fontSize}px;line-height:1.45;color:${textColor};`;
 
@@ -139,7 +163,7 @@ export function renderSignatureHtml(signature: ResolvedSignature): string {
             ...contactItems(signature, textColor),
         ].filter(Boolean);
         const rows = [lead.length > 0 ? row(joined(lead, accentColor)) : ""];
-        if (signature.links.length > 0) rows.push(row(joined(signature.links.map((entry) => link(entry.href, entry.label, accentColor, "font-weight:bold;")), accentColor), "padding-top:4px;"));
+        if (signature.links.length > 0) rows.push(row(linksRow(signature, accentColor, options), "padding-top:6px;"));
         if (signature.button) rows.push(row(buttonTag(signature), "padding-top:8px;"));
         body = rows.join("");
     } else if (layout === "sidebar") {
@@ -148,12 +172,12 @@ export function renderSignatureHtml(signature: ResolvedSignature): string {
             ? `<td valign="top" style="padding:0 16px 0 0;width:${IMAGE_SIZE}px;">${image}</td>`
             : "";
         body = row(table(
-            `<tr>${side}<td valign="top" style="padding:0 0 0 14px;border-left:2px solid ${accentColor};">${table(identityRows(signature, { accentRule: false }), "")}</td></tr>`,
+            `<tr>${side}<td valign="top" style="padding:0 0 0 14px;border-left:2px solid ${accentColor};">${table(identityRows(signature, { accentRule: false, ...options }), "")}</td></tr>`,
             "",
         ));
     } else {
         const image = imageTag(signature);
-        body = (image ? row(image, "padding-bottom:10px;") : "") + identityRows(signature, { accentRule: true });
+        body = (image ? row(image, "padding-bottom:10px;") : "") + identityRows(signature, { accentRule: true, ...options });
     }
 
     return table(body + footerRows(signature), base);

@@ -33,6 +33,10 @@ const LEGACY_FONT_KEYS: Record<string, string> = {
 export const IMAGE_SHAPES = ["circle", "rounded", "square"] as const;
 export type ImageShape = (typeof IMAGE_SHAPES)[number];
 
+/** How links show: their icons (images hosted on enginecv.app), their names, or both. */
+export const LINK_STYLES = ["icons", "text", "both"] as const;
+export type LinkStyle = (typeof LINK_STYLES)[number];
+
 /** The contact details a signature shows, in the order they are edited. */
 export const DETAIL_KEYS = ["name", "title", "company", "phone", "email", "website", "address"] as const;
 export type DetailKey = (typeof DETAIL_KEYS)[number];
@@ -84,6 +88,7 @@ export const signatureDesignSchema = z.object({
     textColor: z.string().regex(HEX).default("#1f2933"),
     accentColor: z.string().regex(HEX).default("#2563eb"),
     imageShape: z.enum(IMAGE_SHAPES).default("circle"),
+    linkStyle: z.enum(LINK_STYLES).default("icons"),
 });
 export type SignatureDesign = z.infer<typeof signatureDesignSchema>;
 
@@ -115,6 +120,7 @@ export const emailSignatureSchema = z
             textColor: "#1f2933",
             accentColor: "#2563eb",
             imageShape: "circle",
+            linkStyle: "icons",
         }),
         createdAt: z.number().default(() => Date.now()),
         updatedAt: z.number().default(() => Date.now()),

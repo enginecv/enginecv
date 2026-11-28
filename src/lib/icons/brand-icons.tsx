@@ -46,7 +46,7 @@ export type BrandIcon = {
 
 // Wrap a simple-icons single-path glyph in a currentColor SVG so it tints the
 // same way lucide icons do (via the `color` style property).
-function makeBrandIcon(icon: SimpleIcon): IconComponent {
+export function makeBrandIcon(icon: SimpleIcon): IconComponent {
     const Brand = ({ className, style }: { className?: string; style?: CSSProperties }) => (
         <svg
             role="img"
@@ -532,6 +532,14 @@ function contiguousTokenJoins(tokens: string[]): Set<string> {
 export function resolveBrandValue(value: string): BrandIcon | null {
     if (!value.startsWith("brand:")) return null;
     return BRAND_ICONS[value.slice("brand:".length)] ?? null;
+}
+
+const KEY_BY_ENTRY = new Map<BrandIcon, string>(Object.entries(BRAND_ICONS).map(([key, entry]) => [entry, key]));
+
+/** The `BRAND_ICONS` key of the brand a name matches, or null (see autoMatchBrand). */
+export function autoMatchBrandKey(name: string): string | null {
+    const entry = autoMatchBrand(name);
+    return entry ? KEY_BY_ENTRY.get(entry) ?? null : null;
 }
 
 /** Best-effort match of a free-text skill/link name to a brand icon. */
