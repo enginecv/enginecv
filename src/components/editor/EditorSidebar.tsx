@@ -1279,13 +1279,6 @@ function SectionEditForm({
         } as any);
     };
 
-    const moveEntry = (index: number, dir: "up" | "down", items: any[], updateFn: (items: any[]) => void) => {
-        const nextIndex = dir === "up" ? index - 1 : index + 1;
-        if (nextIndex < 0 || nextIndex >= items.length) return;
-        const next = [...items];
-        [next[index], next[nextIndex]] = [next[nextIndex], next[index]];
-        updateFn(next);
-    };
     // Collect all locations from profile + all entries for autocomplete
     const allLocations = useMemo(() => {
         const locs = new Set<string>();
@@ -1714,33 +1707,7 @@ function SectionEditForm({
                                     </span>
                                 ) : null}
                             </span>
-                            <div className="flex shrink-0 items-center gap-1">
-                                {preview.dates ? <span className="mr-1 text-[11px] tabular-nums text-faint">{preview.dates}</span> : null}
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        moveEntry(index, "up", items, updateFn);
-                                    }}
-                                    disabled={index === 0}
-                                    aria-label={t("editor.moveUp")}
-                                    className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
-                                >
-                                    <ChevronUp className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        moveEntry(index, "down", items, updateFn);
-                                    }}
-                                    disabled={index === items.length - 1}
-                                    aria-label={t("editor.moveDown")}
-                                    className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
-                                >
-                                    <ChevronDown className="w-3.5 h-3.5" />
-                                </button>
-                            </div>
+                            {preview.dates ? <span className="shrink-0 text-[11px] tabular-nums text-faint">{preview.dates}</span> : null}
                         </div>
                         {!collapsed && (
                             <EntryForm
@@ -2355,14 +2322,6 @@ function SectionEditForm({
                         ),
                 );
             };
-            const moveGroup = (index: number, direction: "up" | "down") => {
-                // Index 0 is the pinned Non-group; named groups shuffle below it.
-                const target = direction === "up" ? index - 1 : index + 1;
-                if (index <= 0 || target <= 0 || target >= skillGroups.length) return;
-                const next = [...skillGroups];
-                [next[index], next[target]] = [next[target], next[index]];
-                updateSkillGroups(next);
-            };
             const groupOfSkill = (skillId: string) => skillGroups.find((group) => group.skills.some((skill) => skill.id === skillId));
             const overGroupId = (over: DragEndEvent["over"]) => {
                 if (!over) return null;
@@ -2498,28 +2457,6 @@ function SectionEditForm({
                                         />
                                     )}
                                     <span className="shrink-0 text-xs text-faint">{group.skills.length}</span>
-                                    {!isUngrouped && (
-                                        <>
-                                            <button
-                                                type="button"
-                                                onClick={() => moveGroup(groupIndex, "up")}
-                                                disabled={groupIndex <= 1}
-                                                aria-label={t("editor.moveUp")}
-                                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-edge text-faint transition-colors hover:border-faint hover:text-strong disabled:opacity-35"
-                                            >
-                                                <ChevronUp className="h-3.5 w-3.5" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => moveGroup(groupIndex, "down")}
-                                                disabled={groupIndex >= skillGroups.length - 1}
-                                                aria-label={t("editor.moveDown")}
-                                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-edge text-faint transition-colors hover:border-faint hover:text-strong disabled:opacity-35"
-                                            >
-                                                <ChevronDown className="h-3.5 w-3.5" />
-                                            </button>
-                                        </>
-                                    )}
                                     <button
                                         type="button"
                                         onClick={() => patchGroup(group.id, { hidden: !group.hidden })}
