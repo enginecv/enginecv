@@ -2503,7 +2503,7 @@ describe("ResumePreview", () => {
             expect(requestEditorNav).toHaveBeenCalledWith("basics", null, "summary");
         });
 
-        it("offers Customize section for personal details and opens that panel", async () => {
+        it("offers Section design for personal details and opens that panel", async () => {
             const page = renderWithPersonalDetails();
             const name = await waitFor(() => {
                 const node = page.querySelector<HTMLElement>('[data-testid="resume-preview-name"]');
@@ -2515,7 +2515,7 @@ describe("ResumePreview", () => {
             const customize = await waitFor(() => {
                 const button = document.body.querySelector<HTMLButtonElement>("button");
                 const match = Array.from(document.body.querySelectorAll<HTMLButtonElement>("button"))
-                    .find((candidate) => candidate.textContent?.includes("Customize section"));
+                    .find((candidate) => candidate.textContent?.includes("Section design"));
                 expect(match ?? button).toBeTruthy();
                 expect(match).toBeTruthy();
                 return match as HTMLButtonElement;
@@ -2560,7 +2560,7 @@ describe("ResumePreview", () => {
                 return button as HTMLButtonElement;
             });
             expect(findButton("Go to")).toBeTruthy();
-            expect(findButton("Customize section")).toBeTruthy();
+            expect(findButton("Section design")).toBeTruthy();
 
             fireEvent.click(openLink);
             expect(open).toHaveBeenCalledWith("https://example.com/case-studies", "_blank", "noopener,noreferrer");
@@ -2578,7 +2578,7 @@ describe("ResumePreview", () => {
             // Wait past the 220 ms menu delay; no menu may appear.
             await new Promise((resolve) => setTimeout(resolve, 320));
             expect(findButton("Open link")).toBeUndefined();
-            expect(findButton("Customize section")).toBeUndefined();
+            expect(findButton("Section design")).toBeUndefined();
         });
 
         it("offers Open link for the email link too, and keeps the menu for non-link clicks unchanged", async () => {
@@ -2600,7 +2600,7 @@ describe("ResumePreview", () => {
                 return node as HTMLElement;
             });
             fireEvent.click(name);
-            await waitFor(() => expect(findButton("Customize section")).toBeTruthy());
+            await waitFor(() => expect(findButton("Section design")).toBeTruthy());
             expect(findButton("Open link")).toBeUndefined();
         });
     });

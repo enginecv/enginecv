@@ -521,8 +521,7 @@ export function ResumePreview({ resumeOverride, paperSizeOverride, thumbnailMode
     const [navMenu, setNavMenu] = useState<{ x: number; y: number; section: string; entryIndex: number | null; target: string | null; kind: string; href: string | null } | null>(null);
     const requestEditorNav = useResumeStore((state) => state.requestEditorNav);
     const setPreviewSectionPlacements = useResumeStore((state) => state.setPreviewSectionPlacements);
-    const requestCustomizeSection = useResumeStore((state) => state.requestCustomizeSection);
-    const requestCustomizePanel = useResumeStore((state) => state.requestCustomizePanel);
+    const requestSectionDesign = useResumeStore((state) => state.requestSectionDesign);
     const pendingPreviewCommand = useResumeStore((state) => state.pendingPreviewCommand);
     const consumePreviewCommand = useResumeStore((state) => state.consumePreviewCommand);
     const preferencesHydrated = useClientPreferencesStore((state) => state.hydrated);
@@ -4156,10 +4155,7 @@ export function ResumePreview({ resumeOverride, paperSizeOverride, thumbnailMode
                     kind={navMenu.kind}
                     onGo={() => { requestEditorNav(navMenu.section, navMenu.entryIndex, navMenu.target); setNavMenu(null); }}
                     onCustomize={() => {
-                        // Personal details (name, contact items, summary) are styled in the
-                        // header panel; every other section has its own section scope.
-                        if (navMenu.section === "basics") requestCustomizePanel("personalDetails");
-                        else requestCustomizeSection(navMenu.section);
+                        requestSectionDesign(navMenu.section);
                         setNavMenu(null);
                     }}
                     onOpenLink={navMenu.href ? () => {

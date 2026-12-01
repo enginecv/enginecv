@@ -15,10 +15,10 @@ describe("PreviewNavMenu", () => {
         return handlers;
     }
 
-    it("shows Go to section and Customize section but no Open link by default", () => {
+    it("shows Go to section and Section design but no Open link by default", () => {
         renderMenu();
         expect(screen.getByRole("button", { name: "Go to section" })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Customize section" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Section design" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Open link" })).not.toBeInTheDocument();
     });
 

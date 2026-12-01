@@ -32,8 +32,8 @@ function flow(page: Page) {
     return page.locator('.resume-page [data-testid="resume-interests-flow"]');
 }
 
-/** Opens the Interests style controls from the preview heading's Customize section menu. */
-async function openInterestsCustomize(page: Page, customizeLabel = "Customize section") {
+/** Opens the Interests style controls from the preview heading's Section design menu. */
+async function openInterestsCustomize(page: Page, customizeLabel = "Section design") {
     await interestsHeading(page).scrollIntoViewIfNeeded();
     await interestsHeading(page).click();
     await page.getByRole("button", { name: customizeLabel, exact: true }).click();
@@ -99,7 +99,7 @@ test.describe("interests display styles", () => {
     test("German labels wrap instead of overflowing the style controls", async ({ page }) => {
         await setStoredLocale(page, "de");
         await openJsonFixture(page, false);
-        await openInterestsCustomize(page, "Abschnitt anpassen");
+        await openInterestsCustomize(page, "Abschnittsdesign");
 
         await page.getByTestId("interests-style-iconGrid").click();
         const controls = page.getByTestId("interests-section-controls");

@@ -15,6 +15,8 @@ import type { InterestsDisplay, InterestsSeparator, ResumeSettings, SectionStyle
 import { DEFAULT_INTERESTS_SECTION, DEFAULT_SKILLS_SECTION } from "@/lib/schema";
 import { resolvePlacement, resolveSectionPlacements } from "@/lib/layout/section-placement";
 import type { LucideIcon } from "lucide-react";
+import { CONTENT_SECTIONS } from "./content-section-registry";
+import { SectionNavigator, type SectionNavItem } from "./SectionNavigator";
 import { createContext, useContext, useId, useState, useRef, useEffect, useMemo, type ChangeEvent, type ReactNode } from "react";
 import {
     CUSTOMIZE_GROUPS,
@@ -2413,10 +2415,30 @@ export function CustomizeSidebar() {
         const meta = SECTION_LABELS[base];
         return meta ? t(meta.labelKey) : base;
     };
-    const sectionOptions = availableSectionKeys.map((sectionKey) => ({
-        value: sectionKey,
-        label: getCustomizeSectionLabel(sectionKey),
-    }));
+    const requestSectionDesign = useResumeStore((state) => state.requestSectionDesign);
+    // Same sections, in the same order, as the Content tab's navigator. Personal
+    // details opens its header panel; every other section its own scope.
+    const designNavItems: SectionNavItem[] = [
+        { key: "basics", label: t(CONTENT_SECTIONS[0].labelKey), icon: CONTENT_SECTIONS[0].icon },
+        ...availableSectionKeys.map((sectionKey) => ({
+            key: sectionKey,
+            label: getCustomizeSectionLabel(sectionKey),
+            icon: SECTION_LABELS[getSectionBaseId(sectionKey)]?.icon ?? null,
+        })),
+    ];
+    const activeDesignNavKey = activeCustomizeSection === "personalDetails"
+        ? "basics"
+        : scope === "section" ? selectedCustomizeSection : null;
+    const designNavigator = (
+        <SectionNavigator
+            items={designNavItems}
+            activeKey={activeDesignNavKey}
+            onSelect={(key) => {
+                setSearchQuery("");
+                requestSectionDesign(key);
+            }}
+        />
+    );
     const selectedSectionLabel = selectedCustomizeSection
         ? getCustomizeSectionLabel(selectedCustomizeSection)
         : t("customize.currentSection");
@@ -2835,19 +2857,14 @@ export function CustomizeSidebar() {
                             {t("customize.currentSection")}
                         </button>
                     </div>
-                    {scope === "section" && selectedCustomizeSection ? (
-                        <div className="px-2 pb-2 pt-0.5">
-                            <Select
-                                value={selectedCustomizeSection}
-                                onChange={(value) => setSelectedCustomizeSection(value)}
-                                options={sectionOptions}
-                                testId="customize-section-select"
-                                compact
-                            />
-                        </div>
-                    ) : null}
+                    <div className="px-1 pb-1">{designNavigator}</div>
                 </div>
-            ) : null}
+            ) : (
+                // A focused panel hides the search bar, but not the way to other sections.
+                <div className="sticky top-0 z-20 mb-1 rounded-lg border border-edge bg-surface-1 p-1" style={{ order: -1000 }}>
+                    {designNavigator}
+                </div>
+            )}
 
             {!activeCustomizeSection && searchQuery.trim() ? (
                 <CustomizeGroupLabel label={t("customize.searchResults")} order={0} />

@@ -134,8 +134,26 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { CV_LANGUAGE_OPTIONS, getDefaultCvDateFormat } from "@/lib/cv-language";
+import { SectionNavigator, type SectionNavItem } from "./SectionNavigator";
 import { SECTION_TARGET, entryTarget, resolveEditTarget, revealEditTarget, skillTarget } from "@/lib/editor/edit-target";
 
+
+/** Jumps from a section's content to the Design settings that style it. */
+function SectionDesignButton({ section }: { section: string }) {
+    const { t } = useTranslation();
+    const requestSectionDesign = useResumeStore((state) => state.requestSectionDesign);
+    return (
+        <button
+            type="button"
+            onClick={() => requestSectionDesign(section)}
+            data-testid="section-design-link"
+            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
+        >
+            <Palette className="h-3.5 w-3.5" />
+            {t("editor.customizeSection")}
+        </button>
+    );
+}
 
 function BasicsForm({ onBack }: { onBack: () => void }) {
     const { t } = useTranslation();
@@ -390,7 +408,10 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
                     </div>
                 </div>
-                <h2 className="text-xl font-medium tracking-tight text-strong/90">{t("editor.editPersonal")}</h2>
+                <div className="flex items-center gap-3">
+                    <h2 className="text-xl font-medium tracking-tight text-strong/90">{t("editor.editPersonal")}</h2>
+                    <SectionDesignButton section="basics" />
+                </div>
             </div>
 
             <div className="space-y-6">
@@ -2629,13 +2650,16 @@ function SectionEditForm({
                         </div>
                         <span className="text-sm">{t("editor.back")}</span>
                     </div>
-                    <button
-                        type="button"
-                        onClick={onRemove}
-                        className="text-xs px-3 py-1.5 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
-                    >
-                        {t("editor.removeSection")}
-                    </button>
+                    <div className="flex items-center gap-2">
+                        <SectionDesignButton section={sectionKey} />
+                        <button
+                            type="button"
+                            onClick={onRemove}
+                            className="text-xs px-3 py-1.5 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
+                        >
+                            {t("editor.removeSection")}
+                        </button>
+                    </div>
                 </div>
                 <div className="flex items-center justify-between gap-3 mt-4">
                     <div className="flex items-center gap-3 min-w-0">
@@ -3579,10 +3603,27 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
         />
     ) : null;
 
+    // Every section on the CV, in order, for jumping between section editors.
+    const contentNavItems: SectionNavItem[] = [
+        { key: "basics", label: t(basicsDefinition.labelKey), icon: basicsDefinition.icon },
+        ...sectionKeys.flatMap((sectionKey) => {
+            const base = sectionBaseId(sectionKey);
+            const def = sectionDefById(base, CONTENT_SECTION_DEFS);
+            // The standard icon, whatever the CV shows, so the row reads the same in Design.
+            return def ? [{ key: sectionKey, label: getSectionLabel(sectionKey), icon: def.icon }] : [];
+        }),
+    ];
+    const contentNavigator = (
+        <div className="mb-2 shrink-0 rounded-lg border border-edge bg-surface-1 p-1">
+            <SectionNavigator items={contentNavItems} activeKey={activeSection} onSelect={(key) => openSection(key)} />
+        </div>
+    );
+
     // If active section is 'basics', render the form without tabs visible
     if (activeTab === "content" && activeSection === "basics") {
         return (
             <div className="flex h-full min-h-0 flex-col text-strong">
+                {contentNavigator}
                 <div className="min-h-0 flex-1">
                     <BasicsForm onBack={() => openSection(null)} />
                 </div>
@@ -3594,6 +3635,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
     if (activeTab === "content" && activeSection) {
         return (
             <div className="flex h-full min-h-0 flex-col text-strong">
+                {contentNavigator}
                 <div className="min-h-0 flex-1">
                     <SectionEditForm
                         sectionKey={activeSection}

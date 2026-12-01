@@ -698,11 +698,8 @@ describe("EditorSidebar customize defaults", () => {
 
         await user.click(screen.getByTestId("sidebar-tab-customize"));
         await user.click(screen.getByRole("button", { name: "Current section" }));
-        expect(screen.getByTestId("customize-section-select")).toHaveClass(
-            "h-8",
-            "border-transparent",
-            "bg-transparent",
-        );
+        // The section navigator marks the section being styled.
+        expect(within(screen.getByTestId("section-navigator")).getByTestId("section-nav-experience")).toHaveAttribute("aria-current", "true");
         await user.click(screen.getByTestId("customize-row-sectionHeadings"));
         await user.click(screen.getByRole("button", { name: "Clean" }));
 
@@ -914,5 +911,74 @@ describe("EditorSidebar skills collapse", () => {
         expect(toggles()).toHaveLength(4);
         expect(toggles()[3]).toHaveAttribute("aria-expanded", "true");
         expect(toggles()[0]).toHaveAttribute("aria-expanded", "false");
+    });
+});
+
+describe("EditorSidebar section navigation", () => {
+    beforeEach(() => {
+        vi.stubGlobal("Worker", class {
+            addEventListener() {}
+            removeEventListener() {}
+            postMessage() {}
+        });
+        resetStore();
+        const resume = seedSkillsResume();
+        resume.settings.contentSections = ["skills", "projects"];
+        useResumeStore.setState({ resume: { ...resume } });
+        render(<TooltipProvider><EditorSidebar /></TooltipProvider>);
+    });
+
+    afterEach(() => {
+        cleanup();
+        vi.unstubAllGlobals();
+    });
+
+    const navigator = () => within(screen.getByTestId("section-navigator"));
+
+    it("lists every section in Content and jumps between section editors", async () => {
+        const user = userEvent.setup();
+        await user.click(screen.getByTestId("section-card-skills"));
+
+        expect(navigator().getByTestId("section-nav-skills")).toHaveAttribute("aria-current", "true");
+        expect(navigator().getAllByRole("button").map((button) => button.textContent)).toEqual(["Personal details", "Skills", "Projects"]);
+
+        await user.click(navigator().getByTestId("section-nav-projects"));
+        expect(navigator().getByTestId("section-nav-projects")).toHaveAttribute("aria-current", "true");
+        expect(screen.getByTestId("projects-add-entry")).toBeInTheDocument();
+
+        await user.click(navigator().getByTestId("section-nav-basics"));
+        expect(screen.getByTestId("basics-name-input")).toBeInTheDocument();
+    });
+
+    it("opens the Design settings of the section being edited", async () => {
+        const user = userEvent.setup();
+        await user.click(screen.getByTestId("section-card-projects"));
+        await user.click(screen.getByTestId("section-design-link"));
+
+        const state = useResumeStore.getState();
+        expect(state.sidebarTab).toBe("customize");
+        expect(state.customizeScope).toBe("section");
+        expect(state.selectedCustomizeSection).toBe("projects");
+    });
+
+    it("opens Personal details' own Design panel from its form", async () => {
+        const user = userEvent.setup();
+        await user.click(screen.getByTestId("sidebar-basics-card"));
+        await user.click(screen.getByTestId("section-design-link"));
+
+        // Design opens on the Personal details panel, and its navigator marks it.
+        expect(useResumeStore.getState().sidebarTab).toBe("customize");
+        await vi.waitFor(() => expect(navigator().getByTestId("section-nav-basics")).toHaveAttribute("aria-current", "true"));
+    });
+
+    it("uses the same navigator in Design to pick the section to style", async () => {
+        const user = userEvent.setup();
+        await user.click(screen.getByTestId("sidebar-tab-customize"));
+
+        expect(navigator().getAllByRole("button").map((button) => button.textContent)).toEqual(["Personal details", "Skills", "Projects"]);
+        await user.click(navigator().getByTestId("section-nav-projects"));
+
+        expect(useResumeStore.getState().selectedCustomizeSection).toBe("projects");
+        expect(useResumeStore.getState().customizeScope).toBe("section");
     });
 });

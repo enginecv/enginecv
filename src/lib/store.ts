@@ -118,6 +118,8 @@ interface ResumeStore {
     applyContentTransform: (transform: (resume: Resume) => Resume) => void;
     requestCustomizeSection: (section: string) => void;
     requestCustomizePanel: (panel: string) => void;
+    /** Opens Design on what styles this content section: Personal details has its own panel, others a section scope. */
+    requestSectionDesign: (section: string) => void;
     consumeCustomizeNav: () => void;
     setSelectedCustomizeSection: (section: string | null) => void;
     consumeEditorNav: () => void;
@@ -280,6 +282,9 @@ export const useResumeStore = create<ResumeStore>((set, get) => ({
         selectedCustomizeSection: null,
         sidebarTab: "customize",
     })),
+    requestSectionDesign: (section) => (section === "basics"
+        ? get().requestCustomizePanel("personalDetails")
+        : get().requestCustomizeSection(section)),
     consumeCustomizeNav: () => set({ pendingCustomizeNav: null }),
     setSelectedCustomizeSection: (section) => set({ selectedCustomizeSection: section }),
     consumeEditorNav: () => set({ pendingEditorNav: null }),
