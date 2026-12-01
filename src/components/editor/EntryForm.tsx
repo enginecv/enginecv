@@ -48,7 +48,6 @@ export function EntryForm({
     sectionId,
     locationSuggestions,
     subtitleSuggestions,
-    flush,
 }: {
     item: any;
     onChange: (updated: any) => void;
@@ -58,9 +57,6 @@ export function EntryForm({
     sectionId?: string;
     locationSuggestions?: string[];
     subtitleSuggestions?: string[];
-    // When true, drop the card chrome (border/background/padding) so the form
-    // sits flush in its container instead of reading as a nested box.
-    flush?: boolean;
 }) {
     const { t } = useTranslation();
     const cvLanguage = useResumeStore((state) => state.resume.settings?.language || "en");
@@ -90,7 +86,7 @@ export function EntryForm({
     const descriptionLabelId = useId();
 
     return (
-        <div className={`space-y-5 text-strong relative group ${flush ? "" : "bg-surface-1 border border-edge rounded-2xl p-6 shadow-sm"}`}>
+        <div className={`space-y-5 text-strong relative group bg-surface-1 border border-edge rounded-2xl p-6 shadow-sm`}>
             <ConfirmModal
                 open={showDeleteConfirm}
                 title={t("editor.deleteEntry")}
@@ -103,9 +99,6 @@ export function EntryForm({
                     onRemove();
                 }}
             />
-            {/* In flush (single-entry) mode these controls live in the section
-                header instead, so the row is hidden here. */}
-            {!flush && (
             <div className="flex items-center justify-end mb-4">
                 <div className="flex items-center gap-2">
                     {sectionId ? <GetTipsLink sectionId={sectionId} className="bg-surface-4" /> : null}
@@ -128,7 +121,6 @@ export function EntryForm({
                     </button>
                 </div>
             </div>
-            )}
 
             {config.titleUrlKey ? (
                 <LinkInput

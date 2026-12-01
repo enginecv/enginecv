@@ -44,7 +44,7 @@ async function buildCvFromScratch(page: Page) {
 /** Opens a Customize row, first switching to the "Whole resume" view when the row is hidden. */
 async function openCustomizeRow(page: Page, key: string) {
     const row = page.getByTestId(`customize-row-${key}`);
-    if (!(await row.isVisible())) await page.getByRole("button", { name: "Whole resume" }).click();
+    if (!(await row.isVisible())) await page.getByTestId("section-nav-whole-resume").click();
     await row.click();
 }
 

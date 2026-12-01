@@ -37,7 +37,7 @@ test.describe("editor preview links", () => {
         await link.click();
 
         await expect(menuButton(page, "Open link")).toBeVisible();
-        await expect(menuButton(page, "Customize section")).toBeVisible();
+        await expect(menuButton(page, "Section design")).toBeVisible();
         expect(popups).toBe(0);
         expect(page.url()).toBe(editorUrl);
 
@@ -55,7 +55,7 @@ test.describe("editor preview links", () => {
 
         await page.waitForTimeout(350);
         await expect(menuButton(page, "Open link")).toHaveCount(0);
-        await expect(menuButton(page, "Customize section")).toHaveCount(0);
+        await expect(menuButton(page, "Section design")).toHaveCount(0);
     });
 
     test("a plain click on non-link content keeps the existing menu without Open link", async ({ page }) => {
@@ -65,13 +65,13 @@ test.describe("editor preview links", () => {
 
         await name.click();
 
-        await expect(menuButton(page, "Customize section")).toBeVisible();
+        await expect(menuButton(page, "Section design")).toBeVisible();
         await expect(menuButton(page, "Open link")).toHaveCount(0);
     });
 });
 
 test.describe("editor preview headings and text", () => {
-    test("a click on a section heading offers Go to section and Customize section", async ({ page }) => {
+    test("a click on a section heading offers Go to section and Section design", async ({ page }) => {
         await openExampleInEditor(page);
         const heading = page.locator('.resume-page [data-nav-kind="heading"][data-nav-section="experience"] h2').first();
         await expect(heading).toBeVisible();
@@ -93,10 +93,10 @@ test.describe("editor preview headings and text", () => {
         await text.dblclick();
 
         await expect(page.locator('.resume-page [contenteditable="true"], .resume-page textarea, .resume-page input')).toHaveCount(0);
-        await expect(page.getByRole("heading", { name: /^Edit entry in/ })).toHaveCount(0);
+        await expect(page.getByTestId("entry-toggle")).toHaveCount(0);
     });
 
-    test("Customize section from the preview works while an entry is open in the sidebar", async ({ page }) => {
+    test("Section design from the preview works while an entry is open in the sidebar", async ({ page }) => {
         await openExampleInEditor(page);
         const project = page.locator('.resume-page [data-nav-section="experience"][data-nav-kind="entry"]').first();
         await project.scrollIntoViewIfNeeded();
@@ -104,12 +104,12 @@ test.describe("editor preview headings and text", () => {
         // Open the entry in the sidebar, then ask to customize its section from the preview.
         await project.click();
         await menuButton(page, "Go to entry").click();
-        await expect(page.getByRole("heading", { name: /^Edit entry in/ })).toBeVisible();
+        await expect(page.locator('[data-testid="entry-toggle"][aria-expanded="true"]')).toBeVisible();
         await project.click();
-        await menuButton(page, "Customize section").click();
+        await menuButton(page, "Section design").click();
 
-        await expect(page.getByRole("heading", { name: /^Edit entry in/ })).toHaveCount(0);
-        await expect(page.getByText("Current section", { exact: true }).first()).toBeVisible();
+        await expect(page.getByTestId("entry-toggle")).toHaveCount(0);
+        await expect(page.getByTestId("section-nav-experience")).toHaveAttribute("aria-current", "true");
     });
 });
 

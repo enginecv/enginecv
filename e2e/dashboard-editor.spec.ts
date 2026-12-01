@@ -20,7 +20,7 @@ async function expandCustomizeSection(page: Page, heading: string) {
     };
     const row = page.getByTestId(`customize-row-${sectionIds[heading]}`);
     if (!await row.isVisible()) {
-        await page.getByRole("button", { name: "Whole resume" }).click();
+        await page.getByTestId("section-nav-whole-resume").click();
     }
     await row.click();
 }
@@ -112,11 +112,11 @@ test("opens a customization detail through the nested command palette", async ({
     await expect(palette).toBeVisible();
 
     const search = palette.getByRole("combobox");
-    await search.fill("Customize");
+    await search.fill("Design");
     await page.keyboard.press("Enter");
 
     await expect(search).toHaveValue("");
-    await expect(search).toHaveAttribute("placeholder", "Search customization…");
+    await expect(search).toHaveAttribute("placeholder", "Search design…");
     await expect(palette.getByText("Appearance", { exact: true })).toBeVisible();
     await expect(palette.getByText("Document", { exact: true })).toBeVisible();
     await expect(palette.getByText("Header", { exact: true })).toBeVisible();

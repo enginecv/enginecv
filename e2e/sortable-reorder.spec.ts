@@ -31,18 +31,14 @@ test("reorders section entries by dragging the handle", async ({ page }) => {
     await createBlankResume(page);
     await page.getByTestId("add-content-experience").click();
     await page.getByTestId("entry-input-position").fill("First Role");
-    await page.getByTestId("section-form-back").click();
-    const card = page.getByTestId("section-card-experience");
-    if (!await page.getByRole("button", { name: "Add Entry" }).isVisible()) await card.click();
-    await page.getByRole("button", { name: "Add Entry" }).click();
-    await page.getByTestId("entry-input-position").fill("Second Role");
-    await page.getByTestId("section-form-back").click();
+    await page.getByTestId("experience-add-entry").click();
+    await page.getByTestId("entry-input-position").last().fill("Second Role");
 
-    const rows = page.locator('[data-testid^="entry-row-experience-"]');
+    const rows = page.getByTestId("entry-row");
     await expect(rows).toHaveCount(2);
     await expect(rows.nth(0)).toContainText("First Role");
 
-    await dragHandle(page, page.getByTestId("entry-drag-experience-1"), rows.nth(0), "above");
+    await dragHandle(page, page.getByTestId("entry-drag-handle").nth(1), rows.nth(0), "above");
 
     await expect(rows.nth(0)).toContainText("Second Role");
     await expect(rows.nth(1)).toContainText("First Role");

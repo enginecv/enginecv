@@ -19,6 +19,12 @@ export const NO_ROLE = "none";
 const SOURCE_PATTERN = /^[a-z0-9][a-z0-9.-]{0,39}$/;
 
 export interface ExportEvent {
+    /**
+     * What actually happened. A PDF export only opens the browser's print dialog;
+     * whether the visitor then saved a file is never known, so it is counted as
+     * "pdf_print_opened". Every other format hands over a finished file.
+     */
+    name: "export_completed" | "pdf_print_opened";
     format: (typeof EXPORT_FORMAT_IDS)[number];
     source: string;
 }
@@ -36,6 +42,7 @@ export function parseExportEvent(body: unknown): ExportEvent | null {
     const { format, source } = body as Record<string, unknown>;
     if (typeof format !== "string" || !(EXPORT_FORMAT_IDS as readonly string[]).includes(format)) return null;
     return {
+        name: format === "pdf" ? "pdf_print_opened" : "export_completed",
         format: format as ExportEvent["format"],
         source: normalizeSource(source) ?? (source === undefined || source === UNKNOWN_SOURCE ? UNKNOWN_SOURCE : OTHER_SOURCE),
     };

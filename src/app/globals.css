@@ -126,6 +126,26 @@
   }
 }
 
+/* "Go to" from the preview: outlines the editor control it landed on (lib/editor/edit-target). */
+[data-edit-highlight] {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 0.75rem;
+  animation: edit-target-fade 1.6s ease-out forwards;
+}
+/* The whole section form scrolls, so an outside outline would be clipped. */
+[data-edit-target="section"][data-edit-highlight] {
+  outline-offset: -2px;
+  border-radius: 1.25rem;
+}
+@keyframes edit-target-fade {
+  0%, 60% { outline-color: var(--accent); }
+  100% { outline-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-edit-highlight] { animation: none; }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -251,18 +271,23 @@ body {
 
 /* Global scrollbar styling — slim, theme-aware, background-agnostic.
    The transparent border + padding-box clip keeps the thumb looking
-   like a 6px pill regardless of the surrounding surface color.
-   Firefox uses scrollbar-width/scrollbar-color; WebKit uses the
-   ::-webkit-scrollbar pseudo-elements. Opt-out by re-hiding on
-   specific elements with Tailwind's [&::-webkit-scrollbar]:hidden. */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) transparent;
+   like a 4px pill regardless of the surrounding surface color.
+   Chromium and Safari use the ::-webkit-scrollbar pseudo-elements. The
+   standard scrollbar-width/scrollbar-color are for Firefox only: Chrome
+   121+ drops every ::-webkit-scrollbar style on an element where either
+   applies (and scrollbar-color is inherited), falling back to its thick
+   native bar with arrow buttons. So never set them on an element unless
+   it hides its scrollbar ([scrollbar-width:none]). */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
 }
 
 *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 *::-webkit-scrollbar-track {

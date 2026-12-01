@@ -81,7 +81,7 @@ export default function PrivacyPage() {
                 <ul className="list-disc space-y-2 pl-6">
                     <li>
                         <strong>Custom fonts you add.</strong> The built-in resume fonts are served by EngineCV itself. If you add
-                        a font by URL in Customize, your browser loads it from the address you entered; for Google Fonts that
+                        a font by URL in Design, your browser loads it from the address you entered; for Google Fonts that
                         means Google receives your IP address and browser details whenever that font is shown or exported.
                     </li>
                     <li>

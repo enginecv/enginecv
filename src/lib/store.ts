@@ -68,7 +68,7 @@ interface ResumeStore {
     sidebarTab: SidebarTab;
     customizeScope: "resume" | "section";
     // Preview -> sidebar navigation request.
-    pendingEditorNav: { section: string; entryIndex: number | null } | null;
+    pendingEditorNav: { section: string; entryIndex: number | null; target: string | null } | null;
     // Command palette -> content sidebar navigation request.
     pendingContentNav: ContentNavigationRequest | null;
     selectedContentTarget: ContentSelection | null;
@@ -106,7 +106,8 @@ interface ResumeStore {
     setAIChatMode: (mode: AIChatMode) => void;
     setSidebarTab: (tab: SidebarTab) => void;
     setCustomizeScope: (scope: "resume" | "section") => void;
-    requestEditorNav: (section: string, entryIndex: number | null) => void;
+    /** Opens a section in Content; `target` names the exact control to land on (lib/editor/edit-target). */
+    requestEditorNav: (section: string, entryIndex: number | null, target?: string | null) => void;
     requestContentSection: (
         section: string,
         mode: ContentNavigationRequest["mode"],
@@ -117,6 +118,8 @@ interface ResumeStore {
     applyContentTransform: (transform: (resume: Resume) => Resume) => void;
     requestCustomizeSection: (section: string) => void;
     requestCustomizePanel: (panel: string) => void;
+    /** Opens Design on what styles this content section: Personal details has its own panel, others a section scope. */
+    requestSectionDesign: (section: string) => void;
     consumeCustomizeNav: () => void;
     setSelectedCustomizeSection: (section: string | null) => void;
     consumeEditorNav: () => void;
@@ -253,8 +256,8 @@ export const useResumeStore = create<ResumeStore>((set, get) => ({
     setAIChatMode: (mode) => set({ aiChatMode: mode }),
     setSidebarTab: (tab) => tab === "json" ? set({ sidebarTab: tab }) : requestJsonEditorLeave(() => set({ sidebarTab: tab })),
     setCustomizeScope: (scope) => set({ customizeScope: scope }),
-    requestEditorNav: (section, entryIndex) => requestJsonEditorLeave(() => set({
-        pendingEditorNav: { section, entryIndex },
+    requestEditorNav: (section, entryIndex, target = null) => requestJsonEditorLeave(() => set({
+        pendingEditorNav: { section, entryIndex, target },
         sidebarTab: "content",
     })),
     requestContentSection: (section, mode, entryIndex) => requestJsonEditorLeave(() => set({
@@ -279,6 +282,9 @@ export const useResumeStore = create<ResumeStore>((set, get) => ({
         selectedCustomizeSection: null,
         sidebarTab: "customize",
     })),
+    requestSectionDesign: (section) => (section === "basics"
+        ? get().requestCustomizePanel("personalDetails")
+        : get().requestCustomizeSection(section)),
     consumeCustomizeNav: () => set({ pendingCustomizeNav: null }),
     setSelectedCustomizeSection: (section) => set({ selectedCustomizeSection: section }),
     consumeEditorNav: () => set({ pendingEditorNav: null }),

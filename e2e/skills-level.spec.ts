@@ -12,7 +12,7 @@ const meters = (page: Page) => page.locator('.resume-page [data-testid^="resume-
 async function openSkillsCustomize(page: Page) {
     await skillsHeading(page).scrollIntoViewIfNeeded();
     await skillsHeading(page).click();
-    await page.getByRole("button", { name: "Customize section", exact: true }).click();
+    await page.getByRole("button", { name: "Section design", exact: true }).click();
     const row = page.getByTestId("customize-row-skillsSection");
     if (await row.isVisible().catch(() => false)) await row.click();
     await expect(page.getByTestId("skills-section-controls")).toBeVisible();

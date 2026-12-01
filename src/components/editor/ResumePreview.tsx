@@ -48,6 +48,7 @@ import type { IconComponent } from "@/lib/icons/brand-icons";
 import { getVisibleContentKeys, getVisibleSectionEntries, getVisibleSourceIndices, visibleEntries } from "@/lib/preview/visibility";
 import { getRoleFonts, roleFontStack, fontFamilyCssValue } from "@/lib/fonts";
 import { PreviewNavMenu } from "./PreviewNavMenu";
+import { skillTarget } from "@/lib/editor/edit-target";
 import { RepoBadgeList } from "./RepoBadge";
 import { useClientPreferencesStore } from "@/lib/preferences/store";
 import {
@@ -517,11 +518,10 @@ export function ResumePreview({ resumeOverride, paperSizeOverride, thumbnailMode
     const panStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
     const isMobile = useRef(false);
     // Element-selection context menu (opened by clicking a preview element).
-    const [navMenu, setNavMenu] = useState<{ x: number; y: number; section: string; entryIndex: number | null; kind: string; href: string | null } | null>(null);
+    const [navMenu, setNavMenu] = useState<{ x: number; y: number; section: string; entryIndex: number | null; target: string | null; kind: string; href: string | null } | null>(null);
     const requestEditorNav = useResumeStore((state) => state.requestEditorNav);
     const setPreviewSectionPlacements = useResumeStore((state) => state.setPreviewSectionPlacements);
-    const requestCustomizeSection = useResumeStore((state) => state.requestCustomizeSection);
-    const requestCustomizePanel = useResumeStore((state) => state.requestCustomizePanel);
+    const requestSectionDesign = useResumeStore((state) => state.requestSectionDesign);
     const pendingPreviewCommand = useResumeStore((state) => state.pendingPreviewCommand);
     const consumePreviewCommand = useResumeStore((state) => state.consumePreviewCommand);
     const preferencesHydrated = useClientPreferencesStore((state) => state.hydrated);
@@ -725,8 +725,11 @@ export function ResumePreview({ resumeOverride, paperSizeOverride, thumbnailMode
                     const idxAttr = el.getAttribute('data-nav-entry-index');
                     const entryIndex = idxAttr != null && idxAttr !== '' ? Number(idxAttr) : null;
                     const kind = el.getAttribute('data-nav-kind') || 'entry';
+                    // A finer target inside this element (the summary, one skill) wins over the entry.
+                    const targetEl = target.closest('[data-nav-target]');
+                    const editTarget = targetEl && el.contains(targetEl) ? targetEl.getAttribute('data-nav-target') : null;
                     e.preventDefault();
-                    setNavMenu({ x: e.clientX, y: e.clientY, section, entryIndex, kind, href: decision.href });
+                    setNavMenu({ x: e.clientX, y: e.clientY, section, entryIndex, target: editTarget, kind, href: decision.href });
                     return;
                 }
             }
@@ -1550,6 +1553,7 @@ export function ResumePreview({ resumeOverride, paperSizeOverride, thumbnailMode
                 data-testid="resume-preview-photo"
                 data-nav-section="basics"
                 data-nav-kind="heading"
+                data-nav-target="photo"
                 className="shrink-0"
                 style={photoMarginStyle}
             >
@@ -1638,6 +1642,7 @@ export function ResumePreview({ resumeOverride, paperSizeOverride, thumbnailMode
                 // The summary is edited with the personal details, so it navigates there.
                 data-nav-section="basics"
                 data-nav-kind="heading"
+                data-nav-target="summary"
                 data-summary-layout={layout}
                 style={{ marginBottom: `${trailingGap}px` }}
             >
@@ -2389,6 +2394,7 @@ export function ResumePreview({ resumeOverride, paperSizeOverride, thumbnailMode
             <span
                 key={`${skill.id || "skill"}-${index}`}
                 data-testid="resume-skill"
+                data-nav-target={skill.id ? skillTarget(skill.id) : undefined}
                 className="inline-flex items-center gap-1.5 rounded-md border border-current/15 px-2 py-1 text-[0.9em] leading-none"
             >
                 {showIcon && SkillIcon && <SkillIcon className="h-[1.1em] w-[1.1em] shrink-0" style={{ color: iconColor }} />}
@@ -2521,14 +2527,14 @@ export function ResumePreview({ resumeOverride, paperSizeOverride, thumbnailMode
                     value={name}
                     staticRender={name || cvLabels.yourName}
                     className={`tracking-tight ${headline ? "mb-1" : "mb-2"}`}
-                    dataAttrs={{ "data-testid": "resume-preview-name", "data-nav-section": "basics", "data-nav-kind": "heading" }}
+                    dataAttrs={{ "data-testid": "resume-preview-name", "data-nav-section": "basics", "data-nav-kind": "heading", "data-nav-target": "name" }}
                 />
                 {headline && (
                     <PreviewField
                         as="p"
                         value={headline}
                         className="job-title text-sm opacity-80 mb-2"
-                        dataAttrs={{ "data-nav-section": "basics", "data-nav-kind": "heading" }}
+                        dataAttrs={{ "data-nav-section": "basics", "data-nav-kind": "heading", "data-nav-target": "headline" }}
                     />
                 )}
                 {renderContactItems()}
@@ -4147,12 +4153,9 @@ export function ResumePreview({ resumeOverride, paperSizeOverride, thumbnailMode
                     x={navMenu.x}
                     y={navMenu.y}
                     kind={navMenu.kind}
-                    onGo={() => { requestEditorNav(navMenu.section, navMenu.entryIndex); setNavMenu(null); }}
+                    onGo={() => { requestEditorNav(navMenu.section, navMenu.entryIndex, navMenu.target); setNavMenu(null); }}
                     onCustomize={() => {
-                        // Personal details (name, contact items, summary) are styled in the
-                        // header panel; every other section has its own section scope.
-                        if (navMenu.section === "basics") requestCustomizePanel("personalDetails");
-                        else requestCustomizeSection(navMenu.section);
+                        requestSectionDesign(navMenu.section);
                         setNavMenu(null);
                     }}
                     onOpenLink={navMenu.href ? () => {

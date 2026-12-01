@@ -2483,7 +2483,27 @@ describe("ResumePreview", () => {
             expect(summary).toHaveAttribute("data-nav-section", "basics");
         });
 
-        it("offers Customize section for personal details and opens that panel", async () => {
+        it("Go to entry on the summary lands on the Summary field, not just Personal Details", async () => {
+            const requestEditorNav = vi.fn();
+            const page = renderWithPersonalDetails();
+            useResumeStore.setState({ requestEditorNav });
+            const body = await waitFor(() => {
+                const node = page.querySelector<HTMLElement>('[data-testid="resume-preview-summary-body"]');
+                expect(node).not.toBeNull();
+                return node as HTMLElement;
+            });
+
+            fireEvent.click(body);
+            fireEvent.click(await waitFor(() => {
+                const button = Array.from(document.body.querySelectorAll<HTMLButtonElement>("button"))
+                    .find((candidate) => candidate.textContent?.includes("Go to section"));
+                expect(button).toBeTruthy();
+                return button as HTMLButtonElement;
+            }));
+            expect(requestEditorNav).toHaveBeenCalledWith("basics", null, "summary");
+        });
+
+        it("offers Section design for personal details and opens that panel", async () => {
             const page = renderWithPersonalDetails();
             const name = await waitFor(() => {
                 const node = page.querySelector<HTMLElement>('[data-testid="resume-preview-name"]');
@@ -2495,7 +2515,7 @@ describe("ResumePreview", () => {
             const customize = await waitFor(() => {
                 const button = document.body.querySelector<HTMLButtonElement>("button");
                 const match = Array.from(document.body.querySelectorAll<HTMLButtonElement>("button"))
-                    .find((candidate) => candidate.textContent?.includes("Customize section"));
+                    .find((candidate) => candidate.textContent?.includes("Section design"));
                 expect(match ?? button).toBeTruthy();
                 expect(match).toBeTruthy();
                 return match as HTMLButtonElement;
@@ -2540,7 +2560,7 @@ describe("ResumePreview", () => {
                 return button as HTMLButtonElement;
             });
             expect(findButton("Go to")).toBeTruthy();
-            expect(findButton("Customize section")).toBeTruthy();
+            expect(findButton("Section design")).toBeTruthy();
 
             fireEvent.click(openLink);
             expect(open).toHaveBeenCalledWith("https://example.com/case-studies", "_blank", "noopener,noreferrer");
@@ -2558,7 +2578,7 @@ describe("ResumePreview", () => {
             // Wait past the 220 ms menu delay; no menu may appear.
             await new Promise((resolve) => setTimeout(resolve, 320));
             expect(findButton("Open link")).toBeUndefined();
-            expect(findButton("Customize section")).toBeUndefined();
+            expect(findButton("Section design")).toBeUndefined();
         });
 
         it("offers Open link for the email link too, and keeps the menu for non-link clicks unchanged", async () => {
@@ -2580,7 +2600,7 @@ describe("ResumePreview", () => {
                 return node as HTMLElement;
             });
             fireEvent.click(name);
-            await waitFor(() => expect(findButton("Customize section")).toBeTruthy());
+            await waitFor(() => expect(findButton("Section design")).toBeTruthy());
             expect(findButton("Open link")).toBeUndefined();
         });
     });
@@ -2625,7 +2645,7 @@ describe("ResumePreview", () => {
                 expect(button).toBeTruthy();
                 return button as HTMLButtonElement;
             }));
-            expect(requestEditorNav).toHaveBeenCalledWith("experience", 1);
+            expect(requestEditorNav).toHaveBeenCalledWith("experience", 1, null);
         });
 
         it("the click menu's Go to entry uses the same full-list position", async () => {
@@ -2642,7 +2662,7 @@ describe("ResumePreview", () => {
             });
             fireEvent.click(goTo);
 
-            expect(requestEditorNav).toHaveBeenCalledWith("experience", 1);
+            expect(requestEditorNav).toHaveBeenCalledWith("experience", 1, null);
         });
 
         it("keeps working when several entries are hidden and when none are", async () => {
@@ -2700,6 +2720,25 @@ describe("ResumePreview", () => {
 
             const shownGroup = resume_groupIndex(useResumeStore.getState().resume, "g2");
             expect(entries[0]).toHaveAttribute("data-nav-entry-index", String(shownGroup));
+        });
+
+        it("Go to entry on one skill lands on that skill, inside its group", async () => {
+            const skill = (id: string) => ({ id, hidden: false, name: id, description: "", level: "", icon: "auto", display: "name", keywords: [] });
+            const { page, requestEditorNav } = await renderWith((resume) => {
+                resume.settings.contentSections = ["skills"];
+                resume.skillGroups = [{ id: "g1", name: "Tools", hidden: false, skills: [skill("git"), skill("docker")] }] as never;
+            }, "skills");
+            const docker = Array.from(page.querySelectorAll<HTMLElement>('[data-testid="resume-skill"]'))
+                .find((chip) => chip.textContent === "docker") as HTMLElement;
+
+            fireEvent.click(docker);
+            fireEvent.click(await waitFor(() => {
+                const button = findButton("Go to entry");
+                expect(button).toBeTruthy();
+                return button as HTMLButtonElement;
+            }));
+            const groupIndex = resume_groupIndex(useResumeStore.getState().resume, "g1");
+            expect(requestEditorNav).toHaveBeenCalledWith("skills", groupIndex, "skill:docker");
         });
 
         it("maps interests shown as chips the same way", async () => {
@@ -2827,7 +2866,7 @@ describe("ResumePreview", () => {
             });
             fireEvent.click(goTo);
 
-            expect(requestEditorNav).toHaveBeenCalledWith("interests", 3);
+            expect(requestEditorNav).toHaveBeenCalledWith("interests", 3, null);
         });
 
         const ICONS = { Chess: "lucide:crown", Hiking: "🥾", Reading: "lucide:not-a-real-icon" };

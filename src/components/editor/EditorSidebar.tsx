@@ -12,10 +12,8 @@ import { CefrSkillGrid } from "./CefrSkillGrid";
 import { useAI } from "@/hooks/useAI";
 import { createId } from "@/lib/id";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { EntryForm } from "./EntryForm";
 import { InterestIconField } from "./interests/InterestIconField";
-import { GetTipsLink } from "./GetTipsLink";
 import { MarkdownField } from "./MarkdownField";
 import { RepoLinksEditor } from "./RepoLinksEditor";
 import { isGithubProject } from "@/lib/import/github-projects";
@@ -136,7 +134,29 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { CV_LANGUAGE_OPTIONS, getDefaultCvDateFormat } from "@/lib/cv-language";
+import { SectionNavigator, type SectionNavItem } from "./SectionNavigator";
+import { SECTION_TARGET, entryTarget, resolveEditTarget, revealEditTarget, skillTarget } from "@/lib/editor/edit-target";
 
+
+/** Jumps from a section's content to the Design settings that style it. */
+function SectionDesignButton({ section }: { section: string }) {
+    const { t } = useTranslation();
+    const requestSectionDesign = useResumeStore((state) => state.requestSectionDesign);
+    return (
+        <button
+            type="button"
+            onClick={() => requestSectionDesign(section)}
+            data-testid="section-design-link"
+            aria-label={t("editor.customizeSection")}
+            title={t("editor.customizeSection")}
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs px-3 py-1.5 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
+        >
+            <Palette className="h-3.5 w-3.5" />
+            {/* A phone keeps only the icon, so the header stays on one line. */}
+            <span className="hidden sm:inline">{t("editor.customizeSection")}</span>
+        </button>
+    );
+}
 
 function BasicsForm({ onBack }: { onBack: () => void }) {
     const { t } = useTranslation();
@@ -380,7 +400,7 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
     };
 
     return (
-        <div className="sidebar-scroll h-full min-h-0 bg-surface-4 rounded-[1.25rem] border border-edge p-6 pb-24 md:p-8 md:pb-24 lg:pb-8 space-y-8 text-strong overflow-y-auto [overscroll-behavior-y:contain] [will-change:scroll-position]">
+        <div data-edit-target={SECTION_TARGET} className="sidebar-scroll h-full min-h-0 bg-surface-4 rounded-[1.25rem] border border-edge p-6 pb-24 md:p-8 md:pb-24 lg:pb-8 space-y-8 text-strong overflow-y-auto [overscroll-behavior-y:contain] [will-change:scroll-position]">
             <div className="flex items-center justify-between mb-8">
                 <div
                     data-testid="basics-form-back"
@@ -391,28 +411,35 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
                     </div>
                 </div>
-                <h2 className="text-xl font-medium tracking-tight text-strong/90">{t("editor.editPersonal")}</h2>
+                <div className="flex items-center gap-3">
+                    <h2 className="text-xl font-medium tracking-tight text-strong/90">{t("editor.editPersonal")}</h2>
+                    <SectionDesignButton section="basics" />
+                </div>
             </div>
 
             <div className="space-y-6">
                 <div className="flex flex-col md:flex-row gap-6">
                     <div className="flex-1 space-y-4">
-                        <Input
-                            label={t("editor.fullName")}
-                            value={resume.basics.name}
-                            onChange={(e: any) => updateBasics({ name: e.target.value })}
-                            placeholder={t("editor.fullNamePlaceholder")}
-                            data-testid="basics-name-input"
-                        />
-                        <Input
-                            label={t("editor.professionalTitle")}
-                            value={resume.basics.headline}
-                            onChange={(e: any) => updateBasics({ headline: e.target.value })}
-                            placeholder={t("editor.titlePlaceholder")}
-                            data-testid="basics-headline-input"
-                        />
+                        <div data-edit-target="name">
+                            <Input
+                                label={t("editor.fullName")}
+                                value={resume.basics.name}
+                                onChange={(e: any) => updateBasics({ name: e.target.value })}
+                                placeholder={t("editor.fullNamePlaceholder")}
+                                data-testid="basics-name-input"
+                            />
+                        </div>
+                        <div data-edit-target="headline">
+                            <Input
+                                label={t("editor.professionalTitle")}
+                                value={resume.basics.headline}
+                                onChange={(e: any) => updateBasics({ headline: e.target.value })}
+                                placeholder={t("editor.titlePlaceholder")}
+                                data-testid="basics-headline-input"
+                            />
+                        </div>
                     </div>
-                    <div className="flex flex-col items-center justify-start space-y-2">
+                    <div data-edit-target="photo" className="flex flex-col items-center justify-start space-y-2">
                         <label className="text-[11px] font-medium text-faint uppercase tracking-wider w-full text-center">{t("editor.photo")}</label>
                         <div
                             className="h-28 w-28 shrink-0 rounded-[0.875rem] bg-surface-1 border-2 border-dashed border-edge flex flex-col items-center justify-center text-faint cursor-pointer hover:border-dim transition-colors overflow-hidden group relative"
@@ -798,7 +825,7 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                     </div>
                 </div>
 
-                <div className="space-y-2 pt-6 border-t border-edge">
+                <div data-edit-target="summary" className="space-y-2 pt-6 border-t border-edge">
                     <div className="flex items-center justify-between">
                         <label id={summaryLabelId} className="text-[11px] font-medium text-faint uppercase tracking-wider">{t("editor.summary")}</label>
                         {AI_ENABLED && (
@@ -1133,13 +1160,27 @@ function getContentSectionDefs(t: (key: string) => string): ContentSectionDef[] 
 }
 
 const SKILL_GROUP_DROP_PREFIX = "skill-group:";
+/** A named group's own sortable id; the Ungrouped group stays pinned at the top. */
+const SKILL_GROUP_SORT_PREFIX = "skill-group-sort:";
+const isSkillGroupSortId = (id: unknown) => String(id).startsWith(SKILL_GROUP_SORT_PREFIX);
 
 /**
- * Skills prefer the row under the pointer, then the group card under it (so an
- * empty or collapsed group still accepts a drop); keyboard drags, which have
- * no pointer, move between rows only.
+ * A whole group being dragged only lands between other groups. Skills prefer
+ * the row under the pointer, then the group card under it (so an empty or
+ * collapsed group still accepts a drop); keyboard drags, which have no
+ * pointer, move between rows only.
  */
-const skillCollision: CollisionDetection = (args) => {
+const skillCollision: CollisionDetection = (allArgs) => {
+    if (isSkillGroupSortId(allArgs.active.id)) {
+        return closestCenter({
+            ...allArgs,
+            droppableContainers: allArgs.droppableContainers.filter((container) => isSkillGroupSortId(container.id)),
+        });
+    }
+    const args = {
+        ...allArgs,
+        droppableContainers: allArgs.droppableContainers.filter((container) => !isSkillGroupSortId(container.id)),
+    };
     const hits = pointerWithin(args);
     const rows = hits.filter((hit) => !String(hit.id).startsWith(SKILL_GROUP_DROP_PREFIX));
     if (rows.length > 0) return rows;
@@ -1168,20 +1209,31 @@ const SKILL_LEVEL_LABEL_KEYS: Record<SkillLevel, string> = {
     expert: "editor.skillLevelExpert",
 };
 
+/** How a section's entries read when collapsed, and how the whole list sorts. */
+export interface EntryListConfig {
+    toPreview: (item: any) => { title: string; subtitle: string; dates: string };
+    sortFn?: () => void;
+    sortLabel?: string;
+    sortTitle?: string;
+}
+
 function SectionEditForm({
     sectionKey,
     onBack,
     onRemove,
-    scrollToEntry,
-    onAddEntry,
+    revealTarget,
+    entryList,
+    onAddFromGithub,
 }: {
     sectionKey: string;
     onBack: () => void;
     onRemove: () => void;
-    scrollToEntry?: number | null;
-    onScrolledToEntry?: () => void;
-    /** Appends an entry and opens its editor; absent for sections without entries. */
-    onAddEntry?: () => void;
+    /** Where navigation is landing (lib/editor/edit-target): the entry or skill it names opens up. */
+    revealTarget?: string | null;
+    /** Row text and sorting for this section's entries; null for sections without a list. */
+    entryList?: EntryListConfig | null;
+    /** Projects only: opens the GitHub import. */
+    onAddFromGithub?: () => void;
 }) {
     const { t, tn } = useTranslation();
     const resume = useResumeStore((state) => state.resume);
@@ -1199,15 +1251,20 @@ function SectionEditForm({
     const updateInterests = useResumeStore((state) => state.updateInterests);
     const updateSkillGroups = useResumeStore((state) => state.updateSkillGroups);
     const updateCustomSections = useResumeStore((state) => state.updateCustomSections);
-    const [collapsedEntries, setCollapsedEntries] = useState<Record<string, boolean>>({});
+    // Entries start collapsed to one line each; this holds the ones opened or closed by hand.
+    const [expandedEntries, setExpandedEntries] = useState<Record<string, boolean>>({});
     const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
     const [skillDrag, setSkillDrag] = useState<{ groupId: string; skillId: string } | null>(null);
     const [skillDropGroupId, setSkillDropGroupId] = useState<string | null>(null);
-    const skillSortable = useSortableSetup((id) =>
-        (resume.skillGroups || []).flatMap((group) => group.skills).find((skill) => skill.id === String(id))?.name ?? "",
-    );
+    const skillSortable = useSortableSetup((id) => {
+        const groups = resume.skillGroups || [];
+        if (isSkillGroupSortId(id)) {
+            const group = groups.find((candidate) => `${SKILL_GROUP_SORT_PREFIX}${candidate.id}` === String(id));
+            return group?.name.trim() || t("editor.skillGroupNamePlaceholder");
+        }
+        return groups.flatMap((group) => group.skills).find((skill) => skill.id === String(id))?.name ?? "";
+    });
     const [skillImportMessage, setSkillImportMessage] = useState<string | null>(null);
-    const [singleEntryDeleteOpen, setSingleEntryDeleteOpen] = useState(false);
     const formContainerRef = useRef<HTMLDivElement>(null);
     const CONTENT_SECTION_DEFS = getContentSectionDefs(t);
 
@@ -1229,42 +1286,8 @@ function SectionEditForm({
     const sectionTitle = customSection
         ? (customSection.title?.trim() || def.title)
         : (sectionDisplay.title?.trim() ? sectionDisplay.title.trim() : def.title);
-    // When an entry index is targeted, the form edits that single entry only
-    // (Skills keeps its group editor regardless). Otherwise it shows the section
-    // "meta" editor (title/icon, or custom layout/content) with no entry list.
-    const singleEntryMode = scrollToEntry != null && baseId !== "skills";
-
-    // In single-entry mode, resolve the targeted entry + its update fn so the
-    // section header can host its Get Tips / hide / delete controls (moved out
-    // of EntryForm). Declaration uses its own form and is excluded.
-    const singleSectionData: { items: any[]; updateFn: (items: any[]) => void } | null = (() => {
-        if (!singleEntryMode) return null;
-        switch (baseId) {
-            case "education": return { items: resume.education || [], updateFn: updateEducation };
-            case "experience": return { items: resume.experience || [], updateFn: updateExperience };
-            case "certificates": return { items: resume.certificates || [], updateFn: updateCertificates };
-            case "languages": return { items: resume.languages || [], updateFn: updateLanguages };
-            case "projects": return { items: resume.projects || [], updateFn: updateProjects };
-            case "organisations": return { items: resume.organisations || [], updateFn: updateOrganisations };
-            case "courses": return { items: resume.courses || [], updateFn: updateCourses };
-            case "awards": return { items: resume.awards || [], updateFn: updateAwards };
-            case "publications": return { items: resume.publications || [], updateFn: updatePublications };
-            case "references": return { items: resume.references || [], updateFn: updateReferences };
-            case "interests": return { items: resume.interests || [], updateFn: updateInterests };
-            case "custom": return customSection ? { items: customSection.entries || [], updateFn: (entries: any[]) => patchCustom({ entries }) } : null;
-            default: return null;
-        }
-    })();
-    const singleEntryItem = singleSectionData && scrollToEntry != null ? singleSectionData.items[scrollToEntry] : null;
-    const patchSingleEntry = (patch: any) => {
-        if (!singleSectionData || scrollToEntry == null) return;
-        singleSectionData.updateFn(singleSectionData.items.map((it, i) => (i === scrollToEntry ? { ...it, ...patch } : it)));
-    };
-    const removeSingleEntry = () => {
-        if (!singleSectionData || scrollToEntry == null) return;
-        singleSectionData.updateFn(singleSectionData.items.filter((_, i) => i !== scrollToEntry));
-        onBack();
-    };
+    const entryPreview = (item: any) =>
+        entryList?.toPreview(item) ?? { title: String(item?.title || item?.name || ""), subtitle: "", dates: "" };
     const sectionIconKey = sectionDisplay.icon || "auto";
     const SectionIcon = sectionIconKey !== "auto" ? (CUSTOM_ICON_LUCIDE_MAP[sectionIconKey] || def.icon) : def.icon;
     const showSectionIcon = sectionDisplay.showIcon !== false;
@@ -1280,16 +1303,6 @@ function SectionEditForm({
         } as any);
     };
 
-    const moveEntry = (index: number, dir: "up" | "down", items: any[], updateFn: (items: any[]) => void) => {
-        const nextIndex = dir === "up" ? index - 1 : index + 1;
-        if (nextIndex < 0 || nextIndex >= items.length) return;
-        const next = [...items];
-        [next[index], next[nextIndex]] = [next[nextIndex], next[index]];
-        updateFn(next);
-    };
-    const toggleEntryCollapsed = (entryKey: string) => {
-        setCollapsedEntries((prev) => ({ ...prev, [entryKey]: !prev[entryKey] }));
-    };
     // Collect all locations from profile + all entries for autocomplete
     const allLocations = useMemo(() => {
         const locs = new Set<string>();
@@ -1659,20 +1672,29 @@ function SectionEditForm({
         /** Rows join the surrounding DndContext as one list of a multi-list drag (skills). */
         sortableGroupId?: string;
     }) => {
-        // In single-entry mode the editor renders only the targeted entry
-        // (expanded, no reorder/add — those live on the section card).
-        const renderList: Array<{ item: any; index: number }> = singleEntryMode
-            ? (scrollToEntry != null && items[scrollToEntry] ? [{ item: items[scrollToEntry], index: scrollToEntry }] : [])
-            : items.map((item, index) => ({ item, index }));
-        const renderEntryRow = ({ item, index }: { item: any; index: number }, sortable?: SortableItemState) => (
-                    <div key={item.id || index} data-entry-index={index} {...(sortable?.itemProps ?? {})}>
-                        {!singleEntryMode && (
+        // Every entry starts as one line (title, subtitle, dates) and opens with a
+        // click; the entry "Go to" or Add lands on opens by itself and is outlined.
+        const isSkillList = !!sortableGroupId;
+        const rowTarget = (item: any, index: number) => (isSkillList && item.id ? skillTarget(item.id) : entryTarget(index));
+        const expandedKey = (item: any, index: number) => `${sectionKey}:${String(item.id || index)}`;
+        const renderEntryRow = (item: any, index: number, sortable?: SortableItemState) => {
+            const key = expandedKey(item, index);
+            const collapsed = !(expandedEntries[key] ?? revealTarget === rowTarget(item, index));
+            const toggleCollapsed = () => setExpandedEntries((prev) => ({ ...prev, [key]: collapsed }));
+            const preview = entryPreview(item);
+            return (
+                    <div
+                        key={item.id || index}
+                        data-entry-index={index}
+                        data-edit-target={rowTarget(item, index)}
+                        {...(sortable?.itemProps ?? {})}
+                    >
                         <div
-                            className="flex items-center justify-between gap-2 mb-2 cursor-pointer"
-                            onDoubleClick={() => toggleEntryCollapsed(String(item.id || index))}
-                            title={t("editor.doubleClickCollapse")}
+                            data-testid="entry-row"
+                            className={`flex items-center justify-between gap-2 cursor-pointer ${collapsed ? "" : "mb-2"} ${item.hidden ? "opacity-50" : ""}`}
+                            onClick={toggleCollapsed}
                         >
-                            <span className="flex items-center gap-1.5 text-xs text-faint font-medium uppercase tracking-wider">
+                            <span className="flex min-w-0 items-center gap-1.5 text-sm font-medium text-strong">
                                 {sortable && (
                                     <button
                                         type="button"
@@ -1681,40 +1703,37 @@ function SectionEditForm({
                                         aria-label={t("editor.dragFromHere")}
                                         title={t("editor.dragFromHere")}
                                         data-testid="entry-drag-handle"
-                                        className="-ml-1 flex h-6 w-6 items-center justify-center rounded-md text-faint hover:bg-edge hover:text-strong cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                        className="-ml-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-faint hover:bg-edge hover:text-strong cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                                     >
                                         <GripVertical className="w-3.5 h-3.5" />
                                     </button>
                                 )}
-                                {t("editor.entryNumber", { number: index + 1 })}
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleCollapsed();
+                                    }}
+                                    aria-expanded={!collapsed}
+                                    aria-label={t("editor.entryToggle")}
+                                    data-testid="entry-toggle"
+                                    className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-faint transition-colors hover:bg-edge hover:text-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                >
+                                    <ChevronDown className={`h-3.5 w-3.5 transition-transform ${collapsed ? "-rotate-90" : ""}`} />
+                                </button>
+                                <span data-testid="entry-row-title" className={`min-w-0 truncate ${preview.title ? "" : "text-faint"}`}>
+                                    {preview.title || t("editor.entryNumber", { number: index + 1 })}
+                                </span>
+                                {/* The subtitle gives way first, so the title stays readable. */}
+                                {preview.subtitle ? (
+                                    <span data-testid="entry-row-subtitle" className="hidden min-w-0 shrink-[4] truncate text-xs font-normal text-faint sm:inline">
+                                        · {preview.subtitle}
+                                    </span>
+                                ) : null}
                             </span>
-                            <div className="flex items-center gap-1">
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        moveEntry(index, "up", items, updateFn);
-                                    }}
-                                    disabled={index === 0}
-                                    className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
-                                >
-                                    <ChevronUp className="w-3.5 h-3.5" />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        moveEntry(index, "down", items, updateFn);
-                                    }}
-                                    disabled={index === items.length - 1}
-                                    className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
-                                >
-                                    <ChevronDown className="w-3.5 h-3.5" />
-                                </button>
-                            </div>
+                            {preview.dates ? <span className="shrink-0 text-[11px] tabular-nums text-faint">{preview.dates}</span> : null}
                         </div>
-                        )}
-                        {(singleEntryMode || !collapsedEntries[String(item.id || index)]) && (
+                        {!collapsed && (
                             <EntryForm
                                 item={item}
                                 config={config}
@@ -1724,52 +1743,85 @@ function SectionEditForm({
                                     next[index] = updated;
                                     updateFn(next);
                                 }}
-                                onRemove={() => {
-                                    const next = items.filter((_, i) => i !== index);
-                                    updateFn(next);
-                                    if (singleEntryMode) onBack();
-                                }}
+                                onRemove={() => updateFn(items.filter((_, i) => i !== index))}
                                 locationSuggestions={allLocations}
                                 subtitleSuggestions={subtitleSuggestions}
-                                flush={singleEntryMode}
                             />
                         )}
                     </div>
+            );
+        };
+        // Skills share one drag area across their groups; every other list is its own.
+        const rows = sortableGroupId ? (
+            <SortableContext items={items.map((item) => String(item.id))} strategy={verticalListSortingStrategy}>
+                {items.map((item, index) => (
+                    <SortableRow key={String(item.id)} id={String(item.id)} data={{ groupId: sortableGroupId }}>
+                        {(state) => renderEntryRow(item, index, state)}
+                    </SortableRow>
+                ))}
+            </SortableContext>
+        ) : (
+            <SortableList
+                items={items}
+                getId={(item, index) => String(item.id ?? index)}
+                onReorder={(from, to) => updateFn(arrayMove(items, from, to))}
+                describe={(item) => entryPreview(item).title}
+            >
+                {(item, index, state) => renderEntryRow(item, index, state)}
+            </SortableList>
         );
+        // Sorting and GitHub import act on a whole section's list, never on a skill group.
+        const showToolbar = !isSkillList && (!!entryList?.sortFn || !!onAddFromGithub);
         return (
         <div className="space-y-6">
-            <div className="space-y-4">
-                {sortableGroupId ? (
-                    <SortableContext items={renderList.map(({ item }) => String(item.id))} strategy={verticalListSortingStrategy}>
-                        {renderList.map((row) => (
-                            <SortableRow key={String(row.item.id)} id={String(row.item.id)} data={{ groupId: sortableGroupId }}>
-                                {(state) => renderEntryRow(row, state)}
-                            </SortableRow>
-                        ))}
-                    </SortableContext>
-                ) : renderList.map((row) => renderEntryRow(row))}
-            </div>
-
-            {!singleEntryMode && (
+            {showToolbar && (
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                    {onAddFromGithub && (
+                        <button
+                            type="button"
+                            onClick={onAddFromGithub}
+                            data-testid="projects-add-from-github"
+                            title={t("githubProjects.actionTitle")}
+                            className="h-8 px-2.5 rounded-lg border border-edge text-[11px] text-faint hover:text-strong hover:border-faint transition-colors flex items-center gap-1.5"
+                        >
+                            <Github className="w-3.5 h-3.5" />
+                            {t("githubProjects.action")}
+                        </button>
+                    )}
+                    {entryList?.sortFn && (
+                        <button
+                            type="button"
+                            onClick={entryList.sortFn}
+                            data-testid={`${baseId}-sort-entries`}
+                            title={entryList.sortTitle || t("editor.sortEntriesByDateTitle")}
+                            className="h-8 px-2.5 rounded-lg border border-edge text-[11px] text-faint hover:text-strong hover:border-faint transition-colors flex items-center gap-1.5"
+                        >
+                            <ArrowUpDown className="w-3.5 h-3.5" />
+                            {entryList.sortLabel || t("editor.sortByDate")}
+                        </button>
+                    )}
+                </div>
+            )}
+            <div className="space-y-3">{rows}</div>
             <button
                 type="button"
-                onClick={() => updateFn([...items, createEmptyItem()])}
+                onClick={() => {
+                    const added = createEmptyItem();
+                    // A new entry opens, ready to fill in.
+                    setExpandedEntries((prev) => ({ ...prev, [expandedKey(added, items.length)]: true }));
+                    updateFn([...items, added]);
+                }}
                 data-testid={`${baseId}-add-entry`}
                 className="w-full flex items-center justify-center gap-2 py-3 bg-surface-1 border border-dashed border-faint rounded-xl text-sm font-medium text-faint hover:text-strong hover:border-faint transition-colors"
             >
                 <Plus className="w-4 h-4" />
                 {addLabel}
             </button>
-            )}
         </div>
         );
     };
 
     const renderContent = () => {
-        // Flat-entry sections only render in single-entry mode; the section card
-        // owns their entry list. Skills and Custom handle their own modes below.
-        if (!singleEntryMode && baseId !== "skills" && baseId !== "custom") return null;
-
         if (baseId === "education") {
             const items = resume.education || [];
 
@@ -2294,14 +2346,6 @@ function SectionEditForm({
                         ),
                 );
             };
-            const moveGroup = (index: number, direction: "up" | "down") => {
-                // Index 0 is the pinned Non-group; named groups shuffle below it.
-                const target = direction === "up" ? index - 1 : index + 1;
-                if (index <= 0 || target <= 0 || target >= skillGroups.length) return;
-                const next = [...skillGroups];
-                [next[index], next[target]] = [next[target], next[index]];
-                updateSkillGroups(next);
-            };
             const groupOfSkill = (skillId: string) => skillGroups.find((group) => group.skills.some((skill) => skill.id === skillId));
             const overGroupId = (over: DragEndEvent["over"]) => {
                 if (!over) return null;
@@ -2310,15 +2354,26 @@ function SectionEditForm({
                 return (over.data.current?.groupId as string | undefined) ?? groupOfSkill(id)?.id ?? null;
             };
             const handleSkillDragStart = ({ active }: DragStartEvent) => {
+                if (isSkillGroupSortId(active.id)) return;
                 const groupId = groupOfSkill(String(active.id))?.id;
                 if (groupId) setSkillDrag({ groupId, skillId: String(active.id) });
             };
-            const handleSkillDragOver = ({ over }: DragOverEvent) => {
+            const handleSkillDragOver = ({ active, over }: DragOverEvent) => {
+                if (isSkillGroupSortId(active.id)) return;
                 setSkillDropGroupId(overGroupId(over));
             };
             const handleSkillDragEnd = ({ active, over }: DragEndEvent) => {
                 setSkillDrag(null);
                 setSkillDropGroupId(null);
+                if (isSkillGroupSortId(active.id)) {
+                    if (!over || over.id === active.id) return;
+                    const from = skillGroups.findIndex((group) => `${SKILL_GROUP_SORT_PREFIX}${group.id}` === String(active.id));
+                    const to = skillGroups.findIndex((group) => `${SKILL_GROUP_SORT_PREFIX}${group.id}` === String(over.id));
+                    // Position 0 is the pinned Ungrouped group; named groups move below it.
+                    if (from < 1 || to < 0) return;
+                    updateSkillGroups(arrayMove(skillGroups, from, Math.max(1, to)));
+                    return;
+                }
                 const skillId = String(active.id);
                 const fromGroup = groupOfSkill(skillId);
                 const toGroupId = overGroupId(over);
@@ -2370,21 +2425,38 @@ function SectionEditForm({
                             setSkillDropGroupId(null);
                         }}
                     >
+                    <SortableContext
+                        items={skillGroups.filter((group) => group.id !== UNGROUPED_SKILL_GROUP_ID).map((group) => `${SKILL_GROUP_SORT_PREFIX}${group.id}`)}
+                        strategy={verticalListSortingStrategy}
+                    >
                     {skillGroups.map((group, groupIndex) => {
                         const isUngrouped = group.id === UNGROUPED_SKILL_GROUP_ID;
                         const collapsed = !!collapsedGroups[group.id];
                         const isDropTarget = skillDropGroupId === group.id && skillDrag?.groupId !== group.id;
-                        return (
+                        const renderGroupCard = (sortable?: SortableItemState) => (
                             <DropZone key={group.id} id={`${SKILL_GROUP_DROP_PREFIX}${group.id}`}>
                             {(dropRef) => (
                             <div
                                 ref={dropRef}
                                 data-testid="skill-group-card"
+                                data-edit-target={entryTarget(groupIndex)}
                                 className={`rounded-2xl border transition-colors ${
                                     isDropTarget ? "border-accent bg-accent/5" : "border-edge bg-surface-1"
                                 }`}
                             >
                                 <div className="flex items-center gap-2 p-3">
+                                    {sortable && (
+                                        <button
+                                            type="button"
+                                            {...sortable.handleProps}
+                                            aria-label={t("editor.dragFromHere")}
+                                            title={t("editor.dragFromHere")}
+                                            data-testid="skill-group-drag-handle"
+                                            className="-ml-1 flex h-7 w-6 shrink-0 items-center justify-center rounded-lg text-faint hover:bg-edge hover:text-strong cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                        >
+                                            <GripVertical className="h-4 w-4" />
+                                        </button>
+                                    )}
                                     <button
                                         type="button"
                                         onClick={() => setCollapsedGroups((prev) => ({ ...prev, [group.id]: !prev[group.id] }))}
@@ -2409,28 +2481,6 @@ function SectionEditForm({
                                         />
                                     )}
                                     <span className="shrink-0 text-xs text-faint">{group.skills.length}</span>
-                                    {!isUngrouped && (
-                                        <>
-                                            <button
-                                                type="button"
-                                                onClick={() => moveGroup(groupIndex, "up")}
-                                                disabled={groupIndex <= 1}
-                                                aria-label={t("editor.moveUp")}
-                                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-edge text-faint transition-colors hover:border-faint hover:text-strong disabled:opacity-35"
-                                            >
-                                                <ChevronUp className="h-3.5 w-3.5" />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => moveGroup(groupIndex, "down")}
-                                                disabled={groupIndex >= skillGroups.length - 1}
-                                                aria-label={t("editor.moveDown")}
-                                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-edge text-faint transition-colors hover:border-faint hover:text-strong disabled:opacity-35"
-                                            >
-                                                <ChevronDown className="h-3.5 w-3.5" />
-                                            </button>
-                                        </>
-                                    )}
                                     <button
                                         type="button"
                                         onClick={() => patchGroup(group.id, { hidden: !group.hidden })}
@@ -2470,7 +2520,13 @@ function SectionEditForm({
                             )}
                             </DropZone>
                         );
+                        return isUngrouped ? renderGroupCard() : (
+                            <SortableRow key={group.id} id={`${SKILL_GROUP_SORT_PREFIX}${group.id}`}>
+                                {(sortable) => <div {...sortable.itemProps}>{renderGroupCard(sortable)}</div>}
+                            </SortableRow>
+                        );
                     })}
+                    </SortableContext>
                     </DndContext>
                     <button
                         type="button"
@@ -2514,16 +2570,6 @@ function SectionEditForm({
                 { value: "text", label: t("editor.customLayoutText") },
                 { value: "tags", label: t("editor.customLayoutTags") },
             ];
-            // Editing a single custom entry (opened from the section card list).
-            if (singleEntryMode) {
-                return renderEntryEditor({
-                    items: customSection.entries || [],
-                    updateFn: (entries) => patchCustom({ entries }),
-                    config,
-                    addLabel: t("editor.customAddEntry"),
-                    createEmptyItem: createEmptyCustomEntry,
-                });
-            }
             return (
                 <div className="space-y-6">
                     <Input
@@ -2575,11 +2621,13 @@ function SectionEditForm({
                         />
                     )}
 
-                    {layout === "entries" && (
-                        <p className="rounded-xl border border-edge bg-surface-1 p-3 text-xs text-faint leading-relaxed">
-                            {t("editor.customEntriesManagedHint")}
-                        </p>
-                    )}
+                    {layout === "entries" && renderEntryEditor({
+                        items: customSection.entries || [],
+                        updateFn: (entries) => patchCustom({ entries }),
+                        config,
+                        addLabel: t("editor.customAddEntry"),
+                        createEmptyItem: createEmptyCustomEntry,
+                    })}
                 </div>
             );
         }
@@ -2592,7 +2640,7 @@ function SectionEditForm({
     };
 
     return (
-        <div ref={formContainerRef} className="sidebar-scroll h-full min-h-0 bg-surface-4 rounded-[1.25rem] border border-edge text-strong overflow-y-auto [overscroll-behavior-y:contain] [will-change:scroll-position]">
+        <div ref={formContainerRef} data-edit-target={SECTION_TARGET} className="sidebar-scroll h-full min-h-0 bg-surface-4 rounded-[1.25rem] border border-edge text-strong overflow-y-auto [overscroll-behavior-y:contain] [will-change:scroll-position]">
             <div className="sticky top-0 z-10 bg-surface-4 rounded-t-[2rem] px-6 md:px-8 pt-6 md:pt-8 pb-4 border-b border-edge">
                 <div className="flex items-center justify-between">
                     <div
@@ -2605,54 +2653,28 @@ function SectionEditForm({
                         </div>
                         <span className="text-sm">{t("editor.back")}</span>
                     </div>
-                    {!singleEntryMode && (
-                    <button
-                        type="button"
-                        onClick={onRemove}
-                        className="text-xs px-3 py-1.5 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
-                    >
-                        {t("editor.removeSection")}
-                    </button>
-                    )}
+                    <div className="flex items-center gap-2">
+                        <SectionDesignButton section={sectionKey} />
+                        <button
+                            type="button"
+                            onClick={onRemove}
+                            className="shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
+                        >
+                            {t("editor.removeSection")}
+                        </button>
+                    </div>
                 </div>
                 <div className="flex items-center justify-between gap-3 mt-4">
                     <div className="flex items-center gap-3 min-w-0">
                         {showSectionIcon && <SectionIcon className="w-6 h-6 shrink-0 text-accent" />}
-                        <h2 className="text-xl font-medium tracking-tight text-strong/90 truncate">{singleEntryMode ? t("editor.editEntryIn", { section: sectionTitle }) : sectionTitle}</h2>
+                        <h2 className="text-xl font-medium tracking-tight text-strong/90 truncate">{sectionTitle}</h2>
                     </div>
-                    {singleEntryMode && singleEntryItem && (
-                        <div className="flex items-center gap-2 shrink-0">
-                            <GetTipsLink sectionId={baseId} className="bg-surface-1" />
-                            <button
-                                type="button"
-                                data-testid="single-entry-visibility"
-                                onClick={() => patchSingleEntry({ hidden: !singleEntryItem.hidden })}
-                                aria-label={singleEntryItem.hidden ? t("editor.showEntry") : t("editor.hideEntry")}
-                                title={singleEntryItem.hidden ? t("editor.showEntry") : t("editor.hideEntry")}
-                                className={`w-8 h-8 rounded-lg bg-surface-1 border transition-colors flex items-center justify-center shadow-sm ${
-                                    singleEntryItem.hidden ? "border-faint text-mid hover:text-strong" : "border-edge text-faint hover:text-strong"
-                                }`}
-                            >
-                                {singleEntryItem.hidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                            </button>
-                            <button
-                                type="button"
-                                data-testid="single-entry-delete"
-                                onClick={() => setSingleEntryDeleteOpen(true)}
-                                aria-label={t("editor.deleteEntry")}
-                                title={t("editor.deleteEntry")}
-                                className="w-8 h-8 rounded-lg bg-surface-1 border border-edge text-faint hover:text-danger hover:border-danger/60 transition-colors flex items-center justify-center shadow-sm"
-                            >
-                                <Trash2 className="w-4 h-4" />
-                            </button>
-                        </div>
-                    )}
                 </div>
             </div>
 
             <div className="px-6 md:px-8 pb-24 lg:pb-8 pt-6 space-y-6">
-            {!singleEntryMode && <p className="text-sm text-faint leading-relaxed">{def.description}</p>}
-            {!customSection && !singleEntryMode && (
+            <p className="text-sm text-faint leading-relaxed">{def.description}</p>
+            {!customSection && (
             <div className="space-y-4">
                 <Input
                     label={t("editor.sectionHeading")}
@@ -2731,30 +2753,7 @@ function SectionEditForm({
                 </div>
             )}
             {renderContent()}
-            {/* The meta editor holds no entry list, so without this the section
-                is a dead end: you would have to go back to the section card to
-                add anything. */}
-            {!singleEntryMode && !customSection && baseId !== "skills" && onAddEntry && (
-                <button
-                    type="button"
-                    onClick={onAddEntry}
-                    data-testid={`${baseId}-meta-add-entry`}
-                    className="w-full flex items-center justify-center gap-2 py-3 bg-surface-1 border border-dashed border-faint rounded-xl text-sm font-medium text-faint hover:text-strong hover:border-faint transition-colors"
-                >
-                    <Plus className="w-4 h-4" />
-                    {t("editor.addEntry")}
-                </button>
-            )}
             </div>
-            <ConfirmModal
-                open={singleEntryDeleteOpen}
-                title={t("editor.deleteEntryTitle")}
-                description={t("editor.deleteEntriesConfirm", { names: (singleEntryItem && (singleEntryItem.title || singleEntryItem.name || singleEntryItem.position || singleEntryItem.studyType || singleEntryItem.language)) || t("editor.theseEntries") })}
-                confirmLabel={t("editor.delete")}
-                destructive
-                onCancel={() => setSingleEntryDeleteOpen(false)}
-                onConfirm={() => { setSingleEntryDeleteOpen(false); removeSingleEntry(); }}
-            />
         </div>
     );
 }
@@ -2831,7 +2830,6 @@ interface EditorSidebarProps {
 
 export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
     const { t } = useTranslation();
-    const modKey = typeof navigator !== "undefined" && /Mac|iPod|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
     const resume = useResumeStore((state) => state.resume);
     const dateFormat = resume.settings?.dateFormat || "DD/MM/YYYY";
     const language = resume.settings?.language || "en";
@@ -2850,14 +2848,39 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
     const pendingContentNav = useResumeStore((state) => state.pendingContentNav);
     const consumeContentNav = useResumeStore((state) => state.consumeContentNav);
     const setSelectedContentTarget = useResumeStore((state) => state.setSelectedContentTarget);
-    // Preview clicked an element → open that section (and scroll to its entry).
+    // Preview clicked an element → open that section, then land on and outline the
+    // exact control (summary, one skill, the entry). Each request gets a new
+    // sequence number so going to the same place twice reveals it again.
+    const [revealRequest, setRevealRequest] = useState<{ target: string; seq: number } | null>(null);
+    /**
+     * The one way into a section editor (card, Add entry, command palette, preview
+     * "Go to", back with null). An entry index opens that entry in the list and
+     * outlines it; `reveal` names a finer control instead.
+     */
+    const openSection = (
+        sectionKey: string | null,
+        entryIndex: number | null = null,
+        reveal: string | null = entryIndex != null ? entryTarget(entryIndex) : null,
+    ) => {
+        setActiveSection(sectionKey);
+        setActiveEntryIndex(entryIndex);
+        setRevealRequest((previous) => (sectionKey && reveal ? { target: reveal, seq: (previous?.seq ?? 0) + 1 } : null));
+    };
     useEffect(() => {
         if (!pendingEditorNav) return;
-        setActiveSection(pendingEditorNav.section);
-        setActiveEntryIndex(pendingEditorNav.entryIndex);
+        openSection(
+            pendingEditorNav.section,
+            pendingEditorNav.entryIndex,
+            resolveEditTarget(pendingEditorNav.target, pendingEditorNav.entryIndex),
+        );
         consumeEditorNav();
+        // openSection only sets state.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pendingEditorNav, consumeEditorNav]);
-    const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+    useEffect(() => {
+        if (!revealRequest) return;
+        return revealEditTarget(document, revealRequest.target);
+    }, [revealRequest]);
     const [githubProjectsOpen, setGithubProjectsOpen] = useState(false);
 
     useEffect(() => {
@@ -2866,11 +2889,6 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
             : null);
         return () => setSelectedContentTarget(null);
     }, [activeEntryIndex, activeSection, setSelectedContentTarget]);
-    const toggleSectionExpanded = (key: string) => setExpandedSections(prev => ({ ...prev, [key]: !prev[key] }));
-    const setAllSectionsExpanded = (expanded: boolean) => {
-        const sectionKeys = resume.settings?.contentSections || [];
-        setExpandedSections(Object.fromEntries(sectionKeys.map((k: string) => [k, expanded])));
-    };
     const updateExperience = useResumeStore((state) => state.updateExperience);
     const updateEducation = useResumeStore((state) => state.updateEducation);
     const updateCertificates = useResumeStore((state) => state.updateCertificates);
@@ -3091,15 +3109,10 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
     const setSidebarTab = useResumeStore((state) => state.setSidebarTab);
     const [contentSearch, setContentSearch] = useState("");
     const [deleteTarget, setDeleteTarget] = useState<{ key: string; label: string } | null>(null);
-    // Pending entry deletion (single or bulk) awaiting confirmation.
-    const [entryDeleteTarget, setEntryDeleteTarget] = useState<{ sectionKey: string; indices: number[]; label: string } | null>(null);
-    // Multi-select: section key -> selected entry indices.
-    const [selectedEntries, setSelectedEntries] = useState<Record<string, number[]>>({});
     const [importDataOpen, setImportDataOpen] = useState(false);
 
     const switchSidebarTab = (tab: "content" | "customize" | "json") => {
-        setActiveSection(null);
-        setActiveEntryIndex(null);
+        openSection(null);
         setSidebarTab(tab);
     };
 
@@ -3200,9 +3213,6 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
             : [...hiddenSectionKeys, sectionKey];
         updateSettings({ hiddenSections: next } as any);
     };
-    const toggleEntryVisibility = (items: any[], updateFn: (items: any[]) => void, idx: number) => {
-        updateFn(items.map((item, i) => (i === idx ? { ...item, hidden: !item.hidden } : item)));
-    };
 
     const normalizedContentSearch = contentSearch.trim().toLowerCase();
     const matchesContentSearch = (title: string, description = "", keywords: readonly string[] = []) =>
@@ -3276,15 +3286,14 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
         const entryConfig = ownsItsListUi ? null : getSectionEntryConfig(newKey);
         if (entryConfig && entryConfig.items().length === 0) {
             if (id === "declaration") {
-                setActiveEntryIndex(0);
-                setActiveSection(newKey);
+                openSection(newKey);
                 return;
             }
             // eslint-disable-next-line react-hooks/immutability
             addAndEditEntry(newKey);
             return;
         }
-        setActiveSection(newKey);
+        openSection(newKey);
     };
 
     useEffect(() => {
@@ -3293,8 +3302,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
         if (pendingContentNav.mode === "add") {
             addContentSection(contentSectionBaseId(pendingContentNav.section));
         } else {
-            setActiveEntryIndex(pendingContentNav.entryIndex ?? null);
-            setActiveSection(pendingContentNav.section);
+            openSection(pendingContentNav.section, pendingContentNav.entryIndex ?? null);
         }
         consumeContentNav();
     }, [consumeContentNav, pendingContentNav]);
@@ -3564,54 +3572,13 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
         return sectionEntryConfig[base] || null;
     };
 
-    // Append a new entry and jump straight into its single-entry editor.
+    // Append a new entry and open the section with it expanded, ready to fill in.
     const addAndEditEntry = (sectionKey: string) => {
         const cfg = getSectionEntryConfig(sectionKey);
         if (!cfg) return;
         const items = cfg.items();
         cfg.updateFn([...items, cfg.createEmpty()] as any);
-        setActiveEntryIndex(items.length);
-        setActiveSection(sectionKey);
-    };
-
-    // --- Entry multi-select + bulk actions ---
-    const getSelectedEntries = (sectionKey: string) => selectedEntries[sectionKey] || [];
-    const toggleEntrySelected = (sectionKey: string, idx: number) => {
-        setSelectedEntries((prev) => {
-            const cur = prev[sectionKey] || [];
-            const next = cur.includes(idx) ? cur.filter((i) => i !== idx) : [...cur, idx];
-            return { ...prev, [sectionKey]: next };
-        });
-    };
-    const clearEntrySelection = (sectionKey: string) => {
-        setSelectedEntries((prev) => (prev[sectionKey]?.length ? { ...prev, [sectionKey]: [] } : prev));
-    };
-    const bulkSetEntriesHidden = (sectionKey: string, indices: number[], hidden: boolean) => {
-        const cfg = getSectionEntryConfig(sectionKey);
-        if (!cfg) return;
-        const set = new Set(indices);
-        cfg.updateFn(cfg.items().map((item: any, i: number) => (set.has(i) ? { ...item, hidden } : item)));
-    };
-    const requestEntryDeletion = (sectionKey: string, indices: number[]) => {
-        const cfg = getSectionEntryConfig(sectionKey);
-        if (!cfg || indices.length === 0) return;
-        const items = cfg.items();
-        const label = indices
-            .map((i) => cfg.toPreview(items[i])?.title)
-            .filter(Boolean)
-            .join(", ");
-        setEntryDeleteTarget({ sectionKey, indices, label });
-    };
-    const confirmEntryDeletion = () => {
-        if (!entryDeleteTarget) return;
-        const { sectionKey, indices } = entryDeleteTarget;
-        const cfg = getSectionEntryConfig(sectionKey);
-        if (cfg) {
-            const set = new Set(indices);
-            cfg.updateFn(cfg.items().filter((_: any, i: number) => !set.has(i)));
-        }
-        clearEntrySelection(sectionKey);
-        setEntryDeleteTarget(null);
+        openSection(sectionKey, items.length);
     };
 
     const deleteConfirmModal = (
@@ -3631,24 +3598,37 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
         />
     );
 
-    const entryDeleteConfirmModal = (
-        <ConfirmModal
-            open={!!entryDeleteTarget}
-            title={entryDeleteTarget && entryDeleteTarget.indices.length > 1 ? t("editor.deleteEntriesTitle") : t("editor.deleteEntryTitle")}
-            description={entryDeleteTarget ? t("editor.deleteEntriesConfirm", { names: entryDeleteTarget.label || t("editor.theseEntries") }) : ""}
-            confirmLabel={t("editor.delete")}
-            destructive
-            onCancel={() => setEntryDeleteTarget(null)}
-            onConfirm={confirmEntryDeletion}
+    const githubProjectsDialog = githubProjectsOpen ? (
+        <GithubProjectsImportDialog
+            existingProjects={resume.projects || []}
+            onApply={updateProjects}
+            onClose={() => setGithubProjectsOpen(false)}
         />
+    ) : null;
+
+    // Every section on the CV, in order, for jumping between section editors.
+    const contentNavItems: SectionNavItem[] = [
+        { key: "basics", label: t(basicsDefinition.labelKey), icon: basicsDefinition.icon },
+        ...sectionKeys.flatMap((sectionKey) => {
+            const base = sectionBaseId(sectionKey);
+            const def = sectionDefById(base, CONTENT_SECTION_DEFS);
+            // The standard icon, whatever the CV shows, so the row reads the same in Design.
+            return def ? [{ key: sectionKey, label: getSectionLabel(sectionKey), icon: def.icon }] : [];
+        }),
+    ];
+    const contentNavigator = (
+        <div className="mb-2 shrink-0 rounded-lg border border-edge bg-surface-1">
+            <SectionNavigator items={contentNavItems} activeKey={activeSection} onSelect={(key) => openSection(key)} />
+        </div>
     );
 
     // If active section is 'basics', render the form without tabs visible
     if (activeTab === "content" && activeSection === "basics") {
         return (
             <div className="flex h-full min-h-0 flex-col text-strong">
+                {contentNavigator}
                 <div className="min-h-0 flex-1">
-                    <BasicsForm onBack={() => setActiveSection(null)} />
+                    <BasicsForm onBack={() => openSection(null)} />
                 </div>
                 {mobileFooter}
             </div>
@@ -3658,18 +3638,20 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
     if (activeTab === "content" && activeSection) {
         return (
             <div className="flex h-full min-h-0 flex-col text-strong">
+                {contentNavigator}
                 <div className="min-h-0 flex-1">
                     <SectionEditForm
                         sectionKey={activeSection}
-                        onBack={() => { setActiveSection(null); setActiveEntryIndex(null); }}
+                        onBack={() => openSection(null)}
                         onRemove={() => requestSectionRemoval(activeSection)}
-                        scrollToEntry={activeEntryIndex}
-                        onScrolledToEntry={() => setActiveEntryIndex(null)}
-                        onAddEntry={getSectionEntryConfig(activeSection) ? () => addAndEditEntry(activeSection) : undefined}
+                        revealTarget={revealRequest?.target ?? null}
+                        entryList={getSectionEntryConfig(activeSection)}
+                        onAddFromGithub={sectionBaseId(activeSection) === "projects" ? () => setGithubProjectsOpen(true) : undefined}
                     />
                 </div>
                 {mobileFooter}
                 {deleteConfirmModal}
+                {githubProjectsDialog}
             </div>
         );
     }
@@ -3793,7 +3775,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                         <button
                             type="button"
                             data-testid="sidebar-basics-card"
-                            onClick={() => setActiveSection("basics")}
+                            onClick={() => openSection("basics")}
                             className="mx-1 flex min-h-11 shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-bright outline-none transition-colors hover:bg-surface-4 focus-visible:bg-surface-4 focus-visible:ring-1 focus-visible:ring-accent"
                         >
                             <basicsDefinition.icon className="h-4 w-4 shrink-0 text-faint" />
@@ -3816,21 +3798,18 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
 
                             const entryCfg = getSectionEntryConfig(sectionKey);
                             const rawEntries = entryCfg ? entryCfg.items() : [];
-                            const entries = entryCfg ? rawEntries.map(entryCfg.toPreview) : [];
                             const hiddenEntryCount = rawEntries.filter((item: any) => item?.hidden).length;
                             const isSectionHiddenState = hiddenSectionKeys.includes(sectionKey);
-                            const hasEntries = entries.length > 0;
-                            const isExpanded = expandedSections[sectionKey] ?? false;
-                            const reorderInfo = entryCfg ? { items: entryCfg.items(), updateFn: entryCfg.updateFn } : null;
-                            const selectedIdx = getSelectedEntries(sectionKey);
-                            const selectedSet = new Set(selectedIdx);
+                            // Every section lists its entries in its own editor, so the card
+                            // only opens it; nothing is repeated here.
+                            const openEditor = () => openSection(sectionKey);
 
                             return (
                                 <div
                                     key={sectionKey}
                                     data-testid={`section-card-${sectionKey}`}
-                                    className={`mx-1 rounded-md text-strong transition-colors ${isExpanded ? "bg-surface-1" : "hover:bg-surface-4"} ${isSectionHiddenState ? "opacity-60" : ""}`}
-                                    onClick={() => toggleSectionExpanded(sectionKey)}
+                                    className={`mx-1 cursor-pointer rounded-md text-strong transition-colors hover:bg-surface-4 ${isSectionHiddenState ? "opacity-60" : ""}`}
+                                    onClick={openEditor}
                                 >
                                     <div className="flex min-h-11 items-center gap-2.5 px-2.5 py-2">
                                         <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -3896,41 +3875,12 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                                                         <Trash2 className="h-3.5 w-3.5" />
                                                 </button>
                                             )}
-                                            {/* Toggle show/hide entries */}
-                                            {(entryCfg || hasEntries) && (
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                        <button
-                                                            type="button"
-                                                            data-testid={`section-expand-${sectionKey}`}
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                if (e.ctrlKey || e.metaKey) {
-                                                                    setAllSectionsExpanded(!isExpanded);
-                                                                } else {
-                                                                    toggleSectionExpanded(sectionKey);
-                                                                }
-                                                            }}
-                                                            className="flex h-7 w-7 items-center justify-center rounded-md text-faint transition-colors hover:bg-edge hover:text-strong"
-                                                        >
-                                                            {isExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                                                        </button>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent side="left">
-                                                        <div className="font-medium text-strong">{isExpanded ? t("editor.collapseSection") : t("editor.expandSection")}</div>
-                                                        <div className="mt-1 text-[10px] text-mid">
-                                                            {t("editor.collapseAllHint", { key: modKey })}
-                                                        </div>
-                                                    </TooltipContent>
-                                                </Tooltip>
-                                            )}
                                             {/* Section metadata editor. */}
                                             <button
                                                 type="button"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    setActiveEntryIndex(null);
-                                                    setActiveSection(sectionKey);
+                                                    openEditor();
                                                 }}
                                                 data-testid={`section-edit-${sectionKey}`}
                                                 className="flex h-7 w-7 items-center justify-center rounded-md text-faint transition-colors hover:bg-edge hover:text-strong"
@@ -3941,230 +3891,6 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                                         </div>
                                     </div>
 
-                                    {/* Entry previews - shown when expanded */}
-                                    {isExpanded && hasEntries && (
-                                        <div className="mx-2 space-y-1 border-t border-edge pb-1 pt-2">
-                                            {selectedIdx.length > 0 && (
-                                                <div className="flex items-center justify-between gap-2 rounded-md border border-accent/40 bg-accent/5 px-2 py-1.5">
-                                                    <span className="text-xs font-medium text-strong">{t("editor.selectedCount", { count: selectedIdx.length })}</span>
-                                                    <div className="flex items-center gap-1.5">
-                                                        <button
-                                                            type="button"
-                                                            onClick={(e) => { e.stopPropagation(); bulkSetEntriesHidden(sectionKey, selectedIdx, true); }}
-                                                            title={t("editor.hideSelected")}
-                                                            className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors flex items-center justify-center"
-                                                        >
-                                                            <EyeOff className="w-3.5 h-3.5" />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={(e) => { e.stopPropagation(); bulkSetEntriesHidden(sectionKey, selectedIdx, false); }}
-                                                            title={t("editor.showSelected")}
-                                                            className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors flex items-center justify-center"
-                                                        >
-                                                            <Eye className="w-3.5 h-3.5" />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            data-testid={`bulk-delete-${sectionKey}`}
-                                                            onClick={(e) => { e.stopPropagation(); requestEntryDeletion(sectionKey, selectedIdx); }}
-                                                            title={t("editor.deleteSelected")}
-                                                            className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-danger hover:border-danger/60 transition-colors flex items-center justify-center"
-                                                        >
-                                                            <Trash2 className="w-3.5 h-3.5" />
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            onClick={(e) => { e.stopPropagation(); clearEntrySelection(sectionKey); }}
-                                                            className="h-7 px-2 rounded-lg border border-edge text-[11px] text-faint hover:text-strong hover:border-faint transition-colors"
-                                                        >
-                                                            {t("editor.clearSelection")}
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            )}
-                                            <SortableList
-                                                items={entries}
-                                                getId={(_entry, idx) => String(rawEntries[idx]?.id ?? idx)}
-                                                onReorder={(from, to) => reorderInfo?.updateFn(arrayMove(reorderInfo.items, from, to))}
-                                                describe={(entry) => entry.title}
-                                                disabled={!reorderInfo}
-                                            >
-                                            {(entry, idx, { itemProps, handleProps, isDragging }) => (
-                                                <div
-                                                    {...itemProps}
-                                                    data-testid={`entry-row-${sectionKey}-${idx}`}
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setActiveEntryIndex(idx);
-                                                        setActiveSection(sectionKey);
-                                                    }}
-                                                    className={`group/entry flex cursor-pointer items-start gap-2 rounded-md border px-2 py-2 transition-colors ${isDragging ? "border-accent bg-surface-3 shadow-lg" : selectedSet.has(idx) ? "border-accent/60 bg-accent/5" : "border-transparent hover:border-edge hover:bg-surface-4"} ${rawEntries[idx]?.hidden ? "opacity-50" : ""}`}
-                                                >
-                                                    <label className="flex items-center pt-0.5 shrink-0 cursor-pointer" onClick={(e) => e.stopPropagation()}>
-                                                        <input
-                                                            type="checkbox"
-                                                            data-testid={`entry-select-${sectionKey}-${idx}`}
-                                                            checked={selectedSet.has(idx)}
-                                                            onChange={() => toggleEntrySelected(sectionKey, idx)}
-                                                            className="peer sr-only"
-                                                        />
-                                                        <span
-                                                            aria-hidden="true"
-                                                            className="flex h-[18px] w-[18px] items-center justify-center rounded-md border border-edge bg-surface-2 text-transparent transition-colors peer-hover:border-faint peer-checked:border-accent peer-checked:bg-accent peer-checked:text-surface-2 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/40"
-                                                        >
-                                                            <Check className="h-3 w-3" strokeWidth={3} />
-                                                        </span>
-                                                    </label>
-                                                    <div className="flex-1 min-w-0">
-                                                        <div className="flex items-center gap-2">
-                                                            {reorderInfo && (
-                                                                <button
-                                                                    type="button"
-                                                                    {...handleProps}
-                                                                    onClick={(e) => e.stopPropagation()}
-                                                                    data-testid={`entry-drag-${sectionKey}-${idx}`}
-                                                                    aria-label={t("editor.dragFromHere")}
-                                                                    className="w-6 h-6 rounded-md border border-edge text-faint hover:text-strong hover:border-faint cursor-grab active:cursor-grabbing flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                                                                    title={t("editor.dragFromHere")}
-                                                                >
-                                                                    <span className="grid grid-cols-2 gap-[2px]">
-                                                                        <span className="w-[2px] h-[2px] rounded-full bg-current" />
-                                                                        <span className="w-[2px] h-[2px] rounded-full bg-current" />
-                                                                        <span className="w-[2px] h-[2px] rounded-full bg-current" />
-                                                                        <span className="w-[2px] h-[2px] rounded-full bg-current" />
-                                                                        <span className="w-[2px] h-[2px] rounded-full bg-current" />
-                                                                        <span className="w-[2px] h-[2px] rounded-full bg-current" />
-                                                                    </span>
-                                                                </button>
-                                                            )}
-                                                            <div className="text-sm font-medium text-strong/90 truncate">{entry.title}</div>
-                                                            {entry.dates && (
-                                                                <span className="text-xs text-faint shrink-0 whitespace-nowrap ml-auto">{entry.dates}</span>
-                                                            )}
-                                                        </div>
-                                                        <div className="text-xs text-faint truncate mt-1">{entry.subtitle}</div>
-                                                    </div>
-                                                    {entryCfg && (
-                                                        <button
-                                                            type="button"
-                                                            data-testid={`entry-visibility-${sectionKey}-${idx}`}
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                toggleEntryVisibility(entryCfg.items(), entryCfg.updateFn, idx);
-                                                            }}
-                                                            aria-label={rawEntries[idx]?.hidden ? t("editor.showEntry") : t("editor.hideEntry")}
-                                                            title={rawEntries[idx]?.hidden ? t("editor.showEntry") : t("editor.hideEntry")}
-                                                            className="w-7 h-7 shrink-0 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors flex items-center justify-center"
-                                                        >
-                                                            {rawEntries[idx]?.hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                                                        </button>
-                                                    )}
-                                                    {entryCfg && (
-                                                        <button
-                                                            type="button"
-                                                            data-testid={`entry-delete-${sectionKey}-${idx}`}
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                requestEntryDeletion(sectionKey, [idx]);
-                                                            }}
-                                                            aria-label={t("editor.deleteEntry")}
-                                                            title={t("editor.deleteEntry")}
-                                                            className="w-7 h-7 shrink-0 rounded-lg border border-edge text-faint hover:text-danger hover:border-danger/60 transition-colors flex items-center justify-center"
-                                                        >
-                                                            <Trash2 className="w-3.5 h-3.5" />
-                                                        </button>
-                                                    )}
-                                                    {reorderInfo && (
-                                                        <div className="flex items-center gap-1 shrink-0">
-                                                            <button
-                                                                type="button"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    shiftPreviewEntry(idx, "up", reorderInfo.items, reorderInfo.updateFn);
-                                                                }}
-                                                                disabled={idx === 0}
-                                                                className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
-                                                            >
-                                                                <ChevronUp className="w-3.5 h-3.5" />
-                                                            </button>
-                                                            <button
-                                                                type="button"
-                                                                onClick={(e) => {
-                                                                    e.stopPropagation();
-                                                                    shiftPreviewEntry(idx, "down", reorderInfo.items, reorderInfo.updateFn);
-                                                                }}
-                                                                disabled={idx === entries.length - 1}
-                                                                className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
-                                                            >
-                                                                <ChevronDown className="w-3.5 h-3.5" />
-                                                            </button>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            )}
-                                            </SortableList>
-                                        </div>
-                                    )}
-                                    {entryCfg && isExpanded && (
-                                        <div className="mx-2 mt-1 flex items-center justify-between gap-2 border-t border-edge pb-2 pt-2">
-                                            <div className="flex items-center gap-2">
-                                            <button
-                                                type="button"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    addAndEditEntry(sectionKey);
-                                                }}
-                                                className="h-8 px-2.5 rounded-lg border border-dashed border-faint text-[11px] text-faint hover:text-strong hover:border-strong transition-colors flex items-center gap-1.5"
-                                            >
-                                                <Plus className="w-3.5 h-3.5" />
-                                                {t("editor.addEntry")}
-                                            </button>
-                                            {base === "projects" && (
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setGithubProjectsOpen(true);
-                                                    }}
-                                                    data-testid="projects-add-from-github"
-                                                    title={t("githubProjects.actionTitle")}
-                                                    className="h-8 px-2.5 rounded-lg border border-edge text-[11px] text-faint hover:text-strong hover:border-faint transition-colors flex items-center gap-1.5"
-                                                >
-                                                    <Github className="w-3.5 h-3.5" />
-                                                    {t("githubProjects.action")}
-                                                </button>
-                                            )}
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                            {entryCfg.sortFn && (
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        entryCfg.sortFn?.();
-                                                    }}
-                                                    className="h-8 px-2.5 rounded-lg border border-edge text-[11px] text-faint hover:text-strong hover:border-faint transition-colors flex items-center gap-1.5"
-                                                    title={entryCfg.sortTitle || t("editor.sortEntriesByDateTitle")}
-                                                >
-                                                    <ArrowUpDown className="w-3.5 h-3.5" />
-                                                    {entryCfg.sortLabel || t("editor.sortByDate")}
-                                                </button>
-                                            )}
-                                            <button
-                                                type="button"
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    requestSectionRemoval(sectionKey);
-                                                }}
-                                                className="w-8 h-8 rounded-lg border border-edge text-faint hover:text-danger hover:border-danger/60 transition-colors flex items-center justify-center"
-                                                title={t("editor.deleteSectionAction", { label })}
-                                            >
-                                                <Trash2 className="w-4 h-4" />
-                                            </button>
-                                            </div>
-                                        </div>
-                                    )}
                                 </div>
                             );
                         })}
@@ -4224,14 +3950,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
             {mobileFooter}
 
             {deleteConfirmModal}
-            {entryDeleteConfirmModal}
-            {githubProjectsOpen && (
-                <GithubProjectsImportDialog
-                    existingProjects={resume.projects || []}
-                    onApply={updateProjects}
-                    onClose={() => setGithubProjectsOpen(false)}
-                />
-            )}
+            {githubProjectsDialog}
 
             {importDataOpen && (
                 <ImportDataDialog

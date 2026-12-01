@@ -37,7 +37,7 @@ async function expandCustomizeSection(page: Page, heading: string) {
     };
     const row = page.getByTestId(`customize-row-${sectionIds[heading]}`);
     if (!await row.isVisible()) {
-        await page.getByRole("button", { name: "Whole resume" }).click();
+        await page.getByTestId("section-nav-whole-resume").click();
     }
     await row.click();
 }

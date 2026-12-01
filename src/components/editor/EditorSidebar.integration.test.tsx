@@ -119,10 +119,6 @@ describe("EditorSidebar entry counts and visibility", () => {
         expect(screen.getByTestId("section-count-skills")).toHaveTextContent("3");
         expect(screen.getByTestId("section-count-projects")).toHaveTextContent("0");
 
-        // still present when the card is expanded
-        await user.click(screen.getByTestId("section-expand-skills"));
-        expect(screen.getByTestId("section-count-skills")).toHaveTextContent("3");
-
         // removing an entry updates the badge
         act(() => {
             const resume = useResumeStore.getState().resume;
@@ -196,31 +192,6 @@ describe("EditorSidebar entry counts and visibility", () => {
         useI18nStore.setState({ locale: "en", _hydrated: true });
     });
 
-    it("toggles individual entry visibility and dims the row", async () => {
-        const user = userEvent.setup();
-        seedSkillsResume();
-
-        render(
-            <TooltipProvider>
-                <EditorSidebar />
-            </TooltipProvider>,
-        );
-
-        // expand the skills card to reveal entry rows
-        await user.click(screen.getByTestId("section-expand-skills"));
-
-        const entryToggle = screen.getByTestId("entry-visibility-skills-1");
-        await user.click(entryToggle);
-
-        const skills = useResumeStore.getState().resume.skillGroups[0].skills;
-        expect(skills[1].hidden).toBe(true);
-        expect(skills[0].hidden).toBe(false);
-        expect(screen.getByTestId("entry-row-skills-1").className).toMatch(/opacity/);
-
-        await user.click(screen.getByTestId("entry-visibility-skills-1"));
-        expect(useResumeStore.getState().resume.skillGroups[0].skills[1].hidden).toBe(false);
-    });
-
     const seedTwoEducationEntries = () => {
         const resume = createEmptyResume();
         resume.settings.contentSections = ["education"];
@@ -231,38 +202,71 @@ describe("EditorSidebar entry counts and visibility", () => {
         useResumeStore.setState({ resume });
     };
 
+    it("toggles individual entry visibility and dims the row", async () => {
+        const user = userEvent.setup();
+        seedTwoEducationEntries();
+
+        render(
+            <TooltipProvider>
+                <EditorSidebar />
+            </TooltipProvider>,
+        );
+
+        await user.click(screen.getByTestId("section-card-education"));
+        await user.click(screen.getAllByTestId("entry-toggle")[1]);
+        await user.click(screen.getByTestId("entry-form-visibility"));
+
+        const education = useResumeStore.getState().resume.education;
+        expect(education[1].hidden).toBe(true);
+        expect(education[0].hidden).toBe(false);
+        expect(screen.getAllByTestId("entry-row")[1].className).toMatch(/opacity/);
+
+        await user.click(screen.getByTestId("entry-form-visibility"));
+        expect(useResumeStore.getState().resume.education[1].hidden).toBe(false);
+    });
+
+    it("opens every section's editor from its card instead of repeating its entries there", async () => {
+        const user = userEvent.setup();
+        seedSkillsResume();
+        render(<TooltipProvider><EditorSidebar /></TooltipProvider>);
+
+        expect(screen.queryByTestId("entry-row")).not.toBeInTheDocument();
+        await user.click(screen.getByTestId("section-card-skills"));
+
+        expect(screen.getAllByTestId("entry-toggle")).toHaveLength(3);
+    });
+
+    it("lists a section's entries collapsed to their title and dates", async () => {
+        const user = userEvent.setup();
+        seedTwoEducationEntries();
+        render(<TooltipProvider><EditorSidebar /></TooltipProvider>);
+
+        await user.click(screen.getByTestId("section-card-education"));
+
+        const toggles = screen.getAllByTestId("entry-toggle");
+        expect(toggles).toHaveLength(2);
+        for (const toggle of toggles) expect(toggle).toHaveAttribute("aria-expanded", "false");
+        expect(screen.getAllByTestId("entry-row-title").map((title) => title.textContent)).toEqual(["BSc", "MSc"]);
+        expect(screen.queryByDisplayValue("MIT")).not.toBeInTheDocument();
+
+        await user.click(toggles[0]);
+        expect(screen.getByDisplayValue("MIT")).toBeInTheDocument();
+        expect(screen.queryByDisplayValue("Stanford")).not.toBeInTheDocument();
+    });
+
     it("deletes a single entry via the confirm dialog", async () => {
         const user = userEvent.setup();
         seedTwoEducationEntries();
         render(<TooltipProvider><EditorSidebar /></TooltipProvider>);
 
-        await user.click(screen.getByTestId("section-expand-education"));
-        await user.click(screen.getByTestId("entry-delete-education-0"));
+        await user.click(screen.getByTestId("section-card-education"));
+        await user.click(screen.getAllByTestId("entry-toggle")[0]);
+        await user.click(screen.getByRole("button", { name: "Delete entry" }));
         await user.click(screen.getByRole("button", { name: "Delete" }));
 
         const edu = useResumeStore.getState().resume.education;
         expect(edu).toHaveLength(1);
         expect(edu[0].institution).toBe("Stanford");
-    });
-
-    it("bulk-hides then bulk-deletes selected entries", async () => {
-        const user = userEvent.setup();
-        seedTwoEducationEntries();
-        render(<TooltipProvider><EditorSidebar /></TooltipProvider>);
-
-        await user.click(screen.getByTestId("section-expand-education"));
-        await user.click(screen.getByTestId("entry-select-education-0"));
-        await user.click(screen.getByTestId("entry-select-education-1"));
-
-        await user.click(screen.getByTitle("Hide selected"));
-        let edu = useResumeStore.getState().resume.education;
-        expect(edu[0].hidden).toBe(true);
-        expect(edu[1].hidden).toBe(true);
-
-        await user.click(screen.getByTestId("bulk-delete-education"));
-        await user.click(screen.getByRole("button", { name: "Delete" }));
-        edu = useResumeStore.getState().resume.education;
-        expect(edu).toHaveLength(0);
     });
 
 });
@@ -330,7 +334,8 @@ describe("EditorSidebar content overview", () => {
         await user.click(screen.getByTestId("add-content-courses"));
 
         expect(useResumeStore.getState().resume.courses).toHaveLength(1);
-        expect(screen.getByRole("heading", { name: /Edit entry in/i })).toBeInTheDocument();
+        expect(screen.getAllByTestId("entry-toggle")).toHaveLength(1);
+        expect(screen.getByTestId("entry-toggle")).toHaveAttribute("aria-expanded", "true");
     });
 
     it("keeps the entries of a section that is re-added, without appending a blank one", async () => {
@@ -360,10 +365,11 @@ describe("EditorSidebar content overview", () => {
         await user.click(screen.getByTestId("add-content-courses"));
 
         expect(useResumeStore.getState().resume.courses).toHaveLength(1);
-        expect(screen.getByTestId("courses-meta-add-entry")).toBeInTheDocument();
+        expect(screen.getByTestId("entry-row-title")).toHaveTextContent("Distributed Systems");
+        expect(screen.getByTestId("entry-toggle")).toHaveAttribute("aria-expanded", "false");
     });
 
-    it("adds an entry straight from the section meta editor", async () => {
+    it("adds an entry from the section editor and opens it", async () => {
         const user = userEvent.setup();
         const resume = createEmptyResume();
         resume.settings.contentSections = ["courses"];
@@ -376,10 +382,10 @@ describe("EditorSidebar content overview", () => {
         );
 
         await user.click(screen.getByTestId("section-edit-courses"));
-        await user.click(screen.getByTestId("courses-meta-add-entry"));
+        await user.click(screen.getByTestId("courses-add-entry"));
 
         expect(useResumeStore.getState().resume.courses).toHaveLength(1);
-        expect(screen.getByRole("heading", { name: /Edit entry in/i })).toBeInTheDocument();
+        expect(screen.getByTestId("entry-toggle")).toHaveAttribute("aria-expanded", "true");
     });
 });
 
@@ -423,9 +429,9 @@ describe("EditorSidebar language assessment", () => {
             </TooltipProvider>,
         );
 
-        // Expand the section, then open the single entry's editor.
+        // Open the section, then the entry.
         await user.click(screen.getByTestId("section-card-languages"));
-        await user.click(screen.getByTestId("entry-row-languages-0"));
+        await user.click(screen.getByTestId("entry-toggle"));
         await user.type(screen.getByPlaceholderText("Certificate or result number"), "TRF-12345");
         await user.type(
             screen.getByPlaceholderText("https://issuer.example/verify/..."),
@@ -478,7 +484,7 @@ describe("EditorSidebar language assessment", () => {
         );
 
         await user.click(screen.getByTestId("section-card-languages"));
-        await user.click(screen.getByTestId("entry-row-languages-0"));
+        await user.click(screen.getByTestId("entry-toggle"));
         await user.click(screen.getByTestId("language-level-mode-detailed"));
 
         expect(useResumeStore.getState().resume.languages[0]).toMatchObject({
@@ -523,7 +529,7 @@ describe("EditorSidebar customize defaults", () => {
 
         await user.click(screen.getByTestId("sidebar-tab-customize"));
 
-        expect(screen.getByRole("button", { name: "Whole resume" })).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByTestId("section-nav-whole-resume")).toHaveAttribute("aria-current", "true");
         expect(screen.getByText("Appearance")).toBeInTheDocument();
         expect(screen.getByText("Document")).toBeInTheDocument();
         expect(screen.getByTestId("customize-row-templates")).toBeInTheDocument();
@@ -536,7 +542,8 @@ describe("EditorSidebar customize defaults", () => {
         expect(screen.getByTestId("measurement-system-select")).toBeInTheDocument();
         expect(screen.queryByTestId("customize-row-templates")).not.toBeInTheDocument();
 
-        await user.click(screen.getByRole("button", { name: "Whole resume" }));
+        // Whole resume stays in the navigator inside a focused panel, and leads back.
+        await user.click(screen.getByTestId("section-nav-whole-resume"));
         expect(screen.getByTestId("customize-row-templates")).toBeInTheDocument();
     });
 
@@ -567,16 +574,16 @@ describe("EditorSidebar customize defaults", () => {
         );
 
         await user.click(screen.getByTestId("sidebar-tab-customize"));
-        await user.click(screen.getByRole("button", { name: "Current section" }));
+        await user.click(screen.getByTestId("section-nav-experience"));
         await user.click(screen.getByTestId("sidebar-tab-content"));
         await user.click(screen.getByTestId("sidebar-tab-customize"));
-        expect(screen.getByRole("button", { name: "Current section" })).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByTestId("section-nav-experience")).toHaveAttribute("aria-current", "true");
 
-        await user.click(screen.getByRole("button", { name: "Whole resume" }));
+        await user.click(screen.getByTestId("section-nav-whole-resume"));
         await user.click(screen.getByTestId("sidebar-tab-content"));
         await user.click(screen.getByTestId("sidebar-tab-customize"));
-        expect(screen.getByRole("button", { name: "Whole resume" })).toHaveAttribute("aria-pressed", "true");
-        expect(screen.getByRole("button", { name: "Current section" })).toHaveAttribute("aria-pressed", "false");
+        expect(screen.getByTestId("section-nav-whole-resume")).toHaveAttribute("aria-current", "true");
+        expect(screen.getByTestId("section-nav-experience")).not.toHaveAttribute("aria-current");
     });
 
     it("exposes CV language in Content and opens its region settings", async () => {
@@ -691,12 +698,9 @@ describe("EditorSidebar customize defaults", () => {
         );
 
         await user.click(screen.getByTestId("sidebar-tab-customize"));
-        await user.click(screen.getByRole("button", { name: "Current section" }));
-        expect(screen.getByTestId("customize-section-select")).toHaveClass(
-            "h-8",
-            "border-transparent",
-            "bg-transparent",
-        );
+        await user.click(screen.getByTestId("section-nav-experience"));
+        // The section navigator marks the section being styled.
+        expect(within(screen.getByTestId("section-navigator")).getByTestId("section-nav-experience")).toHaveAttribute("aria-current", "true");
         await user.click(screen.getByTestId("customize-row-sectionHeadings"));
         await user.click(screen.getByRole("button", { name: "Clean" }));
 
@@ -784,5 +788,198 @@ describe("Import data in the editor", () => {
         fireEvent.click(screen.getByTestId("import-hub-undo"));
         expect(useResumeStore.getState().resume.experience).toEqual([]);
         expect(useResumeStore.getState().isDirty).toBe(true);
+    });
+});
+
+describe("EditorSidebar Go to from the preview", () => {
+    beforeEach(() => {
+        class MockWorker {
+            addEventListener() { /* no-op */ }
+            removeEventListener() { /* no-op */ }
+            postMessage() { /* no-op */ }
+        }
+        vi.stubGlobal("Worker", MockWorker);
+        resetStore();
+    });
+
+    afterEach(() => {
+        cleanup();
+        vi.unstubAllGlobals();
+    });
+
+    function renderSidebar() {
+        render(
+            <TooltipProvider>
+                <EditorSidebar />
+            </TooltipProvider>,
+        );
+    }
+
+    async function highlighted(): Promise<HTMLElement> {
+        // The reveal runs on the next animation frame.
+        let element: HTMLElement | null = null;
+        await vi.waitFor(() => {
+            element = document.querySelector<HTMLElement>("[data-edit-highlight]");
+            expect(element).not.toBeNull();
+        });
+        return element as unknown as HTMLElement;
+    }
+
+    it("lands on and outlines the Summary field, not just Personal Details", async () => {
+        renderSidebar();
+        act(() => useResumeStore.getState().requestEditorNav("basics", null, "summary"));
+
+        const target = await highlighted();
+        expect(target).toHaveAttribute("data-edit-target", "summary");
+        expect(within(target).getByTestId("basics-summary-input")).toBeInTheDocument();
+    });
+
+    it("lands on and outlines the one skill that was clicked", async () => {
+        seedSkillsResume();
+        renderSidebar();
+        act(() => useResumeStore.getState().requestEditorNav("skills", 0, "skill:s2"));
+
+        const target = await highlighted();
+        expect(target).toHaveAttribute("data-edit-target", "skill:s2");
+        expect(within(target).getByDisplayValue("Go")).toBeInTheDocument();
+    });
+
+    it("outlines the entry itself when no finer target is given", async () => {
+        const resume = createEmptyResume();
+        resume.settings.contentSections = ["experience"];
+        resume.experience = [0, 1].map((n) => ({
+            id: `e${n}`, hidden: false, company: `Co ${n}`, position: "Engineer", start: "2024-01", end: "Present",
+            location: "", description: "", highlights: [], skills: [], url: "", urlIcon: "auto",
+        })) as never;
+        useResumeStore.setState({ resume });
+        renderSidebar();
+        act(() => useResumeStore.getState().requestEditorNav("experience", 1));
+
+        const target = await highlighted();
+        expect(target).toHaveAttribute("data-edit-target", "entry:1");
+        expect(within(target).getByDisplayValue("Co 1")).toBeInTheDocument();
+    });
+});
+
+describe("EditorSidebar skills collapse", () => {
+    beforeEach(() => {
+        class MockWorker {
+            addEventListener() { /* no-op */ }
+            removeEventListener() { /* no-op */ }
+            postMessage() { /* no-op */ }
+        }
+        vi.stubGlobal("Worker", MockWorker);
+        resetStore();
+        seedSkillsResume();
+        render(
+            <TooltipProvider>
+                <EditorSidebar />
+            </TooltipProvider>,
+        );
+        act(() => useResumeStore.getState().requestEditorNav("skills", null));
+    });
+
+    afterEach(() => {
+        cleanup();
+        vi.unstubAllGlobals();
+    });
+
+    const toggles = () => screen.getAllByTestId("entry-toggle");
+
+    it("shows every skill collapsed to its name", () => {
+        expect(toggles()).toHaveLength(3);
+        for (const toggle of toggles()) expect(toggle).toHaveAttribute("aria-expanded", "false");
+        expect(screen.getByText("TypeScript")).toBeInTheDocument();
+        expect(screen.queryByDisplayValue("TypeScript")).not.toBeInTheDocument();
+        // The level shows beside the name; Rust has none.
+        expect(screen.getAllByTestId("entry-row-subtitle").map((level) => level.textContent)).toEqual(["· Expert", "· Competent"]);
+    });
+
+    it("opens and closes one skill", async () => {
+        const user = userEvent.setup();
+        await user.click(toggles()[1]);
+        expect(toggles()[1]).toHaveAttribute("aria-expanded", "true");
+        expect(screen.getByDisplayValue("Go")).toBeInTheDocument();
+        expect(screen.queryByDisplayValue("TypeScript")).not.toBeInTheDocument();
+
+        await user.click(toggles()[1]);
+        expect(screen.queryByDisplayValue("Go")).not.toBeInTheDocument();
+    });
+
+    it("opens a newly added skill, ready for its name", async () => {
+        const user = userEvent.setup();
+        await user.click(screen.getByTestId("skills-add-entry"));
+        expect(toggles()).toHaveLength(4);
+        expect(toggles()[3]).toHaveAttribute("aria-expanded", "true");
+        expect(toggles()[0]).toHaveAttribute("aria-expanded", "false");
+    });
+});
+
+describe("EditorSidebar section navigation", () => {
+    beforeEach(() => {
+        vi.stubGlobal("Worker", class {
+            addEventListener() {}
+            removeEventListener() {}
+            postMessage() {}
+        });
+        resetStore();
+        const resume = seedSkillsResume();
+        resume.settings.contentSections = ["skills", "projects"];
+        useResumeStore.setState({ resume: { ...resume } });
+        render(<TooltipProvider><EditorSidebar /></TooltipProvider>);
+    });
+
+    afterEach(() => {
+        cleanup();
+        vi.unstubAllGlobals();
+    });
+
+    const navigator = () => within(screen.getByTestId("section-navigator"));
+
+    it("lists every section in Content and jumps between section editors", async () => {
+        const user = userEvent.setup();
+        await user.click(screen.getByTestId("section-card-skills"));
+
+        expect(navigator().getByTestId("section-nav-skills")).toHaveAttribute("aria-current", "true");
+        expect(navigator().getAllByRole("button").map((button) => button.textContent)).toEqual(["Personal details", "Skills", "Projects"]);
+
+        await user.click(navigator().getByTestId("section-nav-projects"));
+        expect(navigator().getByTestId("section-nav-projects")).toHaveAttribute("aria-current", "true");
+        expect(screen.getByTestId("projects-add-entry")).toBeInTheDocument();
+
+        await user.click(navigator().getByTestId("section-nav-basics"));
+        expect(screen.getByTestId("basics-name-input")).toBeInTheDocument();
+    });
+
+    it("opens the Design settings of the section being edited", async () => {
+        const user = userEvent.setup();
+        await user.click(screen.getByTestId("section-card-projects"));
+        await user.click(screen.getByTestId("section-design-link"));
+
+        const state = useResumeStore.getState();
+        expect(state.sidebarTab).toBe("customize");
+        expect(state.customizeScope).toBe("section");
+        expect(state.selectedCustomizeSection).toBe("projects");
+    });
+
+    it("opens Personal details' own Design panel from its form", async () => {
+        const user = userEvent.setup();
+        await user.click(screen.getByTestId("sidebar-basics-card"));
+        await user.click(screen.getByTestId("section-design-link"));
+
+        // Design opens on the Personal details panel, and its navigator marks it.
+        expect(useResumeStore.getState().sidebarTab).toBe("customize");
+        await vi.waitFor(() => expect(navigator().getByTestId("section-nav-basics")).toHaveAttribute("aria-current", "true"));
+    });
+
+    it("uses the same navigator in Design to pick the section to style", async () => {
+        const user = userEvent.setup();
+        await user.click(screen.getByTestId("sidebar-tab-customize"));
+
+        expect(navigator().getAllByRole("button").map((button) => button.textContent)).toEqual(["Whole resume", "Personal details", "Skills", "Projects"]);
+        await user.click(navigator().getByTestId("section-nav-projects"));
+
+        expect(useResumeStore.getState().selectedCustomizeSection).toBe("projects");
+        expect(useResumeStore.getState().customizeScope).toBe("section");
     });
 });

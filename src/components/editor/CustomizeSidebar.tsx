@@ -15,6 +15,8 @@ import type { InterestsDisplay, InterestsSeparator, ResumeSettings, SectionStyle
 import { DEFAULT_INTERESTS_SECTION, DEFAULT_SKILLS_SECTION } from "@/lib/schema";
 import { resolvePlacement, resolveSectionPlacements } from "@/lib/layout/section-placement";
 import type { LucideIcon } from "lucide-react";
+import { CONTENT_SECTIONS } from "./content-section-registry";
+import { SectionNavigator, type SectionNavItem } from "./SectionNavigator";
 import { createContext, useContext, useId, useState, useRef, useEffect, useMemo, type ChangeEvent, type ReactNode } from "react";
 import {
     CUSTOMIZE_GROUPS,
@@ -676,6 +678,9 @@ export function TickSlider({
 // ---------------------------------------------------
 // Draggable Section List
 // ---------------------------------------------------
+
+/** The Design navigator's first item; never a section key. */
+const WHOLE_RESUME_NAV_KEY = "whole-resume";
 
 const SECTION_LABELS: Record<string, { labelKey: string, icon: any }> = {
     experience: { labelKey: "customize.sectionExperience", icon: Briefcase },
@@ -2413,10 +2418,37 @@ export function CustomizeSidebar() {
         const meta = SECTION_LABELS[base];
         return meta ? t(meta.labelKey) : base;
     };
-    const sectionOptions = availableSectionKeys.map((sectionKey) => ({
-        value: sectionKey,
-        label: getCustomizeSectionLabel(sectionKey),
-    }));
+    const requestSectionDesign = useResumeStore((state) => state.requestSectionDesign);
+    // Same sections, in the same order, as the Content tab's navigator. Personal
+    // details opens its header panel; every other section its own scope.
+    // "Whole resume" leads the row: it is the scope every section inherits from.
+    const designNavItems: SectionNavItem[] = [
+        { key: WHOLE_RESUME_NAV_KEY, label: t("customize.wholeResume"), icon: Layout },
+        { key: "basics", label: t(CONTENT_SECTIONS[0].labelKey), icon: CONTENT_SECTIONS[0].icon },
+        ...availableSectionKeys.map((sectionKey) => ({
+            key: sectionKey,
+            label: getCustomizeSectionLabel(sectionKey),
+            icon: SECTION_LABELS[getSectionBaseId(sectionKey)]?.icon ?? null,
+        })),
+    ];
+    const activeDesignNavKey = activeCustomizeSection === "personalDetails"
+        ? "basics"
+        : scope === "section" ? selectedCustomizeSection : WHOLE_RESUME_NAV_KEY;
+    const designNavigator = (
+        <SectionNavigator
+            items={designNavItems}
+            activeKey={activeDesignNavKey}
+            onSelect={(key) => {
+                setSearchQuery("");
+                if (key !== WHOLE_RESUME_NAV_KEY) {
+                    requestSectionDesign(key);
+                    return;
+                }
+                setScope("resume");
+                setActiveCustomizeSection(null);
+            }}
+        />
+    );
     const selectedSectionLabel = selectedCustomizeSection
         ? getCustomizeSectionLabel(selectedCustomizeSection)
         : t("customize.currentSection");
@@ -2804,50 +2836,14 @@ export function CustomizeSidebar() {
                             className="h-10 w-full bg-transparent px-2 py-2 text-sm text-strong outline-none placeholder:text-faint"
                         />
                     </div>
-                    <div className="grid grid-cols-2 gap-1 p-1">
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setScope("resume");
-                                setActiveCustomizeSection(null);
-                            }}
-                            aria-pressed={scope === "resume"}
-                            className={`h-8 rounded-md px-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
-                                scope === "resume" ? "bg-surface-3 text-bright" : "text-faint hover:bg-surface-2 hover:text-strong"
-                            }`}
-                        >
-                            {t("customize.wholeResume")}
-                        </button>
-                        <button
-                            type="button"
-                            disabled={availableSectionKeys.length === 0}
-                            onClick={() => {
-                                const sectionKey = selectedCustomizeSection || availableSectionKeys[0] || null;
-                                if (sectionKey) setSelectedCustomizeSection(sectionKey);
-                                setScope("section");
-                                setActiveCustomizeSection(null);
-                            }}
-                            aria-pressed={scope === "section"}
-                            className={`h-8 rounded-md px-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40 ${
-                                scope === "section" ? "bg-surface-3 text-bright" : "text-faint hover:bg-surface-2 hover:text-strong"
-                            }`}
-                        >
-                            {t("customize.currentSection")}
-                        </button>
-                    </div>
-                    {scope === "section" && selectedCustomizeSection ? (
-                        <div className="px-2 pb-2 pt-0.5">
-                            <Select
-                                value={selectedCustomizeSection}
-                                onChange={(value) => setSelectedCustomizeSection(value)}
-                                options={sectionOptions}
-                                testId="customize-section-select"
-                                compact
-                            />
-                        </div>
-                    ) : null}
+                    {designNavigator}
                 </div>
-            ) : null}
+            ) : (
+                // A focused panel hides the search bar, but not the way to other sections.
+                <div className="sticky top-0 z-20 mb-1 rounded-lg border border-edge bg-surface-1" style={{ order: -1000 }}>
+                    {designNavigator}
+                </div>
+            )}
 
             {!activeCustomizeSection && searchQuery.trim() ? (
                 <CustomizeGroupLabel label={t("customize.searchResults")} order={0} />
