@@ -147,10 +147,13 @@ function SectionDesignButton({ section }: { section: string }) {
             type="button"
             onClick={() => requestSectionDesign(section)}
             data-testid="section-design-link"
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
+            aria-label={t("editor.customizeSection")}
+            title={t("editor.customizeSection")}
+            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs px-3 py-1.5 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
         >
             <Palette className="h-3.5 w-3.5" />
-            {t("editor.customizeSection")}
+            {/* A phone keeps only the icon, so the header stays on one line. */}
+            <span className="hidden sm:inline">{t("editor.customizeSection")}</span>
         </button>
     );
 }
@@ -1723,7 +1726,7 @@ function SectionEditForm({
                                 </span>
                                 {/* The subtitle gives way first, so the title stays readable. */}
                                 {preview.subtitle ? (
-                                    <span data-testid="entry-row-subtitle" className="min-w-0 shrink-[4] truncate text-xs font-normal text-faint">
+                                    <span data-testid="entry-row-subtitle" className="hidden min-w-0 shrink-[4] truncate text-xs font-normal text-faint sm:inline">
                                         · {preview.subtitle}
                                     </span>
                                 ) : null}
@@ -2655,7 +2658,7 @@ function SectionEditForm({
                         <button
                             type="button"
                             onClick={onRemove}
-                            className="text-xs px-3 py-1.5 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
+                            className="shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
                         >
                             {t("editor.removeSection")}
                         </button>
