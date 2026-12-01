@@ -12,9 +12,9 @@ test("edit → apply → form/preview → undo", async ({ page }) => {
     await expect(page.getByRole("button", { name: "Undo apply" })).toBeVisible();
     await page.getByTestId("sidebar-tab-content").first().click();
     await expect(page.locator("text=JSON Architect >> visible=true").first()).toBeVisible();
-    const entry = page.getByTestId("entry-row-experience-1");
-    if (!await entry.isVisible()) await page.getByTestId("section-expand-experience").click();
-    await entry.click();
+    // The applied edit swapped the two entries, so JSON Architect is now second.
+    await page.getByTestId("section-card-experience").click();
+    await page.getByTestId("entry-toggle").nth(1).click();
     await expect(page.locator('input[value="JSON Architect"]')).toBeVisible();
     await page.keyboard.press("ControlOrMeta+Shift+J");
     await page.getByRole("button", { name: "Undo apply" }).click();

@@ -44,18 +44,18 @@ test("hiding one entry keeps its siblings in the preview", async ({ page }) => {
 
     // add a second entry
     await page.getByTestId("section-edit-experience").click();
-    await page.getByTestId("experience-meta-add-entry").click();
+    await page.getByTestId("experience-add-entry").click();
     await page.getByTestId("entry-input-position").last().fill("Hidden Role");
     await page.getByTestId("entry-input-company").last().fill("Shadow Co");
-    await page.getByTestId("section-form-back").click();
 
     const previewPage = page.locator(".resume-page").first();
     await expect(previewPage.getByText("Hidden Role")).toBeVisible();
 
-    await page.getByTestId("section-expand-experience").click();
-    await page.getByTestId("entry-visibility-experience-1").click();
+    // Hide the new (second, already open) entry from its own form.
+    await page.getByTestId("entry-form-visibility").last().click();
 
     await expect(previewPage.getByText("Hidden Role")).toHaveCount(0);
     await expect(previewPage.getByText("Visible Role")).toBeVisible();
-    await expect(page.getByTestId("entry-row-experience-1")).toBeVisible();
+    // It stays in the list, dimmed.
+    await expect(page.getByTestId("entry-row").nth(1)).toHaveClass(/opacity-50/);
 });
