@@ -198,6 +198,23 @@ describe("useResumeStore", () => {
         expect(reloaded.lastSavedAt).not.toBeNull();
     });
 
+    it("keeps an edit made while a save is in flight unsaved, so it is saved next", async () => {
+        const id = await useResumeStore.getState().createNew();
+        useResumeStore.getState().updateBasics({ name: "First" });
+
+        // The edit lands after the save took its copy but before it finished.
+        const saving = useResumeStore.getState().saveToDb();
+        useResumeStore.getState().updateBasics({ name: "Second" });
+        await saving;
+
+        expect((await db.resumes.get(id))?.basics.name).toBe("First");
+        expect(useResumeStore.getState().isDirty).toBe(true);
+
+        await useResumeStore.getState().saveToDb();
+        expect((await db.resumes.get(id))?.basics.name).toBe("Second");
+        expect(useResumeStore.getState().isDirty).toBe(false);
+    });
+
     it("saves nothing once persistence is suspended for data deletion", async () => {
         const id = await useResumeStore.getState().createNew();
         useResumeStore.getState().updateBasics({ name: "Before" });

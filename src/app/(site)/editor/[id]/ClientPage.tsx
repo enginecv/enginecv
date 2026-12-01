@@ -354,6 +354,8 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
         return () => window.removeEventListener("resize", update);
     }, []);
 
+    // Restarts on every edit (`resume` is replaced each time), so a CV that is
+    // still dirty after a save, because it changed while saving, is saved again.
     useEffect(() => {
         if (!isLoaded || !activeResumeId || !isDirty || !autoSaveEnabled) {
             return;
@@ -364,7 +366,7 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
         }, 300);
 
         return () => clearTimeout(timeoutId);
-    }, [saveToDb, isLoaded, activeResumeId, isDirty, autoSaveEnabled]);
+    }, [saveToDb, isLoaded, activeResumeId, isDirty, autoSaveEnabled, resume]);
 
     useEffect(() => {
         const flush = () => {
