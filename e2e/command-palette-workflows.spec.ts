@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { waitForEditorShortcuts } from "./helpers/editor";
 
 async function createBlankResume(page: Page) {
     await page.goto("/dashboard");
@@ -8,6 +9,7 @@ async function createBlankResume(page: Page) {
 }
 
 async function openPalette(page: Page, query: string) {
+    await waitForEditorShortcuts(page);
     await page.keyboard.press("Control+k");
     const palette = page.getByRole("dialog", { name: "Command palette" });
     const input = palette.getByRole("combobox");

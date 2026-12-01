@@ -6,9 +6,14 @@ test("JSON editor fits 360 px German layout", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await openJsonFixture(page);
     await page.evaluate(() => {
-        const raw = JSON.parse(localStorage.getItem("enginecv-preferences")!);
-        raw.preferences.appearance.locale = "de";
-        localStorage.setItem("enginecv-preferences", JSON.stringify(raw));
+        const raw = JSON.parse(localStorage.getItem("enginecv-preferences") ?? "null");
+        if (raw) {
+            raw.preferences.appearance.locale = "de";
+            localStorage.setItem("enginecv-preferences", JSON.stringify(raw));
+        } else {
+            // A fresh browser has saved no preferences yet; the app then reads the older key.
+            localStorage.setItem("enginecv-locale", "de");
+        }
     });
     await page.reload(); await page.getByTestId("sidebar-tab-json").first().click();
     await expect(page.getByRole("textbox", { name: "Lebenslauf-JSON" })).toBeVisible();
@@ -99,11 +104,12 @@ test("dashboard template tabs and search stay usable on mobile", async ({ page }
 
     await page.getByRole("button", { name: "Search templates..." }).click();
     await page.getByPlaceholder("Search templates...").last().fill("Developer");
-    await expect(page.locator('[data-testid="templates-catalog-card"]').filter({ hasText: "Developer" })).toBeVisible();
+    // Other cards mention developers in their descriptions; match the template's own name.
+    await expect(page.locator('[data-testid="templates-catalog-card"]:visible').filter({ has: page.getByText("Developer", { exact: true }) })).toBeVisible();
 
     await page.locator('[data-testid="dashboard-template-filter"]:visible').click();
     await page.getByRole("button", { name: /Your Templates/ }).click();
-    await expect(page.getByText('No saved templates match "Developer".')).toBeVisible();
+    await expect(page.getByText('No saved templates match "Developer".').filter({ visible: true })).toBeVisible();
 
     const layout = await page.evaluate(() => ({
         clientWidth: document.documentElement.clientWidth,

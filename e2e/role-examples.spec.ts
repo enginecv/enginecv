@@ -18,7 +18,7 @@ test.describe("example page", () => {
         await expect(page.getByRole("heading", { level: 1 })).toContainText("Nurse CV Example");
         await expect(page.getByTestId("role-example-tips").getByRole("listitem")).toHaveCount(5);
         await expect(page.getByTestId("role-example-skills").getByRole("listitem").first()).toBeVisible();
-        await expect(page.getByTestId("role-example-text")).toContainText("Amra Begović");
+        await expect(page.getByTestId("role-example-text")).toContainText("Registered Nurse — Intensive Care");
         await expect(page.getByRole("link", { name: /Template used/ })).toHaveAttribute("href", "/cv-templates/lebenslauf");
         await expect(page.getByTestId("role-example-preview").locator(".resume-page").first()).toBeVisible({ timeout: 20_000 });
         await expectNoA11yViolations(page, { include: ["[data-testid=role-example]"], label: "role example page" });
@@ -26,7 +26,7 @@ test.describe("example page", () => {
 
     test("serves the CV text without running any script", async ({ request }) => {
         const html = await (await request.get("/cv-examples/software-developer")).text();
-        expect(html).toContain("Emir Hadžić");
+        expect(html).toContain("Full-Stack Developer — TypeScript, React, Node.js");
         expect(html).toContain("Cut page load from 4.1 s to 1.3 s");
         expect(html).toContain('<link rel="canonical" href="https://enginecv.app/cv-examples/software-developer"');
         expect(html).not.toContain('content="noindex');
@@ -142,7 +142,7 @@ test.describe("edit this example", () => {
     test("opens the editor on a copy and lists it on the dashboard", async ({ page }) => {
         await page.goto("/cv-examples/nurse");
         await pressEdit(page);
-        await expect(page.locator(".resume-page").first().getByText("Amra Begović").first()).toBeVisible();
+        await expect(page.locator(".resume-page").first().getByText("Registered Nurse — Intensive Care").first()).toBeVisible();
 
         await page.goto("/dashboard");
         await expect(page.getByText("Example – Nurse").first()).toBeVisible();

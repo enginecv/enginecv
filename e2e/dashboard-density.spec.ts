@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("density control changes the templates grid, not just resumes", async ({ page }) => {
     await page.goto("/dashboard?tab=templates");
+    // The tab opens on an overview of both kinds; the full built-in grid is one click away.
+    await page.getByTestId("dashboard-overview-builtin-see-all").click();
 
     const builtinGrid = page.getByTestId("dashboard-builtin-template-grid");
     await expect(builtinGrid).toBeVisible();

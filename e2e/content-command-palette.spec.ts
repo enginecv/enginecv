@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { waitForEditorShortcuts } from "./helpers/editor";
 
 async function createBlankResume(page: Page) {
     await page.goto("/dashboard");
@@ -8,6 +9,7 @@ async function createBlankResume(page: Page) {
 }
 
 async function openContentCommands(page: Page) {
+    await waitForEditorShortcuts(page);
     await page.keyboard.press("Control+k");
     const input = page.locator("[cmdk-input]");
     await input.fill("content");
@@ -30,7 +32,7 @@ test("content commands open configured sections and explicitly add missing secti
     await page.keyboard.press("Enter");
 
     // The new section opens on its first entry, ready to fill in.
-    await expect(page.getByRole("heading", { name: "Education" })).toBeVisible();
+    await expect(page.getByTestId("editor-sidebar").getByRole("heading", { name: "Education" })).toBeVisible();
     await expect(page.getByTestId("entry-toggle")).toHaveAttribute("aria-expanded", "true");
     await page.getByTestId("section-form-back").click();
     await expect(page.getByTestId("section-card-education")).toBeVisible();
