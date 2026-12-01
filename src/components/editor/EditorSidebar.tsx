@@ -3614,7 +3614,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
         }),
     ];
     const contentNavigator = (
-        <div className="mb-2 shrink-0 rounded-lg border border-edge bg-surface-1 p-1">
+        <div className="mb-2 shrink-0 rounded-lg border border-edge bg-surface-1">
             <SectionNavigator items={contentNavItems} activeKey={activeSection} onSelect={(key) => openSection(key)} />
         </div>
     );

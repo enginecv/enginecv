@@ -109,7 +109,7 @@ test.describe("editor preview headings and text", () => {
         await menuButton(page, "Section design").click();
 
         await expect(page.getByTestId("entry-toggle")).toHaveCount(0);
-        await expect(page.getByText("Current section", { exact: true }).first()).toBeVisible();
+        await expect(page.getByTestId("section-nav-experience")).toHaveAttribute("aria-current", "true");
     });
 });
 

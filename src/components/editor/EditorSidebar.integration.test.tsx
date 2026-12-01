@@ -529,7 +529,7 @@ describe("EditorSidebar customize defaults", () => {
 
         await user.click(screen.getByTestId("sidebar-tab-customize"));
 
-        expect(screen.getByRole("button", { name: "Whole resume" })).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByTestId("section-nav-whole-resume")).toHaveAttribute("aria-current", "true");
         expect(screen.getByText("Appearance")).toBeInTheDocument();
         expect(screen.getByText("Document")).toBeInTheDocument();
         expect(screen.getByTestId("customize-row-templates")).toBeInTheDocument();
@@ -542,7 +542,8 @@ describe("EditorSidebar customize defaults", () => {
         expect(screen.getByTestId("measurement-system-select")).toBeInTheDocument();
         expect(screen.queryByTestId("customize-row-templates")).not.toBeInTheDocument();
 
-        await user.click(screen.getByRole("button", { name: "Whole resume" }));
+        // Whole resume stays in the navigator inside a focused panel, and leads back.
+        await user.click(screen.getByTestId("section-nav-whole-resume"));
         expect(screen.getByTestId("customize-row-templates")).toBeInTheDocument();
     });
 
@@ -573,16 +574,16 @@ describe("EditorSidebar customize defaults", () => {
         );
 
         await user.click(screen.getByTestId("sidebar-tab-customize"));
-        await user.click(screen.getByRole("button", { name: "Current section" }));
+        await user.click(screen.getByTestId("section-nav-experience"));
         await user.click(screen.getByTestId("sidebar-tab-content"));
         await user.click(screen.getByTestId("sidebar-tab-customize"));
-        expect(screen.getByRole("button", { name: "Current section" })).toHaveAttribute("aria-pressed", "true");
+        expect(screen.getByTestId("section-nav-experience")).toHaveAttribute("aria-current", "true");
 
-        await user.click(screen.getByRole("button", { name: "Whole resume" }));
+        await user.click(screen.getByTestId("section-nav-whole-resume"));
         await user.click(screen.getByTestId("sidebar-tab-content"));
         await user.click(screen.getByTestId("sidebar-tab-customize"));
-        expect(screen.getByRole("button", { name: "Whole resume" })).toHaveAttribute("aria-pressed", "true");
-        expect(screen.getByRole("button", { name: "Current section" })).toHaveAttribute("aria-pressed", "false");
+        expect(screen.getByTestId("section-nav-whole-resume")).toHaveAttribute("aria-current", "true");
+        expect(screen.getByTestId("section-nav-experience")).not.toHaveAttribute("aria-current");
     });
 
     it("exposes CV language in Content and opens its region settings", async () => {
@@ -697,7 +698,7 @@ describe("EditorSidebar customize defaults", () => {
         );
 
         await user.click(screen.getByTestId("sidebar-tab-customize"));
-        await user.click(screen.getByRole("button", { name: "Current section" }));
+        await user.click(screen.getByTestId("section-nav-experience"));
         // The section navigator marks the section being styled.
         expect(within(screen.getByTestId("section-navigator")).getByTestId("section-nav-experience")).toHaveAttribute("aria-current", "true");
         await user.click(screen.getByTestId("customize-row-sectionHeadings"));
@@ -975,7 +976,7 @@ describe("EditorSidebar section navigation", () => {
         const user = userEvent.setup();
         await user.click(screen.getByTestId("sidebar-tab-customize"));
 
-        expect(navigator().getAllByRole("button").map((button) => button.textContent)).toEqual(["Personal details", "Skills", "Projects"]);
+        expect(navigator().getAllByRole("button").map((button) => button.textContent)).toEqual(["Whole resume", "Personal details", "Skills", "Projects"]);
         await user.click(navigator().getByTestId("section-nav-projects"));
 
         expect(useResumeStore.getState().selectedCustomizeSection).toBe("projects");

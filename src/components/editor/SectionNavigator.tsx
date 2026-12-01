@@ -38,7 +38,7 @@ export function SectionNavigator({
         <nav
             aria-label={t("editor.sectionNavigator")}
             data-testid="section-navigator"
-            className="flex gap-1 overflow-x-auto [scrollbar-width:thin]"
+            className="flex gap-1.5 overflow-x-auto px-2 pb-1.5 pt-2"
         >
             {items.map(({ key, label, icon: Icon }) => {
                 const active = key === activeKey;

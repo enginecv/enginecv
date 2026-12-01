@@ -271,18 +271,23 @@ body {
 
 /* Global scrollbar styling — slim, theme-aware, background-agnostic.
    The transparent border + padding-box clip keeps the thumb looking
-   like a 6px pill regardless of the surrounding surface color.
-   Firefox uses scrollbar-width/scrollbar-color; WebKit uses the
-   ::-webkit-scrollbar pseudo-elements. Opt-out by re-hiding on
-   specific elements with Tailwind's [&::-webkit-scrollbar]:hidden. */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) transparent;
+   like a 4px pill regardless of the surrounding surface color.
+   Chromium and Safari use the ::-webkit-scrollbar pseudo-elements. The
+   standard scrollbar-width/scrollbar-color are for Firefox only: Chrome
+   121+ drops every ::-webkit-scrollbar style on an element where either
+   applies (and scrollbar-color is inherited), falling back to its thick
+   native bar with arrow buttons. So never set them on an element unless
+   it hides its scrollbar ([scrollbar-width:none]). */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
 }
 
 *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 *::-webkit-scrollbar-track {
