@@ -29,7 +29,9 @@ test("content commands open configured sections and explicitly add missing secti
     await expect(addEducation).toBeVisible();
     await page.keyboard.press("Enter");
 
-    await expect(page.getByRole("heading", { name: /Edit entry in Education/i })).toBeVisible();
+    // The new section opens on its first entry, ready to fill in.
+    await expect(page.getByRole("heading", { name: "Education" })).toBeVisible();
+    await expect(page.getByTestId("entry-toggle")).toHaveAttribute("aria-expanded", "true");
     await page.getByTestId("section-form-back").click();
     await expect(page.getByTestId("section-card-education")).toBeVisible();
 

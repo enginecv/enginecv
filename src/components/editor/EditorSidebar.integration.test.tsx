@@ -119,10 +119,6 @@ describe("EditorSidebar entry counts and visibility", () => {
         expect(screen.getByTestId("section-count-skills")).toHaveTextContent("3");
         expect(screen.getByTestId("section-count-projects")).toHaveTextContent("0");
 
-        // still present when the Projects card is expanded
-        await user.click(screen.getByTestId("section-expand-projects"));
-        expect(screen.getByTestId("section-count-skills")).toHaveTextContent("3");
-
         // removing an entry updates the badge
         act(() => {
             const resume = useResumeStore.getState().resume;
@@ -216,30 +212,46 @@ describe("EditorSidebar entry counts and visibility", () => {
             </TooltipProvider>,
         );
 
-        // expand the education card to reveal entry rows
-        await user.click(screen.getByTestId("section-expand-education"));
-
-        await user.click(screen.getByTestId("entry-visibility-education-1"));
+        await user.click(screen.getByTestId("section-card-education"));
+        await user.click(screen.getAllByTestId("entry-toggle")[1]);
+        await user.click(screen.getByTestId("entry-form-visibility"));
 
         const education = useResumeStore.getState().resume.education;
         expect(education[1].hidden).toBe(true);
         expect(education[0].hidden).toBe(false);
-        expect(screen.getByTestId("entry-row-education-1").className).toMatch(/opacity/);
+        expect(screen.getAllByTestId("entry-row")[1].className).toMatch(/opacity/);
 
-        await user.click(screen.getByTestId("entry-visibility-education-1"));
+        await user.click(screen.getByTestId("entry-form-visibility"));
         expect(useResumeStore.getState().resume.education[1].hidden).toBe(false);
     });
 
-    it("opens the Skills editor from its card instead of repeating the skills in a flat list", async () => {
+    it("opens every section's editor from its card instead of repeating its entries there", async () => {
         const user = userEvent.setup();
         seedSkillsResume();
         render(<TooltipProvider><EditorSidebar /></TooltipProvider>);
 
-        expect(screen.queryByTestId("section-expand-skills")).not.toBeInTheDocument();
+        expect(screen.queryByTestId("entry-row")).not.toBeInTheDocument();
         await user.click(screen.getByTestId("section-card-skills"));
 
-        expect(screen.queryByTestId("entry-row-skills-0")).not.toBeInTheDocument();
-        expect(screen.getAllByTestId("skill-toggle")).toHaveLength(3);
+        expect(screen.getAllByTestId("entry-toggle")).toHaveLength(3);
+    });
+
+    it("lists a section's entries collapsed to their title and dates", async () => {
+        const user = userEvent.setup();
+        seedTwoEducationEntries();
+        render(<TooltipProvider><EditorSidebar /></TooltipProvider>);
+
+        await user.click(screen.getByTestId("section-card-education"));
+
+        const toggles = screen.getAllByTestId("entry-toggle");
+        expect(toggles).toHaveLength(2);
+        for (const toggle of toggles) expect(toggle).toHaveAttribute("aria-expanded", "false");
+        expect(screen.getAllByTestId("entry-row-title").map((title) => title.textContent)).toEqual(["BSc", "MSc"]);
+        expect(screen.queryByDisplayValue("MIT")).not.toBeInTheDocument();
+
+        await user.click(toggles[0]);
+        expect(screen.getByDisplayValue("MIT")).toBeInTheDocument();
+        expect(screen.queryByDisplayValue("Stanford")).not.toBeInTheDocument();
     });
 
     it("deletes a single entry via the confirm dialog", async () => {
@@ -247,33 +259,14 @@ describe("EditorSidebar entry counts and visibility", () => {
         seedTwoEducationEntries();
         render(<TooltipProvider><EditorSidebar /></TooltipProvider>);
 
-        await user.click(screen.getByTestId("section-expand-education"));
-        await user.click(screen.getByTestId("entry-delete-education-0"));
+        await user.click(screen.getByTestId("section-card-education"));
+        await user.click(screen.getAllByTestId("entry-toggle")[0]);
+        await user.click(screen.getByRole("button", { name: "Delete entry" }));
         await user.click(screen.getByRole("button", { name: "Delete" }));
 
         const edu = useResumeStore.getState().resume.education;
         expect(edu).toHaveLength(1);
         expect(edu[0].institution).toBe("Stanford");
-    });
-
-    it("bulk-hides then bulk-deletes selected entries", async () => {
-        const user = userEvent.setup();
-        seedTwoEducationEntries();
-        render(<TooltipProvider><EditorSidebar /></TooltipProvider>);
-
-        await user.click(screen.getByTestId("section-expand-education"));
-        await user.click(screen.getByTestId("entry-select-education-0"));
-        await user.click(screen.getByTestId("entry-select-education-1"));
-
-        await user.click(screen.getByTitle("Hide selected"));
-        let edu = useResumeStore.getState().resume.education;
-        expect(edu[0].hidden).toBe(true);
-        expect(edu[1].hidden).toBe(true);
-
-        await user.click(screen.getByTestId("bulk-delete-education"));
-        await user.click(screen.getByRole("button", { name: "Delete" }));
-        edu = useResumeStore.getState().resume.education;
-        expect(edu).toHaveLength(0);
     });
 
 });
@@ -341,7 +334,8 @@ describe("EditorSidebar content overview", () => {
         await user.click(screen.getByTestId("add-content-courses"));
 
         expect(useResumeStore.getState().resume.courses).toHaveLength(1);
-        expect(screen.getByRole("heading", { name: /Edit entry in/i })).toBeInTheDocument();
+        expect(screen.getAllByTestId("entry-toggle")).toHaveLength(1);
+        expect(screen.getByTestId("entry-toggle")).toHaveAttribute("aria-expanded", "true");
     });
 
     it("keeps the entries of a section that is re-added, without appending a blank one", async () => {
@@ -371,10 +365,11 @@ describe("EditorSidebar content overview", () => {
         await user.click(screen.getByTestId("add-content-courses"));
 
         expect(useResumeStore.getState().resume.courses).toHaveLength(1);
-        expect(screen.getByTestId("courses-meta-add-entry")).toBeInTheDocument();
+        expect(screen.getByTestId("entry-row-title")).toHaveTextContent("Distributed Systems");
+        expect(screen.getByTestId("entry-toggle")).toHaveAttribute("aria-expanded", "false");
     });
 
-    it("adds an entry straight from the section meta editor", async () => {
+    it("adds an entry from the section editor and opens it", async () => {
         const user = userEvent.setup();
         const resume = createEmptyResume();
         resume.settings.contentSections = ["courses"];
@@ -387,10 +382,10 @@ describe("EditorSidebar content overview", () => {
         );
 
         await user.click(screen.getByTestId("section-edit-courses"));
-        await user.click(screen.getByTestId("courses-meta-add-entry"));
+        await user.click(screen.getByTestId("courses-add-entry"));
 
         expect(useResumeStore.getState().resume.courses).toHaveLength(1);
-        expect(screen.getByRole("heading", { name: /Edit entry in/i })).toBeInTheDocument();
+        expect(screen.getByTestId("entry-toggle")).toHaveAttribute("aria-expanded", "true");
     });
 });
 
@@ -434,9 +429,9 @@ describe("EditorSidebar language assessment", () => {
             </TooltipProvider>,
         );
 
-        // Expand the section, then open the single entry's editor.
+        // Open the section, then the entry.
         await user.click(screen.getByTestId("section-card-languages"));
-        await user.click(screen.getByTestId("entry-row-languages-0"));
+        await user.click(screen.getByTestId("entry-toggle"));
         await user.type(screen.getByPlaceholderText("Certificate or result number"), "TRF-12345");
         await user.type(
             screen.getByPlaceholderText("https://issuer.example/verify/..."),
@@ -489,7 +484,7 @@ describe("EditorSidebar language assessment", () => {
         );
 
         await user.click(screen.getByTestId("section-card-languages"));
-        await user.click(screen.getByTestId("entry-row-languages-0"));
+        await user.click(screen.getByTestId("entry-toggle"));
         await user.click(screen.getByTestId("language-level-mode-detailed"));
 
         expect(useResumeStore.getState().resume.languages[0]).toMatchObject({
@@ -891,7 +886,7 @@ describe("EditorSidebar skills collapse", () => {
         vi.unstubAllGlobals();
     });
 
-    const toggles = () => screen.getAllByTestId("skill-toggle");
+    const toggles = () => screen.getAllByTestId("entry-toggle");
 
     it("shows every skill collapsed to its name", () => {
         expect(toggles()).toHaveLength(3);
@@ -899,7 +894,7 @@ describe("EditorSidebar skills collapse", () => {
         expect(screen.getByText("TypeScript")).toBeInTheDocument();
         expect(screen.queryByDisplayValue("TypeScript")).not.toBeInTheDocument();
         // The level shows beside the name; Rust has none.
-        expect(screen.getAllByTestId("skill-row-level").map((level) => level.textContent)).toEqual(["· Expert", "· Competent"]);
+        expect(screen.getAllByTestId("entry-row-subtitle").map((level) => level.textContent)).toEqual(["· Expert", "· Competent"]);
     });
 
     it("opens and closes one skill", async () => {

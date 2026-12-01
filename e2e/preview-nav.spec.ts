@@ -93,7 +93,7 @@ test.describe("editor preview headings and text", () => {
         await text.dblclick();
 
         await expect(page.locator('.resume-page [contenteditable="true"], .resume-page textarea, .resume-page input')).toHaveCount(0);
-        await expect(page.getByRole("heading", { name: /^Edit entry in/ })).toHaveCount(0);
+        await expect(page.getByTestId("entry-toggle")).toHaveCount(0);
     });
 
     test("Customize section from the preview works while an entry is open in the sidebar", async ({ page }) => {
@@ -104,11 +104,11 @@ test.describe("editor preview headings and text", () => {
         // Open the entry in the sidebar, then ask to customize its section from the preview.
         await project.click();
         await menuButton(page, "Go to entry").click();
-        await expect(page.getByRole("heading", { name: /^Edit entry in/ })).toBeVisible();
+        await expect(page.locator('[data-testid="entry-toggle"][aria-expanded="true"]')).toBeVisible();
         await project.click();
         await menuButton(page, "Customize section").click();
 
-        await expect(page.getByRole("heading", { name: /^Edit entry in/ })).toHaveCount(0);
+        await expect(page.getByTestId("entry-toggle")).toHaveCount(0);
         await expect(page.getByText("Current section", { exact: true }).first()).toBeVisible();
     });
 });
