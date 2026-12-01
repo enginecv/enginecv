@@ -126,6 +126,26 @@
   }
 }
 
+/* "Go to" from the preview: outlines the editor control it landed on (lib/editor/edit-target). */
+[data-edit-highlight] {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 0.75rem;
+  animation: edit-target-fade 1.6s ease-out forwards;
+}
+/* The whole section form scrolls, so an outside outline would be clipped. */
+[data-edit-target="section"][data-edit-highlight] {
+  outline-offset: -2px;
+  border-radius: 1.25rem;
+}
+@keyframes edit-target-fade {
+  0%, 60% { outline-color: var(--accent); }
+  100% { outline-color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-edit-highlight] { animation: none; }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

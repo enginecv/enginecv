@@ -786,3 +786,73 @@ describe("Import data in the editor", () => {
         expect(useResumeStore.getState().isDirty).toBe(true);
     });
 });
+
+describe("EditorSidebar Go to from the preview", () => {
+    beforeEach(() => {
+        class MockWorker {
+            addEventListener() { /* no-op */ }
+            removeEventListener() { /* no-op */ }
+            postMessage() { /* no-op */ }
+        }
+        vi.stubGlobal("Worker", MockWorker);
+        resetStore();
+    });
+
+    afterEach(() => {
+        cleanup();
+        vi.unstubAllGlobals();
+    });
+
+    function renderSidebar() {
+        render(
+            <TooltipProvider>
+                <EditorSidebar />
+            </TooltipProvider>,
+        );
+    }
+
+    async function highlighted(): Promise<HTMLElement> {
+        // The reveal runs on the next animation frame.
+        let element: HTMLElement | null = null;
+        await vi.waitFor(() => {
+            element = document.querySelector<HTMLElement>("[data-edit-highlight]");
+            expect(element).not.toBeNull();
+        });
+        return element as unknown as HTMLElement;
+    }
+
+    it("lands on and outlines the Summary field, not just Personal Details", async () => {
+        renderSidebar();
+        act(() => useResumeStore.getState().requestEditorNav("basics", null, "summary"));
+
+        const target = await highlighted();
+        expect(target).toHaveAttribute("data-edit-target", "summary");
+        expect(within(target).getByTestId("basics-summary-input")).toBeInTheDocument();
+    });
+
+    it("lands on and outlines the one skill that was clicked", async () => {
+        seedSkillsResume();
+        renderSidebar();
+        act(() => useResumeStore.getState().requestEditorNav("skills", 0, "skill:s2"));
+
+        const target = await highlighted();
+        expect(target).toHaveAttribute("data-edit-target", "skill:s2");
+        expect(within(target).getByDisplayValue("Go")).toBeInTheDocument();
+    });
+
+    it("outlines the entry itself when no finer target is given", async () => {
+        const resume = createEmptyResume();
+        resume.settings.contentSections = ["experience"];
+        resume.experience = [0, 1].map((n) => ({
+            id: `e${n}`, hidden: false, company: `Co ${n}`, position: "Engineer", start: "2024-01", end: "Present",
+            location: "", description: "", highlights: [], skills: [], url: "", urlIcon: "auto",
+        })) as never;
+        useResumeStore.setState({ resume });
+        renderSidebar();
+        act(() => useResumeStore.getState().requestEditorNav("experience", 1));
+
+        const target = await highlighted();
+        expect(target).toHaveAttribute("data-edit-target", "entry:1");
+        expect(within(target).getByDisplayValue("Co 1")).toBeInTheDocument();
+    });
+});

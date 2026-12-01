@@ -136,6 +136,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { CV_LANGUAGE_OPTIONS, getDefaultCvDateFormat } from "@/lib/cv-language";
+import { SECTION_TARGET, entryTarget, resolveEditTarget, revealEditTarget, skillTarget } from "@/lib/editor/edit-target";
 
 
 function BasicsForm({ onBack }: { onBack: () => void }) {
@@ -380,7 +381,7 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
     };
 
     return (
-        <div className="sidebar-scroll h-full min-h-0 bg-surface-4 rounded-[1.25rem] border border-edge p-6 pb-24 md:p-8 md:pb-24 lg:pb-8 space-y-8 text-strong overflow-y-auto [overscroll-behavior-y:contain] [will-change:scroll-position]">
+        <div data-edit-target={SECTION_TARGET} className="sidebar-scroll h-full min-h-0 bg-surface-4 rounded-[1.25rem] border border-edge p-6 pb-24 md:p-8 md:pb-24 lg:pb-8 space-y-8 text-strong overflow-y-auto [overscroll-behavior-y:contain] [will-change:scroll-position]">
             <div className="flex items-center justify-between mb-8">
                 <div
                     data-testid="basics-form-back"
@@ -397,22 +398,26 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
             <div className="space-y-6">
                 <div className="flex flex-col md:flex-row gap-6">
                     <div className="flex-1 space-y-4">
-                        <Input
-                            label={t("editor.fullName")}
-                            value={resume.basics.name}
-                            onChange={(e: any) => updateBasics({ name: e.target.value })}
-                            placeholder={t("editor.fullNamePlaceholder")}
-                            data-testid="basics-name-input"
-                        />
-                        <Input
-                            label={t("editor.professionalTitle")}
-                            value={resume.basics.headline}
-                            onChange={(e: any) => updateBasics({ headline: e.target.value })}
-                            placeholder={t("editor.titlePlaceholder")}
-                            data-testid="basics-headline-input"
-                        />
+                        <div data-edit-target="name">
+                            <Input
+                                label={t("editor.fullName")}
+                                value={resume.basics.name}
+                                onChange={(e: any) => updateBasics({ name: e.target.value })}
+                                placeholder={t("editor.fullNamePlaceholder")}
+                                data-testid="basics-name-input"
+                            />
+                        </div>
+                        <div data-edit-target="headline">
+                            <Input
+                                label={t("editor.professionalTitle")}
+                                value={resume.basics.headline}
+                                onChange={(e: any) => updateBasics({ headline: e.target.value })}
+                                placeholder={t("editor.titlePlaceholder")}
+                                data-testid="basics-headline-input"
+                            />
+                        </div>
                     </div>
-                    <div className="flex flex-col items-center justify-start space-y-2">
+                    <div data-edit-target="photo" className="flex flex-col items-center justify-start space-y-2">
                         <label className="text-[11px] font-medium text-faint uppercase tracking-wider w-full text-center">{t("editor.photo")}</label>
                         <div
                             className="h-28 w-28 shrink-0 rounded-[0.875rem] bg-surface-1 border-2 border-dashed border-edge flex flex-col items-center justify-center text-faint cursor-pointer hover:border-dim transition-colors overflow-hidden group relative"
@@ -798,7 +803,7 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                     </div>
                 </div>
 
-                <div className="space-y-2 pt-6 border-t border-edge">
+                <div data-edit-target="summary" className="space-y-2 pt-6 border-t border-edge">
                     <div className="flex items-center justify-between">
                         <label id={summaryLabelId} className="text-[11px] font-medium text-faint uppercase tracking-wider">{t("editor.summary")}</label>
                         {AI_ENABLED && (
@@ -1665,7 +1670,13 @@ function SectionEditForm({
             ? (scrollToEntry != null && items[scrollToEntry] ? [{ item: items[scrollToEntry], index: scrollToEntry }] : [])
             : items.map((item, index) => ({ item, index }));
         const renderEntryRow = ({ item, index }: { item: any; index: number }, sortable?: SortableItemState) => (
-                    <div key={item.id || index} data-entry-index={index} {...(sortable?.itemProps ?? {})}>
+                    <div
+                        key={item.id || index}
+                        data-entry-index={index}
+                        // A skill row is found by its id (its group is the entry); anything else by position.
+                        data-edit-target={sortableGroupId && item.id ? skillTarget(item.id) : entryTarget(index)}
+                        {...(sortable?.itemProps ?? {})}
+                    >
                         {!singleEntryMode && (
                         <div
                             className="flex items-center justify-between gap-2 mb-2 cursor-pointer"
@@ -2380,6 +2391,7 @@ function SectionEditForm({
                             <div
                                 ref={dropRef}
                                 data-testid="skill-group-card"
+                                data-edit-target={entryTarget(groupIndex)}
                                 className={`rounded-2xl border transition-colors ${
                                     isDropTarget ? "border-accent bg-accent/5" : "border-edge bg-surface-1"
                                 }`}
@@ -2592,7 +2604,7 @@ function SectionEditForm({
     };
 
     return (
-        <div ref={formContainerRef} className="sidebar-scroll h-full min-h-0 bg-surface-4 rounded-[1.25rem] border border-edge text-strong overflow-y-auto [overscroll-behavior-y:contain] [will-change:scroll-position]">
+        <div ref={formContainerRef} data-edit-target={SECTION_TARGET} className="sidebar-scroll h-full min-h-0 bg-surface-4 rounded-[1.25rem] border border-edge text-strong overflow-y-auto [overscroll-behavior-y:contain] [will-change:scroll-position]">
             <div className="sticky top-0 z-10 bg-surface-4 rounded-t-[2rem] px-6 md:px-8 pt-6 md:pt-8 pb-4 border-b border-edge">
                 <div className="flex items-center justify-between">
                     <div
@@ -2850,13 +2862,24 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
     const pendingContentNav = useResumeStore((state) => state.pendingContentNav);
     const consumeContentNav = useResumeStore((state) => state.consumeContentNav);
     const setSelectedContentTarget = useResumeStore((state) => state.setSelectedContentTarget);
-    // Preview clicked an element → open that section (and scroll to its entry).
+    // Preview clicked an element → open that section, then land on and outline the
+    // exact control (summary, one skill, the entry). Each request gets a new
+    // sequence number so going to the same place twice reveals it again.
+    const [revealRequest, setRevealRequest] = useState<{ target: string; seq: number } | null>(null);
     useEffect(() => {
         if (!pendingEditorNav) return;
         setActiveSection(pendingEditorNav.section);
         setActiveEntryIndex(pendingEditorNav.entryIndex);
+        setRevealRequest((previous) => ({
+            target: resolveEditTarget(pendingEditorNav.target, pendingEditorNav.entryIndex),
+            seq: (previous?.seq ?? 0) + 1,
+        }));
         consumeEditorNav();
     }, [pendingEditorNav, consumeEditorNav]);
+    useEffect(() => {
+        if (!revealRequest) return;
+        return revealEditTarget(document, revealRequest.target);
+    }, [revealRequest]);
     const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
     const [githubProjectsOpen, setGithubProjectsOpen] = useState(false);
 
