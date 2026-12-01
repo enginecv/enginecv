@@ -1178,12 +1178,15 @@ function SectionEditForm({
     onBack,
     onRemove,
     scrollToEntry,
+    revealTarget,
     onAddEntry,
 }: {
     sectionKey: string;
     onBack: () => void;
     onRemove: () => void;
     scrollToEntry?: number | null;
+    /** Where "Go to" is landing (lib/editor/edit-target): a skill it names opens up. */
+    revealTarget?: string | null;
     onScrolledToEntry?: () => void;
     /** Appends an entry and opens its editor; absent for sections without entries. */
     onAddEntry?: () => void;
@@ -1205,6 +1208,8 @@ function SectionEditForm({
     const updateSkillGroups = useResumeStore((state) => state.updateSkillGroups);
     const updateCustomSections = useResumeStore((state) => state.updateCustomSections);
     const [collapsedEntries, setCollapsedEntries] = useState<Record<string, boolean>>({});
+    // Skills start collapsed to one line each; this holds the ones opened or closed by hand.
+    const [expandedSkills, setExpandedSkills] = useState<Record<string, boolean>>({});
     const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
     const [skillDrag, setSkillDrag] = useState<{ groupId: string; skillId: string } | null>(null);
     const [skillDropGroupId, setSkillDropGroupId] = useState<string | null>(null);
@@ -1669,21 +1674,36 @@ function SectionEditForm({
         const renderList: Array<{ item: any; index: number }> = singleEntryMode
             ? (scrollToEntry != null && items[scrollToEntry] ? [{ item: items[scrollToEntry], index: scrollToEntry }] : [])
             : items.map((item, index) => ({ item, index }));
-        const renderEntryRow = ({ item, index }: { item: any; index: number }, sortable?: SortableItemState) => (
+        // Skills are many and short, so each starts as one line (its name) and opens
+        // with a click; "Go to" on a skill opens that one. Other entries start open
+        // and collapse on double-click.
+        const isSkillList = !!sortableGroupId;
+        const renderEntryRow = ({ item, index }: { item: any; index: number }, sortable?: SortableItemState) => {
+            const entryKey = String(item.id || index);
+            const collapsed = isSkillList
+                ? !(expandedSkills[entryKey] ?? (item.id != null && revealTarget === skillTarget(item.id)))
+                : !!collapsedEntries[entryKey];
+            const toggleCollapsed = () => isSkillList
+                ? setExpandedSkills((prev) => ({ ...prev, [entryKey]: collapsed }))
+                : toggleEntryCollapsed(entryKey);
+            return (
                     <div
                         key={item.id || index}
                         data-entry-index={index}
                         // A skill row is found by its id (its group is the entry); anything else by position.
-                        data-edit-target={sortableGroupId && item.id ? skillTarget(item.id) : entryTarget(index)}
+                        data-edit-target={isSkillList && item.id ? skillTarget(item.id) : entryTarget(index)}
                         {...(sortable?.itemProps ?? {})}
                     >
                         {!singleEntryMode && (
                         <div
-                            className="flex items-center justify-between gap-2 mb-2 cursor-pointer"
-                            onDoubleClick={() => toggleEntryCollapsed(String(item.id || index))}
-                            title={t("editor.doubleClickCollapse")}
+                            className={`flex items-center justify-between gap-2 cursor-pointer ${isSkillList && collapsed ? "" : "mb-2"}`}
+                            onClick={isSkillList ? toggleCollapsed : undefined}
+                            onDoubleClick={isSkillList ? undefined : toggleCollapsed}
+                            title={isSkillList ? undefined : t("editor.doubleClickCollapse")}
                         >
-                            <span className="flex items-center gap-1.5 text-xs text-faint font-medium uppercase tracking-wider">
+                            <span className={isSkillList
+                                ? "flex min-w-0 items-center gap-1.5 text-sm font-medium text-strong"
+                                : "flex items-center gap-1.5 text-xs text-faint font-medium uppercase tracking-wider"}>
                                 {sortable && (
                                     <button
                                         type="button"
@@ -1697,7 +1717,26 @@ function SectionEditForm({
                                         <GripVertical className="w-3.5 h-3.5" />
                                     </button>
                                 )}
-                                {t("editor.entryNumber", { number: index + 1 })}
+                                {isSkillList ? (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                toggleCollapsed();
+                                            }}
+                                            aria-expanded={!collapsed}
+                                            aria-label={t("editor.skillToggle")}
+                                            data-testid="skill-toggle"
+                                            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-faint transition-colors hover:bg-edge hover:text-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                        >
+                                            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${collapsed ? "-rotate-90" : ""}`} />
+                                        </button>
+                                        <span className={`truncate ${item.name?.trim() ? "" : "text-faint"}`}>
+                                            {item.name?.trim() || t("editor.entryNumber", { number: index + 1 })}
+                                        </span>
+                                    </>
+                                ) : t("editor.entryNumber", { number: index + 1 })}
                             </span>
                             <div className="flex items-center gap-1">
                                 <button
@@ -1725,7 +1764,7 @@ function SectionEditForm({
                             </div>
                         </div>
                         )}
-                        {(singleEntryMode || !collapsedEntries[String(item.id || index)]) && (
+                        {(singleEntryMode || !collapsed) && (
                             <EntryForm
                                 item={item}
                                 config={config}
@@ -1746,10 +1785,11 @@ function SectionEditForm({
                             />
                         )}
                     </div>
-        );
+            );
+        };
         return (
         <div className="space-y-6">
-            <div className="space-y-4">
+            <div className={isSkillList ? "space-y-3" : "space-y-4"}>
                 {sortableGroupId ? (
                     <SortableContext items={renderList.map(({ item }) => String(item.id))} strategy={verticalListSortingStrategy}>
                         {renderList.map((row) => (
@@ -1764,7 +1804,12 @@ function SectionEditForm({
             {!singleEntryMode && (
             <button
                 type="button"
-                onClick={() => updateFn([...items, createEmptyItem()])}
+                onClick={() => {
+                    const added = createEmptyItem();
+                    // A new skill opens, ready for its name.
+                    if (isSkillList && added.id) setExpandedSkills((prev) => ({ ...prev, [String(added.id)]: true }));
+                    updateFn([...items, added]);
+                }}
                 data-testid={`${baseId}-add-entry`}
                 className="w-full flex items-center justify-center gap-2 py-3 bg-surface-1 border border-dashed border-faint rounded-xl text-sm font-medium text-faint hover:text-strong hover:border-faint transition-colors"
             >
@@ -3687,6 +3732,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                         onBack={() => { setActiveSection(null); setActiveEntryIndex(null); }}
                         onRemove={() => requestSectionRemoval(activeSection)}
                         scrollToEntry={activeEntryIndex}
+                        revealTarget={revealRequest?.target ?? null}
                         onScrolledToEntry={() => setActiveEntryIndex(null)}
                         onAddEntry={getSectionEntryConfig(activeSection) ? () => addAndEditEntry(activeSection) : undefined}
                     />

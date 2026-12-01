@@ -1103,6 +1103,7 @@ export const de: Translations = {
   "editor.addSkillGroup": "Gruppe hinzufügen",
   "editor.skillGroupNamePlaceholder": "Gruppenname",
   "editor.skillGroupToggle": "Gruppe ein-/ausklappen",
+  "editor.skillToggle": "Details der Fähigkeit ein-/ausblenden",
   "editor.deleteGroup": "Gruppe löschen",
   "editor.showGroup": "Gruppe anzeigen",
   "editor.hideGroup": "Gruppe ausblenden",

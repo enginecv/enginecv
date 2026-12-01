@@ -856,3 +856,55 @@ describe("EditorSidebar Go to from the preview", () => {
         expect(within(target).getByDisplayValue("Co 1")).toBeInTheDocument();
     });
 });
+
+describe("EditorSidebar skills collapse", () => {
+    beforeEach(() => {
+        class MockWorker {
+            addEventListener() { /* no-op */ }
+            removeEventListener() { /* no-op */ }
+            postMessage() { /* no-op */ }
+        }
+        vi.stubGlobal("Worker", MockWorker);
+        resetStore();
+        seedSkillsResume();
+        render(
+            <TooltipProvider>
+                <EditorSidebar />
+            </TooltipProvider>,
+        );
+        act(() => useResumeStore.getState().requestEditorNav("skills", null));
+    });
+
+    afterEach(() => {
+        cleanup();
+        vi.unstubAllGlobals();
+    });
+
+    const toggles = () => screen.getAllByTestId("skill-toggle");
+
+    it("shows every skill collapsed to its name", () => {
+        expect(toggles()).toHaveLength(3);
+        for (const toggle of toggles()) expect(toggle).toHaveAttribute("aria-expanded", "false");
+        expect(screen.getByText("TypeScript")).toBeInTheDocument();
+        expect(screen.queryByDisplayValue("TypeScript")).not.toBeInTheDocument();
+    });
+
+    it("opens and closes one skill", async () => {
+        const user = userEvent.setup();
+        await user.click(toggles()[1]);
+        expect(toggles()[1]).toHaveAttribute("aria-expanded", "true");
+        expect(screen.getByDisplayValue("Go")).toBeInTheDocument();
+        expect(screen.queryByDisplayValue("TypeScript")).not.toBeInTheDocument();
+
+        await user.click(toggles()[1]);
+        expect(screen.queryByDisplayValue("Go")).not.toBeInTheDocument();
+    });
+
+    it("opens a newly added skill, ready for its name", async () => {
+        const user = userEvent.setup();
+        await user.click(screen.getByTestId("skills-add-entry"));
+        expect(toggles()).toHaveLength(4);
+        expect(toggles()[3]).toHaveAttribute("aria-expanded", "true");
+        expect(toggles()[0]).toHaveAttribute("aria-expanded", "false");
+    });
+});

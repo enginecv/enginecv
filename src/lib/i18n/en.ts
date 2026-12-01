@@ -1103,6 +1103,7 @@ export const en: Translations = {
   "editor.addSkillGroup": "Add skill group",
   "editor.skillGroupNamePlaceholder": "Group name",
   "editor.skillGroupToggle": "Toggle group",
+  "editor.skillToggle": "Show or hide skill details",
   "editor.deleteGroup": "Delete group",
   "editor.showGroup": "Show group",
   "editor.hideGroup": "Hide group",

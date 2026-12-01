@@ -1103,6 +1103,7 @@ export const bs: Translations = {
   "editor.addSkillGroup": "Dodaj grupu vještina",
   "editor.skillGroupNamePlaceholder": "Naziv grupe",
   "editor.skillGroupToggle": "Proširi/skupi grupu",
+  "editor.skillToggle": "Prikaži/sakrij detalje vještine",
   "editor.deleteGroup": "Obriši grupu",
   "editor.showGroup": "Prikaži grupu",
   "editor.hideGroup": "Sakrij grupu",
