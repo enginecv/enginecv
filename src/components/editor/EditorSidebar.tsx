@@ -1138,13 +1138,27 @@ function getContentSectionDefs(t: (key: string) => string): ContentSectionDef[] 
 }
 
 const SKILL_GROUP_DROP_PREFIX = "skill-group:";
+/** A named group's own sortable id; the Ungrouped group stays pinned at the top. */
+const SKILL_GROUP_SORT_PREFIX = "skill-group-sort:";
+const isSkillGroupSortId = (id: unknown) => String(id).startsWith(SKILL_GROUP_SORT_PREFIX);
 
 /**
- * Skills prefer the row under the pointer, then the group card under it (so an
- * empty or collapsed group still accepts a drop); keyboard drags, which have
- * no pointer, move between rows only.
+ * A whole group being dragged only lands between other groups. Skills prefer
+ * the row under the pointer, then the group card under it (so an empty or
+ * collapsed group still accepts a drop); keyboard drags, which have no
+ * pointer, move between rows only.
  */
-const skillCollision: CollisionDetection = (args) => {
+const skillCollision: CollisionDetection = (allArgs) => {
+    if (isSkillGroupSortId(allArgs.active.id)) {
+        return closestCenter({
+            ...allArgs,
+            droppableContainers: allArgs.droppableContainers.filter((container) => isSkillGroupSortId(container.id)),
+        });
+    }
+    const args = {
+        ...allArgs,
+        droppableContainers: allArgs.droppableContainers.filter((container) => !isSkillGroupSortId(container.id)),
+    };
     const hits = pointerWithin(args);
     const rows = hits.filter((hit) => !String(hit.id).startsWith(SKILL_GROUP_DROP_PREFIX));
     if (rows.length > 0) return rows;
@@ -1213,9 +1227,14 @@ function SectionEditForm({
     const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
     const [skillDrag, setSkillDrag] = useState<{ groupId: string; skillId: string } | null>(null);
     const [skillDropGroupId, setSkillDropGroupId] = useState<string | null>(null);
-    const skillSortable = useSortableSetup((id) =>
-        (resume.skillGroups || []).flatMap((group) => group.skills).find((skill) => skill.id === String(id))?.name ?? "",
-    );
+    const skillSortable = useSortableSetup((id) => {
+        const groups = resume.skillGroups || [];
+        if (isSkillGroupSortId(id)) {
+            const group = groups.find((candidate) => `${SKILL_GROUP_SORT_PREFIX}${candidate.id}` === String(id));
+            return group?.name.trim() || t("editor.skillGroupNamePlaceholder");
+        }
+        return groups.flatMap((group) => group.skills).find((skill) => skill.id === String(id))?.name ?? "";
+    });
     const [skillImportMessage, setSkillImportMessage] = useState<string | null>(null);
     const [singleEntryDeleteOpen, setSingleEntryDeleteOpen] = useState(false);
     const formContainerRef = useRef<HTMLDivElement>(null);
@@ -1735,6 +1754,11 @@ function SectionEditForm({
                                         <span className={`truncate ${item.name?.trim() ? "" : "text-faint"}`}>
                                             {item.name?.trim() || t("editor.entryNumber", { number: index + 1 })}
                                         </span>
+                                        {item.level && SKILL_LEVEL_LABEL_KEYS[item.level as SkillLevel] ? (
+                                            <span data-testid="skill-row-level" className="shrink-0 text-xs font-normal text-faint">
+                                                · {t(SKILL_LEVEL_LABEL_KEYS[item.level as SkillLevel])}
+                                            </span>
+                                        ) : null}
                                     </>
                                 ) : t("editor.entryNumber", { number: index + 1 })}
                             </span>
@@ -2366,15 +2390,26 @@ function SectionEditForm({
                 return (over.data.current?.groupId as string | undefined) ?? groupOfSkill(id)?.id ?? null;
             };
             const handleSkillDragStart = ({ active }: DragStartEvent) => {
+                if (isSkillGroupSortId(active.id)) return;
                 const groupId = groupOfSkill(String(active.id))?.id;
                 if (groupId) setSkillDrag({ groupId, skillId: String(active.id) });
             };
-            const handleSkillDragOver = ({ over }: DragOverEvent) => {
+            const handleSkillDragOver = ({ active, over }: DragOverEvent) => {
+                if (isSkillGroupSortId(active.id)) return;
                 setSkillDropGroupId(overGroupId(over));
             };
             const handleSkillDragEnd = ({ active, over }: DragEndEvent) => {
                 setSkillDrag(null);
                 setSkillDropGroupId(null);
+                if (isSkillGroupSortId(active.id)) {
+                    if (!over || over.id === active.id) return;
+                    const from = skillGroups.findIndex((group) => `${SKILL_GROUP_SORT_PREFIX}${group.id}` === String(active.id));
+                    const to = skillGroups.findIndex((group) => `${SKILL_GROUP_SORT_PREFIX}${group.id}` === String(over.id));
+                    // Position 0 is the pinned Ungrouped group; named groups move below it.
+                    if (from < 1 || to < 0) return;
+                    updateSkillGroups(arrayMove(skillGroups, from, Math.max(1, to)));
+                    return;
+                }
                 const skillId = String(active.id);
                 const fromGroup = groupOfSkill(skillId);
                 const toGroupId = overGroupId(over);
@@ -2426,11 +2461,15 @@ function SectionEditForm({
                             setSkillDropGroupId(null);
                         }}
                     >
+                    <SortableContext
+                        items={skillGroups.filter((group) => group.id !== UNGROUPED_SKILL_GROUP_ID).map((group) => `${SKILL_GROUP_SORT_PREFIX}${group.id}`)}
+                        strategy={verticalListSortingStrategy}
+                    >
                     {skillGroups.map((group, groupIndex) => {
                         const isUngrouped = group.id === UNGROUPED_SKILL_GROUP_ID;
                         const collapsed = !!collapsedGroups[group.id];
                         const isDropTarget = skillDropGroupId === group.id && skillDrag?.groupId !== group.id;
-                        return (
+                        const renderGroupCard = (sortable?: SortableItemState) => (
                             <DropZone key={group.id} id={`${SKILL_GROUP_DROP_PREFIX}${group.id}`}>
                             {(dropRef) => (
                             <div
@@ -2442,6 +2481,18 @@ function SectionEditForm({
                                 }`}
                             >
                                 <div className="flex items-center gap-2 p-3">
+                                    {sortable && (
+                                        <button
+                                            type="button"
+                                            {...sortable.handleProps}
+                                            aria-label={t("editor.dragFromHere")}
+                                            title={t("editor.dragFromHere")}
+                                            data-testid="skill-group-drag-handle"
+                                            className="-ml-1 flex h-7 w-6 shrink-0 items-center justify-center rounded-lg text-faint hover:bg-edge hover:text-strong cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                        >
+                                            <GripVertical className="h-4 w-4" />
+                                        </button>
+                                    )}
                                     <button
                                         type="button"
                                         onClick={() => setCollapsedGroups((prev) => ({ ...prev, [group.id]: !prev[group.id] }))}
@@ -2527,7 +2578,13 @@ function SectionEditForm({
                             )}
                             </DropZone>
                         );
+                        return isUngrouped ? renderGroupCard() : (
+                            <SortableRow key={group.id} id={`${SKILL_GROUP_SORT_PREFIX}${group.id}`}>
+                                {(sortable) => <div {...sortable.itemProps}>{renderGroupCard(sortable)}</div>}
+                            </SortableRow>
+                        );
                     })}
+                    </SortableContext>
                     </DndContext>
                     <button
                         type="button"
@@ -3893,13 +3950,20 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                             const reorderInfo = entryCfg ? { items: entryCfg.items(), updateFn: entryCfg.updateFn } : null;
                             const selectedIdx = getSelectedEntries(sectionKey);
                             const selectedSet = new Set(selectedIdx);
+                            // Skills are listed (with their groups) in the Skills editor itself, so
+                            // its card opens that editor instead of repeating a flat list here.
+                            const opensEditor = base === "skills";
+                            const openEditor = () => {
+                                setActiveEntryIndex(null);
+                                setActiveSection(sectionKey);
+                            };
 
                             return (
                                 <div
                                     key={sectionKey}
                                     data-testid={`section-card-${sectionKey}`}
-                                    className={`mx-1 rounded-md text-strong transition-colors ${isExpanded ? "bg-surface-1" : "hover:bg-surface-4"} ${isSectionHiddenState ? "opacity-60" : ""}`}
-                                    onClick={() => toggleSectionExpanded(sectionKey)}
+                                    className={`mx-1 rounded-md text-strong transition-colors ${isExpanded && !opensEditor ? "bg-surface-1" : "hover:bg-surface-4"} ${isSectionHiddenState ? "opacity-60" : ""}`}
+                                    onClick={() => (opensEditor ? openEditor() : toggleSectionExpanded(sectionKey))}
                                 >
                                     <div className="flex min-h-11 items-center gap-2.5 px-2.5 py-2">
                                         <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -3966,7 +4030,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                                                 </button>
                                             )}
                                             {/* Toggle show/hide entries */}
-                                            {(entryCfg || hasEntries) && (
+                                            {(entryCfg || hasEntries) && !opensEditor && (
                                                 <Tooltip>
                                                     <TooltipTrigger asChild>
                                                         <button
@@ -3998,8 +4062,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                                                 type="button"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
-                                                    setActiveEntryIndex(null);
-                                                    setActiveSection(sectionKey);
+                                                    openEditor();
                                                 }}
                                                 data-testid={`section-edit-${sectionKey}`}
                                                 className="flex h-7 w-7 items-center justify-center rounded-md text-faint transition-colors hover:bg-edge hover:text-strong"
@@ -4011,7 +4074,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                                     </div>
 
                                     {/* Entry previews - shown when expanded */}
-                                    {isExpanded && hasEntries && (
+                                    {isExpanded && hasEntries && !opensEditor && (
                                         <div className="mx-2 space-y-1 border-t border-edge pb-1 pt-2">
                                             {selectedIdx.length > 0 && (
                                                 <div className="flex items-center justify-between gap-2 rounded-md border border-accent/40 bg-accent/5 px-2 py-1.5">

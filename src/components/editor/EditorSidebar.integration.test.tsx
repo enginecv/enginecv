@@ -119,8 +119,8 @@ describe("EditorSidebar entry counts and visibility", () => {
         expect(screen.getByTestId("section-count-skills")).toHaveTextContent("3");
         expect(screen.getByTestId("section-count-projects")).toHaveTextContent("0");
 
-        // still present when the card is expanded
-        await user.click(screen.getByTestId("section-expand-skills"));
+        // still present when the Projects card is expanded
+        await user.click(screen.getByTestId("section-expand-projects"));
         expect(screen.getByTestId("section-count-skills")).toHaveTextContent("3");
 
         // removing an entry updates the badge
@@ -196,31 +196,6 @@ describe("EditorSidebar entry counts and visibility", () => {
         useI18nStore.setState({ locale: "en", _hydrated: true });
     });
 
-    it("toggles individual entry visibility and dims the row", async () => {
-        const user = userEvent.setup();
-        seedSkillsResume();
-
-        render(
-            <TooltipProvider>
-                <EditorSidebar />
-            </TooltipProvider>,
-        );
-
-        // expand the skills card to reveal entry rows
-        await user.click(screen.getByTestId("section-expand-skills"));
-
-        const entryToggle = screen.getByTestId("entry-visibility-skills-1");
-        await user.click(entryToggle);
-
-        const skills = useResumeStore.getState().resume.skillGroups[0].skills;
-        expect(skills[1].hidden).toBe(true);
-        expect(skills[0].hidden).toBe(false);
-        expect(screen.getByTestId("entry-row-skills-1").className).toMatch(/opacity/);
-
-        await user.click(screen.getByTestId("entry-visibility-skills-1"));
-        expect(useResumeStore.getState().resume.skillGroups[0].skills[1].hidden).toBe(false);
-    });
-
     const seedTwoEducationEntries = () => {
         const resume = createEmptyResume();
         resume.settings.contentSections = ["education"];
@@ -230,6 +205,42 @@ describe("EditorSidebar entry counts and visibility", () => {
         ];
         useResumeStore.setState({ resume });
     };
+
+    it("toggles individual entry visibility and dims the row", async () => {
+        const user = userEvent.setup();
+        seedTwoEducationEntries();
+
+        render(
+            <TooltipProvider>
+                <EditorSidebar />
+            </TooltipProvider>,
+        );
+
+        // expand the education card to reveal entry rows
+        await user.click(screen.getByTestId("section-expand-education"));
+
+        await user.click(screen.getByTestId("entry-visibility-education-1"));
+
+        const education = useResumeStore.getState().resume.education;
+        expect(education[1].hidden).toBe(true);
+        expect(education[0].hidden).toBe(false);
+        expect(screen.getByTestId("entry-row-education-1").className).toMatch(/opacity/);
+
+        await user.click(screen.getByTestId("entry-visibility-education-1"));
+        expect(useResumeStore.getState().resume.education[1].hidden).toBe(false);
+    });
+
+    it("opens the Skills editor from its card instead of repeating the skills in a flat list", async () => {
+        const user = userEvent.setup();
+        seedSkillsResume();
+        render(<TooltipProvider><EditorSidebar /></TooltipProvider>);
+
+        expect(screen.queryByTestId("section-expand-skills")).not.toBeInTheDocument();
+        await user.click(screen.getByTestId("section-card-skills"));
+
+        expect(screen.queryByTestId("entry-row-skills-0")).not.toBeInTheDocument();
+        expect(screen.getAllByTestId("skill-toggle")).toHaveLength(3);
+    });
 
     it("deletes a single entry via the confirm dialog", async () => {
         const user = userEvent.setup();
@@ -887,6 +898,8 @@ describe("EditorSidebar skills collapse", () => {
         for (const toggle of toggles()) expect(toggle).toHaveAttribute("aria-expanded", "false");
         expect(screen.getByText("TypeScript")).toBeInTheDocument();
         expect(screen.queryByDisplayValue("TypeScript")).not.toBeInTheDocument();
+        // The level shows beside the name; Rust has none.
+        expect(screen.getAllByTestId("skill-row-level").map((level) => level.textContent)).toEqual(["· Expert", "· Competent"]);
     });
 
     it("opens and closes one skill", async () => {
