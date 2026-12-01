@@ -6,7 +6,8 @@ export const dynamic = "force-dynamic";
 const MAX_BODY_BYTES = 256;
 
 /**
- * Counts one anonymous event: a finished export (format) or a click on a partner
+ * Counts one anonymous event: a finished export, or a PDF print dialog opened
+ * (format; see ExportEvent.name), or a click on a partner
  * link (link id). Writes a single data point to Workers Analytics Engine: no
  * cookie, no IP, no user agent, no resume data. An export also carries coarse
  * context (country from the edge, site language, built-in template, landing
@@ -31,9 +32,9 @@ export async function POST(request: Request) {
                 if (event) {
                     const context = parseExportContext(body);
                     env?.EVENTS?.writeDataPoint({
-                        indexes: ["export_completed"],
+                        indexes: [event.name],
                         blobs: [
-                            "export_completed",
+                            event.name,
                             event.format,
                             event.source,
                             normalizeCountry(cf?.country),

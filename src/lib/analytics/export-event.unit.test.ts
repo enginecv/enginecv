@@ -13,7 +13,11 @@ import {
 
 describe("parseExportEvent", () => {
     it("accepts a known format and a clean source", () => {
-        expect(parseExportEvent({ format: "pdf", source: "Reddit.com" })).toEqual({ format: "pdf", source: "reddit.com" });
+        expect(parseExportEvent({ format: "pdf", source: "Reddit.com" })).toEqual({ name: "pdf_print_opened", format: "pdf", source: "reddit.com" });
+    });
+    it("names a PDF a print dialog opened and every other format a finished export", () => {
+        expect(parseExportEvent({ format: "pdf" })?.name).toBe("pdf_print_opened");
+        expect(parseExportEvent({ format: "docx" })?.name).toBe("export_completed");
     });
     it("drops unknown formats and non-objects", () => {
         expect(parseExportEvent({ format: "exe", source: "x" })).toBeNull();
