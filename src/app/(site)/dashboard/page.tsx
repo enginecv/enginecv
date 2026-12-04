@@ -11,7 +11,7 @@ import { db } from "@/lib/db";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useResumeStore } from "@/lib/store";
 import {
-    ArrowLeft, FileText, Plus, Trash2, X, AlertTriangle, Search, Edit2, Check, Copy, Download, LayoutTemplate, Upload, Mail, Briefcase, ListFilter, Grid2X2, Grid3X3, LayoutGrid, Radiation, ShieldCheck, FolderSync, type LucideIcon,
+    ArrowLeft, FileText, Plus, Trash2, X, AlertTriangle, Search, Edit2, Check, Copy, Download, LayoutTemplate, Upload, Mail, Briefcase, ListFilter, Radiation, ShieldCheck, FolderSync, type LucideIcon,
 } from "lucide-react";
 import { exportTemplateToJson, importTemplateFromJsonText } from "@/lib/templates/template-io";
 import { templateDocumentSchema, type TemplateDocument } from "@/lib/templates/template-schema";
@@ -23,8 +23,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useTranslation } from "@/lib/i18n";
 import { localizedPath } from "@/lib/i18n/locales";
-import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { downloadBlob, exportToJson } from "@/lib/export";
 import { createEmptyResume, resumeSchema, type Resume } from "@/lib/schema";
 import { LiveResumeThumbnail } from "@/components/dashboard/LiveResumeThumbnail";
@@ -40,7 +38,7 @@ import { WorkspacePanel } from "@/components/workspace/WorkspacePanel";
 import type { SourceId } from "@/lib/import/sources";
 import { ensureWorkspace, retireBeforeDelete, useWorkspaceStore } from "@/lib/workspace/controller";
 import type { RetireChoice } from "@/lib/workspace/lifecycle";
-import { DASHBOARD_CONTENT_CLASS, DASHBOARD_NAV_CLASS } from "@/components/dashboard/layout";
+import { DASHBOARD_CONTENT_CLASS, DASHBOARD_NAV_CLASS, DASHBOARD_TOOLBAR_CLASS, TOOLBAR_BUTTON_CLASS, TOOLBAR_PRIMARY_CLASS } from "@/components/dashboard/layout";
 import { CopyLettersDialog } from "@/components/letters/CopyLettersDialog";
 import { DeleteCvDialog } from "@/components/letters/DeleteCvDialog";
 import type { DeletionDecision } from "@/lib/letters/deletion";
@@ -51,7 +49,7 @@ import { copyLettersToCv, createLetterRecord, deleteCvWithLetters, importDataExp
 import type { DataExportExtras } from "@/lib/import/staging/types";
 import { CreateModal } from "@/components/dashboard/CreateModal";
 import { StartPanel } from "@/components/dashboard/StartPanel";
-import { PageSizeSelect, Pager, SortSelect } from "@/components/dashboard/ListControls";
+import { DensityToggle, PageSizeSelect, Pager, SortSelect, ToolbarPreferences, type GridDensity } from "@/components/dashboard/ListControls";
 import { DASHBOARD_SORTS, paginate, sortDashboardItems, type DashboardPageSize, type DashboardSort } from "@/lib/dashboard-list";
 import dynamic from "next/dynamic";
 import type { StartPathId } from "@/lib/onboarding/start-paths";
@@ -86,7 +84,6 @@ const ExamplePickerDialog = dynamic(() => import("@/components/dashboard/Example
 const ImportDataDialog = dynamic(() => import("@/components/import/hub/ImportDataDialog").then((m) => m.ImportDataDialog), { ssr: false });
 // The Job Tracker loads when its tab opens, not with the dashboard.
 const JobsTab = dynamic(() => import("@/components/jobs/JobsTab").then((m) => m.JobsTab), { ssr: false });
-type GridDensity = "large" | "normal" | "compact";
 
 const GRID_DENSITY_CLASS: Record<GridDensity, string> = {
     large: "grid-cols-1 md:grid-cols-2 xl:grid-cols-2",
@@ -194,7 +191,7 @@ function TemplateFilterMenu({
                     aria-label={t("dashboard.filterTemplates")}
                     title={t("dashboard.filterTemplates")}
                     data-testid="dashboard-template-filter"
-                    className={`flex h-10 shrink-0 items-center gap-2 rounded-xl border border-edge bg-surface-4 px-3 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong ${className ?? ""}`}
+                    className={`${TOOLBAR_BUTTON_CLASS} ${className ?? ""}`}
                 >
                     <ListFilter className="h-4 w-4" aria-hidden="true" />
                     <span className="rounded-md bg-surface-1 px-1.5 py-0.5 text-[10px] font-semibold text-mid">
@@ -1355,11 +1352,11 @@ function Dashboard() {
                         {activeDashboardTab === "resumes" && (
                             <>
                                 <nav className={DASHBOARD_NAV_CLASS}>
-                                    <div className="relative mx-auto flex h-full w-full max-w-7xl items-center gap-2 px-4 py-3 sm:px-6 md:py-0 lg:px-8">
+                                    <div className={DASHBOARD_TOOLBAR_CLASS}>
                                         <SidebarTrigger className="h-10 w-10 shrink-0 rounded-xl md:hidden" />
 
                                         {hasResumes ? (
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex min-w-0 items-center gap-2 md:gap-1">
                                                 <NavSearch
                                                     value={search}
                                                     onChange={(value) => {
@@ -1385,31 +1382,7 @@ function Dashboard() {
                                                     }}
                                                     testId="dashboard-resume-page-size"
                                                 />
-                                                <div className="hidden items-center gap-1 rounded-xl border border-edge bg-surface-4 p-1 sm:flex">
-                                                    {(["large", "normal", "compact"] as const).map((density) => {
-                                                        const DensityIcon = {
-                                                            large: LayoutGrid,
-                                                            normal: Grid2X2,
-                                                            compact: Grid3X3,
-                                                        }[density];
-                                                        const isActive = gridDensity === density;
-                                                        return (
-                                                            <button
-                                                                key={density}
-                                                                type="button"
-                                                                onClick={() => setGridDensity(density)}
-                                                                title={t("dashboard.densityTitle", { density: t(density === "large" ? "palette.optionLarge" : density === "compact" ? "palette.optionCompact" : "palette.optionNormal") })}
-                                                                className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all ${
-                                                                    isActive
-                                                                        ? "bg-edge text-accent shadow-sm"
-                                                                        : "text-faint hover:text-strong"
-                                                                }`}
-                                                            >
-                                                                <DensityIcon className="h-4 w-4" />
-                                                            </button>
-                                                        );
-                                                    })}
-                                                </div>
+                                                <DensityToggle value={gridDensity} onChange={setGridDensity} testId="dashboard-resume-density" />
                                             </div>
                                         ) : (
                                             <h1 className="text-sm font-semibold text-strong">{t("dashboard.title")}</h1>
@@ -1419,10 +1392,10 @@ function Dashboard() {
                                             <label
                                                 title={t("dashboard.importResume")}
                                                 aria-label={t("dashboard.importResume")}
-                                                className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-edge px-3 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong"
+                                                className={`${TOOLBAR_BUTTON_CLASS} cursor-pointer`}
                                             >
                                                 <Upload className="h-4 w-4" />
-                                                <span className="hidden lg:inline">{t("dashboard.import")}</span>
+                                                <span className="hidden xl:inline">{t("dashboard.import")}</span>
                                                 <input
                                                     type="file"
                                                     accept=".json,.zip,.csv,.pdf,.xml,application/json"
@@ -1441,13 +1414,12 @@ function Dashboard() {
                                                 data-testid="dashboard-new-resume"
                                                 title={t("dashboard.newResume")}
                                                 aria-label={t("dashboard.newResume")}
-                                                className="flex h-10 items-center gap-2 rounded-xl bg-accent px-3 text-sm font-medium text-surface-2 transition-colors hover:bg-accent-soft"
+                                                className={TOOLBAR_PRIMARY_CLASS}
                                             >
                                                 <Plus className="h-4 w-4" />
-                                                <span className="hidden sm:inline">{t("dashboard.newShort")}</span>
+                                                <span className="hidden sm:inline md:hidden lg:inline">{t("dashboard.newShort")}</span>
                                             </button>
-                                            <ThemeToggle />
-                                            <LanguageSwitcher compact />
+                                            <ToolbarPreferences />
                                         </div>
                                     </div>
                                 </nav>
@@ -1584,7 +1556,7 @@ function Dashboard() {
                                 cvFilter={letterCvFilter}
                                 onClearCvFilter={() => setLetterCvFilter(null)}
                                 navLead={<SidebarTrigger className="h-10 w-10 shrink-0 rounded-xl md:hidden" />}
-                                navTrail={<><ThemeToggle /><LanguageSwitcher compact /></>}
+                                navTrail={<ToolbarPreferences />}
                             />
                         )}
 
@@ -1592,7 +1564,7 @@ function Dashboard() {
                         {activeDashboardTab === "jobs" && (
                             <JobsTab
                                 navLead={<SidebarTrigger className="h-10 w-10 shrink-0 rounded-xl md:hidden" />}
-                                navTrail={<><ThemeToggle /><LanguageSwitcher compact /></>}
+                                navTrail={<ToolbarPreferences />}
                             />
                         )}
 
@@ -1605,7 +1577,7 @@ function Dashboard() {
                                     data-tabs-root
                                 >
                                     <nav className={DASHBOARD_NAV_CLASS}>
-                                        <div className="relative mx-auto flex h-full w-full max-w-7xl items-center gap-2 px-4 py-3 sm:px-6 md:py-0 lg:px-8">
+                                        <div className={DASHBOARD_TOOLBAR_CLASS}>
                                             <SidebarTrigger className="h-10 w-10 shrink-0 rounded-xl md:hidden" />
 
                                             <NavSearch
@@ -1625,31 +1597,7 @@ function Dashboard() {
                                                             builtinCount={filteredBuiltinTemplates.length}
                                                             userCount={filteredUserTemplates.length}
                                                         />
-                                                        <div className="flex items-center gap-1 rounded-xl border border-edge bg-surface-4 p-1">
-                                                            {(["large", "normal", "compact"] as const).map((density) => {
-                                                                const DensityIcon = {
-                                                                    large: LayoutGrid,
-                                                                    normal: Grid2X2,
-                                                                    compact: Grid3X3,
-                                                                }[density];
-                                                                const isActive = gridDensity === density;
-                                                                return (
-                                                                    <button
-                                                                        key={density}
-                                                                        type="button"
-                                                                        onClick={() => setGridDensity(density)}
-                                                                        title={t("dashboard.densityTitle", { density: t(density === "large" ? "palette.optionLarge" : density === "compact" ? "palette.optionCompact" : "palette.optionNormal") })}
-                                                                        className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all ${
-                                                                            isActive
-                                                                                ? "bg-edge text-accent shadow-sm"
-                                                                                : "text-faint hover:text-strong"
-                                                                        }`}
-                                                                    >
-                                                                        <DensityIcon className="h-4 w-4" />
-                                                                    </button>
-                                                                );
-                                                            })}
-                                                        </div>
+                                                        <DensityToggle value={gridDensity} onChange={setGridDensity} testId="dashboard-template-density-overlay" className="flex" />
                                                     </div>
                                                 }
                                             />
@@ -1683,40 +1631,16 @@ function Dashboard() {
                                                 testId="dashboard-template-page-size"
                                             />
 
-                                            <div className="hidden items-center gap-1 rounded-xl border border-edge bg-surface-4 p-1 sm:flex">
-                                                {(["large", "normal", "compact"] as const).map((density) => {
-                                                    const DensityIcon = {
-                                                        large: LayoutGrid,
-                                                        normal: Grid2X2,
-                                                        compact: Grid3X3,
-                                                    }[density];
-                                                    const isActive = gridDensity === density;
-                                                    return (
-                                                        <button
-                                                            key={density}
-                                                            type="button"
-                                                            onClick={() => setGridDensity(density)}
-                                                            title={t("dashboard.densityTitle", { density: t(density === "large" ? "palette.optionLarge" : density === "compact" ? "palette.optionCompact" : "palette.optionNormal") })}
-                                                            className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all ${
-                                                                isActive
-                                                                    ? "bg-edge text-accent shadow-sm"
-                                                                    : "text-faint hover:text-strong"
-                                                            }`}
-                                                        >
-                                                            <DensityIcon className="h-4 w-4" />
-                                                        </button>
-                                                    );
-                                                })}
-                                            </div>
+                                            <DensityToggle value={gridDensity} onChange={setGridDensity} testId="dashboard-template-density" className="hidden sm:flex md:hidden lg:flex" />
 
                                             <div className="ml-auto flex items-center gap-2">
                                                 <label
                                                     title={t("dashboard.importTemplate")}
                                                     aria-label={t("dashboard.importTemplate")}
-                                                    className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-edge px-3 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong"
+                                                    className={`${TOOLBAR_BUTTON_CLASS} cursor-pointer`}
                                                 >
                                                     <Upload className="h-4 w-4" />
-                                                    <span className="hidden lg:inline">{t("dashboard.import")}</span>
+                                                    <span className="hidden xl:inline">{t("dashboard.import")}</span>
                                                     <input
                                                         type="file"
                                                         accept="application/json,.json"
@@ -1733,13 +1657,12 @@ function Dashboard() {
                                                     onClick={handleCreateBlankTemplate}
                                                     title={t("dashboard.newTemplate")}
                                                     aria-label={t("dashboard.newTemplate")}
-                                                    className="flex h-10 items-center gap-2 rounded-xl bg-accent px-3 text-sm font-medium text-surface-2 transition-colors hover:bg-accent-soft"
+                                                    className={TOOLBAR_PRIMARY_CLASS}
                                                 >
                                                     <Plus className="h-4 w-4" />
-                                                    <span className="hidden lg:inline">{t("dashboard.newTemplate")}</span>
+                                                    <span className="hidden xl:inline">{t("dashboard.newTemplate")}</span>
                                                 </button>
-                                                <ThemeToggle />
-                                                <LanguageSwitcher compact />
+                                                <ToolbarPreferences />
                                             </div>
                                         </div>
                                     </nav>
