@@ -1353,7 +1353,7 @@ function Dashboard() {
                             <>
                                 <nav className={DASHBOARD_NAV_CLASS}>
                                     <div className={DASHBOARD_TOOLBAR_CLASS}>
-                                        <SidebarTrigger className="h-10 w-10 shrink-0 rounded-xl md:hidden" />
+                                        <SidebarTrigger className="h-10 w-10 shrink-0 md:hidden" />
 
                                         {hasResumes ? (
                                             <div className="flex min-w-0 items-center gap-2 md:gap-1">
@@ -1555,7 +1555,7 @@ function Dashboard() {
                                 onDensityChange={setGridDensity}
                                 cvFilter={letterCvFilter}
                                 onClearCvFilter={() => setLetterCvFilter(null)}
-                                navLead={<SidebarTrigger className="h-10 w-10 shrink-0 rounded-xl md:hidden" />}
+                                navLead={<SidebarTrigger className="h-10 w-10 shrink-0 md:hidden" />}
                                 navTrail={<ToolbarPreferences />}
                             />
                         )}
@@ -1563,7 +1563,7 @@ function Dashboard() {
                         {/* Job Tracker tab */}
                         {activeDashboardTab === "jobs" && (
                             <JobsTab
-                                navLead={<SidebarTrigger className="h-10 w-10 shrink-0 rounded-xl md:hidden" />}
+                                navLead={<SidebarTrigger className="h-10 w-10 shrink-0 md:hidden" />}
                                 navTrail={<ToolbarPreferences />}
                             />
                         )}
@@ -1578,7 +1578,7 @@ function Dashboard() {
                                 >
                                     <nav className={DASHBOARD_NAV_CLASS}>
                                         <div className={DASHBOARD_TOOLBAR_CLASS}>
-                                            <SidebarTrigger className="h-10 w-10 shrink-0 rounded-xl md:hidden" />
+                                            <SidebarTrigger className="h-10 w-10 shrink-0 md:hidden" />
 
                                             <NavSearch
                                                 value={templateSearch}
