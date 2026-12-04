@@ -940,9 +940,12 @@ export const useResumeStore = create<ResumeStore>((set, get) => ({
             // Only update metadata flags — do NOT write the captured resume back
             // into state, as the user may have made further changes while the
             // async save was in-flight, and overwriting would rubberband to stale data.
+            // Those changes are not in the saved copy, so the CV stays dirty and
+            // autosave (or the flush on leaving) writes them next. Every edit
+            // replaces the resume object, so an unchanged reference means nothing new.
             set((state) => ({
                 resume: { ...state.resume, updatedAt: now },
-                isDirty: false,
+                isDirty: state.resume !== resume,
                 lastSavedAt: now,
             }));
         } finally {
@@ -1032,7 +1035,8 @@ export const useResumeStore = create<ResumeStore>((set, get) => ({
                 updatedAt: now,
             };
             await db.templates.put(doc);
-            set({ isDirty: false, lastSavedAt: now });
+            // As in saveToDb: an edit made while this was writing is not in it yet.
+            set((state) => ({ isDirty: state.resume !== resume, lastSavedAt: now }));
         } finally {
             set({ isSaving: false });
         }

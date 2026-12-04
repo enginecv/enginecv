@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { createCvFromHub, hubDialog } from "./helpers/import-hub";
 
 const routes = [
     "/",
@@ -28,13 +29,10 @@ async function importResume(page: Page, buffer: Buffer, expectedName: string) {
         buffer,
     });
 
-    try {
-        await expect(page).toHaveURL(/\/editor\/[^/]+$/, { timeout: 2_000 });
-    } catch {
-        await expect(page.getByText("Some values were adjusted")).toBeVisible();
-        await page.locator('[data-testid="dashboard-resume-card"]').filter({ hasText: expectedName }).first().click();
-        await expect(page).toHaveURL(/\/editor\/[^/]+$/);
-    }
+    // A picked file opens the Import data window: review it, create the CV and open it.
+    await expect(hubDialog(page)).toBeVisible();
+    await createCvFromHub(page);
+    await expect(page.locator('[data-testid="resume-preview-name"]:visible').first()).toHaveText(expectedName);
 }
 
 test("loads critical routes and public assets", async ({ page, request }) => {

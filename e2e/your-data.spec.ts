@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { waitForEditorShortcuts } from "./helpers/editor";
 
 async function createBlankResume(page: Page) {
     await page.goto("/dashboard");
@@ -125,6 +126,7 @@ test("Your data is reachable from the footer, the policies, the dashboard and th
     await expect(page.getByTestId("delete-all-data-dialog")).toBeHidden();
 
     await createBlankResume(page);
+    await waitForEditorShortcuts(page);
     await page.keyboard.press("Control+k");
     const palette = page.getByRole("dialog", { name: "Command palette" });
     await palette.getByRole("combobox").fill("data");

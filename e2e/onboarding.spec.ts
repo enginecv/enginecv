@@ -226,10 +226,10 @@ test.describe("language into the app", () => {
 
 test.describe("examples", () => {
     const ROLES = {
-        "software-developer": "Emir Hadžić",
-        nurse: "Amra Begović",
-        "sales-office": "Marija Kovač",
-        graduate: "Tarik Mehić",
+        "software-developer": "Full-Stack Developer — TypeScript, React, Node.js",
+        nurse: "Registered Nurse — Intensive Care",
+        "sales-office": "Sales and Office Coordinator",
+        graduate: "Computer Science Graduate — Junior Developer",
     } as const;
 
     for (const [role, name] of Object.entries(ROLES)) {

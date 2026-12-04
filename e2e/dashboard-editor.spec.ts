@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { waitForEditorShortcuts } from "./helpers/editor";
 
 async function setStoredLocale(page: Page, locale: string) {
     await page.addInitScript((storedLocale: string) => {
@@ -106,6 +107,7 @@ test("keeps the content tab default when the app locale is non-default", async (
 
 test("opens a customization detail through the nested command palette", async ({ page }) => {
     await createBlankResume(page);
+    await waitForEditorShortcuts(page);
 
     await page.keyboard.press("Control+k");
     const palette = page.getByRole("dialog", { name: "Command palette" });
@@ -381,10 +383,9 @@ test("persists verifiable language assessments and clears them for Native profic
     await expect(page.getByText("Native proficiency does not need an assessment.")).toBeVisible();
     await expect(preview.getByRole("link", { name: /Issued by an organisation/ })).toHaveCount(0);
 
-    await page.waitForTimeout(500);
-    await expect(page.getByText(/Saved at/)).toBeVisible();
+    // "Saved at" is already showing from an earlier save, so wait for the stored value itself.
     const resumeId = new URL(page.url()).pathname.split("/").pop()!;
-    const language = await page.evaluate(async (id) => {
+    await expect.poll(() => page.evaluate(async (id) => {
         const database = await new Promise<IDBDatabase>((resolve, reject) => {
             const request = indexedDB.open("EngineCVDatabase");
             request.onsuccess = () => resolve(request.result);
@@ -395,9 +396,7 @@ test("persists verifiable language assessments and clears them for Native profic
             request.onsuccess = () => resolve(request.result.languages[0]);
             request.onerror = () => reject(request.error);
         });
-    }, resumeId);
-
-    expect(language).toMatchObject({
+    }, resumeId), { timeout: 15_000 }).toMatchObject({
         fluency: "Native",
         assessmentType: "none",
         issuer: "",
