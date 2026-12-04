@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { Grid2X2, Grid3X3, LayoutGrid, Link2, Loader2, Mail, Plus } from "lucide-react";
+import { Link2, Loader2, Mail, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CvChoiceGrid, type CvChoice } from "@/components/letters/CvChoiceGrid";
@@ -22,9 +22,9 @@ import { pageOf } from "@/lib/letters/paging";
 import { createLetterRecord, createStandaloneLetterRecord, deleteLetter, duplicateLetter, listLetters, repointLetter, restoreLetter } from "@/lib/letters/store";
 import { LetterCard, letterDisplayTitle } from "./LetterCard";
 import { LiveResumeThumbnail } from "./LiveResumeThumbnail";
-import { Pager } from "./ListControls";
+import { DensityToggle, Pager } from "./ListControls";
 import { NavSearch } from "./NavSearch";
-import { DASHBOARD_CONTENT_CLASS, DASHBOARD_NAV_CLASS } from "./layout";
+import { DASHBOARD_CONTENT_CLASS, DASHBOARD_NAV_CLASS, DASHBOARD_TOOLBAR_CLASS, TOOLBAR_PRIMARY_CLASS } from "./layout";
 
 const UNDO_WINDOW_MS = 8000;
 type Density = "large" | "normal" | "compact";
@@ -78,8 +78,6 @@ function CvPickerDialog({ cvs, onPick, onClose, busy, error }: { cvs: CvOption[]
     );
 }
 
-const DENSITY_ICONS = { large: LayoutGrid, normal: Grid2X2, compact: Grid3X3 } as const;
-const DENSITY_LABEL_KEY = { large: "palette.optionLarge", normal: "palette.optionNormal", compact: "palette.optionCompact" } as const;
 
 /**
  * The Cover Letters tab: letters grouped by the CV they follow, with search, density,
@@ -225,12 +223,12 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
     const frame = (content: ReactNode, controls?: ReactNode) => (
         <>
             <nav className={DASHBOARD_NAV_CLASS} data-testid="letters-nav">
-                <div className="relative mx-auto flex h-full w-full max-w-7xl items-center gap-2 px-4 py-3 sm:px-6 md:py-0 lg:px-8">
+                <div className={DASHBOARD_TOOLBAR_CLASS}>
                     {navLead}
                     {controls}
                     <div className="ml-auto flex items-center gap-2">
                         {cvs && (
-                            <button type="button" onClick={startNew} disabled={busy} data-testid="letter-new" title={t("dashboard.letters.new")} aria-label={t("dashboard.letters.new")} className="flex h-10 items-center gap-2 rounded-xl bg-accent px-3 text-sm font-medium text-surface-2 transition-colors hover:bg-accent-soft disabled:opacity-60">
+                            <button type="button" onClick={startNew} disabled={busy} data-testid="letter-new" title={t("dashboard.letters.new")} aria-label={t("dashboard.letters.new")} className={TOOLBAR_PRIMARY_CLASS}>
                                 <Plus className="h-4 w-4" aria-hidden="true" />
                                 <span className="hidden sm:inline">{t("dashboard.letters.new")}</span>
                             </button>
@@ -266,16 +264,7 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
                 <NavSearch value={query} onChange={changeQuery} placeholder={t("dashboard.letters.search")} testId="letters-search" />
             )}
             {onDensityChange && letters.length > 0 && (
-                <div className="hidden items-center gap-1 rounded-xl border border-edge bg-surface-4 p-1 sm:flex" data-testid="letters-density">
-                    {(["large", "normal", "compact"] as const).map((value) => {
-                        const Icon = DENSITY_ICONS[value];
-                        return (
-                            <button key={value} type="button" onClick={() => onDensityChange(value)} aria-pressed={density === value} title={t("dashboard.densityTitle", { density: t(DENSITY_LABEL_KEY[value]) })} aria-label={t("dashboard.densityTitle", { density: t(DENSITY_LABEL_KEY[value]) })} data-testid={`letters-density-${value}`} className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all ${density === value ? "bg-edge text-accent shadow-sm" : "text-faint hover:text-strong"}`}>
-                                <Icon className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                        );
-                    })}
-                </div>
+                <DensityToggle value={density} onChange={onDensityChange} testId="letters-density" />
             )}
         </>
     );

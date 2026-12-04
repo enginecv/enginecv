@@ -204,7 +204,7 @@ const SidebarTrigger = React.forwardRef<
             aria-label={t("sidebar.toggle")}
             aria-expanded={open || openMobile}
             className={cx(
-                "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-edge bg-surface-4 text-bright transition-colors hover:border-faint hover:text-strong",
+                "inline-flex h-9 w-9 items-center justify-center rounded-lg text-mid transition-colors hover:bg-surface-4 hover:text-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
                 className,
             )}
             onClick={(event) => {

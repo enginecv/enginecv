@@ -4,8 +4,8 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { ArrowUpDown, Briefcase, Columns3, List, ListFilter, ListTodo, Plus, Trash2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
-import { DASHBOARD_CONTENT_CLASS, DASHBOARD_NAV_CLASS } from "@/components/dashboard/layout";
-import { ChoiceMenu } from "@/components/dashboard/ListControls";
+import { DASHBOARD_CONTENT_CLASS, DASHBOARD_NAV_CLASS, DASHBOARD_TOOLBAR_CLASS, TOOLBAR_BUTTON_CLASS, TOOLBAR_PRIMARY_CLASS } from "@/components/dashboard/layout";
+import { ChoiceMenu, ViewToggle } from "@/components/dashboard/ListControls";
 import { NavSearch } from "@/components/dashboard/NavSearch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -124,7 +124,7 @@ export function JobsTab({ navLead, navTrail }: { navLead?: ReactNode; navTrail?:
             <NavSearch value={filters.query} onChange={(query) => setFilters((current) => ({ ...current, query }))} placeholder={t("jobs.search")} testId="jobs-search" />
             <Popover>
                 <PopoverTrigger asChild>
-                    <button type="button" className={BUTTON_CLASS} aria-label={t("jobs.filters.title", { count: filterCount })} data-testid="jobs-filters">
+                    <button type="button" className={TOOLBAR_BUTTON_CLASS} aria-label={t("jobs.filters.title", { count: filterCount })} data-testid="jobs-filters">
                         <ListFilter className="h-4 w-4" aria-hidden="true" />
                         <span className="hidden lg:inline">{t("jobs.filters.button")}</span>
                         {filterCount > 0 && <span className="rounded-md bg-accent px-1.5 text-xs font-bold text-surface-2 tabular-nums">{filterCount}</span>}
@@ -182,25 +182,15 @@ export function JobsTab({ navLead, navTrail }: { navLead?: ReactNode; navTrail?:
                 testId="jobs-sort"
                 className="hidden sm:flex"
             />
-            <div role="group" aria-label={t("jobs.view.label")} className="hidden shrink-0 rounded-xl border border-edge bg-surface-4 p-0.5 sm:flex">
-                {JOB_VIEWS.map((option) => {
-                    const Icon = VIEW_ICONS[option];
-                    return (
-                        <button
-                            key={option}
-                            type="button"
-                            aria-pressed={view === option}
-                            title={t(`jobs.view.${option}`)}
-                            onClick={() => updateSection("dashboard", { jobsView: option })}
-                            data-testid={`jobs-view-${option}`}
-                            className={`flex h-9 w-9 items-center justify-center rounded-lg ${view === option ? "bg-surface-2 text-strong" : "text-faint hover:text-strong"}`}
-                        >
-                            <Icon className="h-4 w-4" aria-hidden="true" />
-                            <span className="sr-only">{t(`jobs.view.${option}`)}</span>
-                        </button>
-                    );
-                })}
-            </div>
+            <ViewToggle
+                value={view}
+                options={JOB_VIEWS}
+                icons={VIEW_ICONS}
+                label={(option) => t(`jobs.view.${option}`)}
+                onChange={(option) => updateSection("dashboard", { jobsView: option })}
+                title={t("jobs.view.label")}
+                testId="jobs-view"
+            />
         </>
     );
 
@@ -270,11 +260,11 @@ export function JobsTab({ navLead, navTrail }: { navLead?: ReactNode; navTrail?:
     return (
         <>
             <nav className={DASHBOARD_NAV_CLASS} aria-label={t("jobs.toolbar")} data-testid="jobs-nav">
-                <div className="relative mx-auto flex h-full w-full max-w-7xl items-center gap-2 px-4 py-3 sm:px-6 md:py-0 lg:px-8">
+                <div className={DASHBOARD_TOOLBAR_CLASS}>
                     {navLead}
                     {controls}
                     <div className="ml-auto flex items-center gap-2">
-                        <button type="button" onClick={() => setAdding("saved")} className={`${PRIMARY_BUTTON_CLASS} shrink-0 whitespace-nowrap`} title={t("jobs.add.button")} data-testid="jobs-add">
+                        <button type="button" onClick={() => setAdding("saved")} className={TOOLBAR_PRIMARY_CLASS} title={t("jobs.add.button")} data-testid="jobs-add">
                             <Plus className="h-4 w-4" aria-hidden="true" />
                             <span className="hidden lg:inline">{t("jobs.add.button")}</span>
                             <span className="sr-only lg:hidden">{t("jobs.add.button")}</span>

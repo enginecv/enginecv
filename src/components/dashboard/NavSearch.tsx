@@ -3,6 +3,7 @@
 import { Search, X } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "@/lib/i18n";
+import { TOOLBAR_BUTTON_CLASS } from "./layout";
 
 /**
  * Toolbar search control. On md+ the toolbar has room for a persistent
@@ -31,9 +32,9 @@ export function NavSearch({
     return (
         <>
             {/* Persistent field — md+ toolbars have room for it. */}
-            <div className="hidden h-10 w-56 shrink-0 items-center rounded-xl border border-edge bg-surface-4 transition-colors focus-within:border-faint md:flex">
+            <div className="mr-1 hidden h-9 w-56 min-w-24 shrink items-center rounded-lg border border-edge bg-surface-1 transition-colors hover:border-edge-strong focus-within:border-accent/60 md:flex">
                 <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center text-faint"
+                    className="flex h-full w-9 shrink-0 items-center justify-center text-faint"
                     aria-hidden="true"
                 >
                     <Search className="h-4 w-4" />
@@ -50,7 +51,7 @@ export function NavSearch({
                     }}
                     placeholder={placeholder}
                     data-testid={testId}
-                    className="h-full min-w-0 flex-1 bg-transparent text-sm text-strong outline-none placeholder:text-faint/50"
+                    className="h-full min-w-0 flex-1 bg-transparent text-sm text-strong outline-none placeholder:text-faint"
                 />
                 {value && (
                     <button
@@ -58,7 +59,7 @@ export function NavSearch({
                         onClick={() => onChange("")}
                         aria-label={t("dashboard.clearSearch")}
                         title={t("dashboard.clearSearch")}
-                        className="flex h-10 w-9 shrink-0 items-center justify-center text-faint transition-colors hover:text-strong"
+                        className="flex h-full w-9 shrink-0 items-center justify-center text-faint transition-colors hover:text-strong"
                     >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -74,7 +75,7 @@ export function NavSearch({
                 }}
                 aria-label={placeholder}
                 aria-expanded={open}
-                className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-edge bg-surface-4 text-faint transition-colors hover:border-faint hover:text-strong md:hidden"
+                className={`${TOOLBAR_BUTTON_CLASS} relative w-10 md:hidden`}
             >
                 <Search className="h-4 w-4" aria-hidden="true" />
                 {value.trim() && (
@@ -94,7 +95,7 @@ export function NavSearch({
                         onClick={() => setOpen(false)}
                     />
                     <div className="absolute inset-0 z-20 flex items-center gap-2 bg-surface-2 px-4 sm:px-6 md:hidden">
-                        <div className="flex h-10 min-w-0 flex-1 items-center rounded-xl border border-edge bg-surface-4 transition-colors focus-within:border-faint">
+                        <div className="flex h-10 min-w-0 flex-1 items-center rounded-lg border border-edge bg-surface-1 transition-colors focus-within:border-accent/60">
                             <span
                                 className="flex h-10 w-10 shrink-0 items-center justify-center text-faint"
                                 aria-hidden="true"
@@ -114,7 +115,7 @@ export function NavSearch({
                                     }
                                 }}
                                 placeholder={placeholder}
-                                className="h-full min-w-0 flex-1 bg-transparent text-sm text-strong outline-none placeholder:text-faint/50"
+                                className="h-full min-w-0 flex-1 bg-transparent text-sm text-strong outline-none placeholder:text-faint"
                             />
                             <button
                                 type="button"
