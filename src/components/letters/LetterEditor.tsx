@@ -32,6 +32,7 @@ import { SenderPane } from "./SenderPane";
 import { DocStateBadge } from "@/components/workspace/DocStateBadge";
 import { StatusPane } from "./StatusPane";
 import { warningText } from "./warnings";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 const LETTERS_HREF = "/dashboard?tab=letters";
 
@@ -46,7 +47,7 @@ function MobileFooterButton({ active, onClick, icon, label, testId }: { active: 
             data-testid={testId}
             data-state={active ? "active" : "inactive"}
             aria-pressed={active}
-            className={`inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl border px-1.5 text-[11px] font-medium transition-all duration-200 ${active ? "border-faint bg-edge text-strong shadow-sm" : "border-edge bg-surface-4 text-faint hover:border-faint hover:text-strong"}`}
+            className={`inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl border px-1.5 text-xs font-medium transition-all duration-200 ${active ? "border-faint bg-edge text-strong shadow-sm" : "border-edge bg-surface-4 text-faint hover:border-faint hover:text-strong"}`}
         >
             {icon}
             <span className="min-w-0 truncate max-[374px]:hidden">{label}</span>
@@ -111,7 +112,7 @@ export function LetterEditor({ letterId }: { letterId: string }) {
             <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-surface-2 p-6 text-center" data-testid="letter-editor-missing">
                 <p className="text-base font-semibold text-strong">{t("letters.editor.notFound")}</p>
                 <p className="max-w-md text-sm text-mid">{t("letters.editor.notFoundHint")}</p>
-                <Link href={backHref} className="rounded-xl border border-edge px-4 py-2 text-sm font-medium text-bright hover:border-faint hover:text-strong">{t("letters.editor.back")}</Link>
+                <Link href={backHref} className={buttonVariants({ variant: "secondary" })}>{t("letters.editor.back")}</Link>
             </div>
         );
     }
@@ -206,7 +207,7 @@ export function LetterEditor({ letterId }: { letterId: string }) {
                             <Pencil className="pointer-events-none h-3 w-3 shrink-0 text-faint opacity-0 transition-opacity group-hover:opacity-100" />
                         </label>
                         <DocStateBadge docId={letter.id} />
-                        <span role="status" aria-live="polite" className={`flex min-w-0 shrink items-center truncate text-[11px] ${saveState === "error" ? "text-danger" : saveState === "saving" ? "text-info" : "text-faint"}`} data-testid="letter-save-state">
+                        <span role="status" aria-live="polite" className={`flex min-w-0 shrink items-center truncate text-xs ${saveState === "error" ? "text-danger" : saveState === "saving" ? "text-info" : "text-faint"}`} data-testid="letter-save-state">
                             {saveState === "saving" ? (
                                 <><Loader2 className="w-3 h-3 mr-1 shrink-0 animate-spin" /> {t("dashboard.saving")}</>
                             ) : saveState === "error" ? (
@@ -234,8 +235,8 @@ export function LetterEditor({ letterId }: { letterId: string }) {
                         <p className="text-sm font-medium text-strong">{t("letters.conflict.title")}</p>
                         <p className="text-xs text-mid">{t("letters.conflict.body")}</p>
                     </div>
-                    <button type="button" onClick={keepMine} data-testid="letter-conflict-keep" className="rounded-lg border border-edge bg-surface-1 px-3 py-1.5 text-xs font-medium text-strong hover:border-faint">{t("letters.conflict.keepMine")}</button>
-                    <button type="button" onClick={loadTheirs} data-testid="letter-conflict-load" className="rounded-lg border border-edge bg-surface-1 px-3 py-1.5 text-xs font-medium text-strong hover:border-faint">{t("letters.conflict.loadTheirs")}</button>
+                    <Button type="button" onClick={keepMine} data-testid="letter-conflict-keep" variant="secondary" size="sm">{t("letters.conflict.keepMine")}</Button>
+                    <Button type="button" onClick={loadTheirs} data-testid="letter-conflict-load" variant="secondary" size="sm">{t("letters.conflict.loadTheirs")}</Button>
                 </div>
             )}
 
@@ -246,8 +247,8 @@ export function LetterEditor({ letterId }: { letterId: string }) {
                         <p className="text-sm font-medium text-strong">{t("letters.missingCv.title")}</p>
                         <p className="text-xs text-mid">{t("letters.missingCv.body")}</p>
                     </div>
-                    <button type="button" onClick={() => setDialog("link")} disabled={cvChoices.length === 0} data-testid="letter-cv-missing-link" className="rounded-lg border border-edge bg-surface-1 px-3 py-1.5 text-xs font-medium text-strong hover:border-faint disabled:opacity-50">{t("letters.missingCv.link")}</button>
-                    <button type="button" onClick={() => void act(async () => { await convertToSnapshot(letter.id); })} disabled={busy} data-testid="letter-cv-missing-snapshot" className="rounded-lg border border-edge bg-surface-1 px-3 py-1.5 text-xs font-medium text-strong hover:border-faint disabled:opacity-50">{t("letters.missingCv.snapshot")}</button>
+                    <Button type="button" onClick={() => setDialog("link")} disabled={cvChoices.length === 0} data-testid="letter-cv-missing-link" variant="secondary" size="sm">{t("letters.missingCv.link")}</Button>
+                    <Button type="button" onClick={() => void act(async () => { await convertToSnapshot(letter.id); })} disabled={busy} data-testid="letter-cv-missing-snapshot" variant="secondary" size="sm">{t("letters.missingCv.snapshot")}</Button>
                 </div>
             )}
 

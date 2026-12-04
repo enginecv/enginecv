@@ -7,6 +7,7 @@ import { countBatchEntries } from "@/lib/import/staging/plan";
 import type { StagedBatch } from "@/lib/import/staging/types";
 import { AuthoringImportSummary } from "../AuthoringImportSummary";
 import { ConversionLossSummary } from "../ConversionLossSummary";
+import { Button } from "@/components/ui/button";
 
 interface StagedSourcesProps {
     batches: StagedBatch[];
@@ -28,7 +29,7 @@ export function StagedSources({ batches, onRemove }: StagedSourcesProps) {
 
     return (
         <section aria-label={t("importHub.staged")} data-testid="import-hub-staged" className="space-y-2">
-            <h3 className="text-xs font-medium uppercase tracking-wide text-faint">{t("importHub.staged")}</h3>
+            <h3 className="text-xs font-medium text-faint">{t("importHub.staged")}</h3>
             <ul className="space-y-2">
                 {batches.map((batch) => {
                     const labelKey = sourceLabelKey(batch.sourceId);
@@ -42,14 +43,14 @@ export function StagedSources({ batches, onRemove }: StagedSourcesProps) {
                                         {tn("importHub.entries", countBatchEntries(batch))}
                                     </p>
                                 </div>
-                                <button
+                                <Button
                                     type="button"
                                     onClick={() => onRemove(batch.id)}
                                     aria-label={t("importHub.remove", { name: batch.label })}
-                                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-faint outline-none transition-colors hover:text-strong focus-visible:ring-1 focus-visible:ring-accent"
+                                    variant="ghost" size="icon-lg"
                                 >
                                     <X className="h-4 w-4" aria-hidden="true" />
-                                </button>
+                                </Button>
                             </div>
                             {batch.authoring
                                 ? <div className="mt-2"><AuthoringImportSummary result={batch.authoring.result} parseNotices={batch.authoring.parseNotices} /></div>

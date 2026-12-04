@@ -5,7 +5,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { Dialog } from "@/components/ui/dialog";
 import { useTranslation } from "@/lib/i18n";
 import { analyzeFolderHandle, applyHeldChange, chooseDuplicate, connectFolder, disconnectWorkspace, ignoreFile, keepAppVersion, recreateDocumentFile, relinkDocumentTo, resumePermission, setBackupSubmissions, setHideContact as applyHideContact, setIncludeJobs, setNotifications, setPaused, showFolderLocation, useWorkspaceStore } from "@/lib/workspace/controller";
 import { isBrowserToolsEnabled, isBrowserToolsSupported, setBrowserToolsEnabled } from "@/lib/workspace/browser-tools";
@@ -18,6 +18,8 @@ import { FirstSyncDialog } from "./FirstSyncDialog";
 import { ActivityList } from "./ActivityList";
 import { ReviewDialog } from "./ReviewDialog";
 import { SetupWarning } from "./SetupWarning";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type Step = { kind: "idle" } | { kind: "warning" } | { kind: "review"; handle: FileSystemDirectoryHandle; analysis: SetupAnalysis };
 
@@ -27,7 +29,6 @@ type Step = { kind: "idle" } | { kind: "warning" } | { kind: "review"; handle: F
  */
 export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () => void; /** Open the activity list for this document straight away (a chip on a card was clicked). */ initialActivityDocId?: string | null }) {
     const { t } = useTranslation();
-    const ref = useDialogFocus<HTMLDivElement>(true, onClose);
     const state = useWorkspaceStore();
     const [step, setStep] = useState<Step>({ kind: "idle" });
     const [hideContact, setHideContact] = useState(false);
@@ -94,16 +95,15 @@ export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () 
         }
     };
 
-    const button = "flex items-center gap-2 rounded-xl border border-edge bg-surface-4 px-3 py-2 text-sm font-medium text-strong transition-colors hover:border-faint disabled:opacity-60";
-    const primary = "flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-surface-2 transition-colors hover:bg-accent-soft disabled:opacity-60";
+    const button = cn(buttonVariants({ variant: "secondary" }), "flex");
+    const primary = cn(buttonVariants({ variant: "primary" }), "flex");
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-surface-2/80 backdrop-blur-md" onClick={onClose} />
-            <div ref={ref} role="dialog" aria-modal="true" aria-label={t("workspace.title")} data-testid="workspace-panel" className="glass-panel relative w-full max-w-lg rounded-2xl p-6 shadow-2xl">
+        <>
+            <Dialog onClose={onClose} aria-label={t("workspace.title")} data-testid="workspace-panel" className="max-w-lg p-6">
                 <div className="flex items-center gap-2">
                     <FolderSync className="h-5 w-5 text-accent" aria-hidden="true" />
-                    <h2 className="text-lg font-bold text-strong">{t("workspace.title")}</h2>
+                    <h2 className="text-lg font-semibold text-strong">{t("workspace.title")}</h2>
                 </div>
                 <p className="mt-2 text-sm text-mid">{t("workspace.panel.intro")}</p>
 
@@ -229,7 +229,7 @@ export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () 
                                             <span className="min-w-0 truncate text-strong">{titleOf(row.docId)}</span>
                                             <span className="flex items-center gap-2">
                                                 <DocStateChip state={row.state} reason={row.reason} />
-                                                {row.state === "review" && row.pendingReview && <button type="button" data-testid={`workspace-review-open-${row.docId}`} onClick={() => setReviewing(row.docId)} className="text-xs font-bold text-accent hover:underline">{t("workspace.state.review")}</button>}
+                                                {row.state === "review" && row.pendingReview && <button type="button" data-testid={`workspace-review-open-${row.docId}`} onClick={() => setReviewing(row.docId)} className="text-xs font-semibold text-accent hover:underline">{t("workspace.state.review")}</button>}
                                             </span>
                                         </li>
                                     ))}
@@ -258,16 +258,16 @@ export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () 
                     <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-edge bg-surface-1 p-3" data-testid="workspace-browser-tools">
                         <input type="checkbox" checked={toolsOn} onChange={(event) => { setToolsOn(event.target.checked); setBrowserToolsEnabled(event.target.checked); }} data-testid="workspace-browser-tools-toggle" className="mt-1" />
                         <span className="min-w-0">
-                            <span className="block text-sm font-medium text-strong">{t("workspace.tools.label")} <span className="rounded bg-accent/15 px-1.5 py-0.5 text-[10px] font-bold uppercase text-accent">{t("workspace.tools.experimental")}</span></span>
+                            <span className="block text-sm font-medium text-strong">{t("workspace.tools.label")} <span className="rounded bg-accent/15 px-1.5 py-0.5 text-xs font-semibold text-accent">{t("workspace.tools.experimental")}</span></span>
                             <span className="block text-xs text-mid">{t("workspace.tools.hint")}</span>
                         </span>
                     </label>
                 )}
 
                 <div className="mt-5 flex justify-end">
-                    <button type="button" onClick={onClose} data-testid="workspace-close" className="rounded-xl border border-edge bg-surface-4 px-4 py-2 text-sm font-bold text-mid hover:border-faint hover:text-strong">{t("common.close")}</button>
+                    <Button type="button" onClick={onClose} data-testid="workspace-close" variant="secondary">{t("common.close")}</Button>
                 </div>
-            </div>
+            </Dialog>
 
             {step.kind === "warning" && (
                 <SetupWarning
@@ -310,6 +310,6 @@ export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () 
                 onConfirm={() => { setConfirmDisconnect(false); void disconnectWorkspace(); }}
                 onCancel={() => setConfirmDisconnect(false)}
             />
-        </div>
+        </>
     );
 }

@@ -356,6 +356,8 @@ import { useId, useState, useRef, useEffect, useMemo } from "react";
 import { BRAND_ICON_CHOICES, resolveBrandValue, type IconComponent } from "@/lib/icons/brand-icons";
 import { useTranslation } from "@/lib/i18n";
 import { formatCvDate } from "@/lib/cv-language";
+import { fieldClass } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export const OPTIONAL_PERSONAL_DETAILS = [
     { id: "dateOfBirth", label: "Date of Birth", labelKey: "form.dateOfBirth" },
@@ -1143,7 +1145,7 @@ export function CustomIconSelect({
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder={t("iconPicker.search")}
-                                className="w-full bg-surface-1 border border-edge rounded-lg py-1.5 pl-8 pr-3 text-xs text-strong focus:outline-none focus:border-faint transition-colors placeholder:text-faint/50"
+                                className={fieldClass("min-h-8 px-2.5 py-1 pl-8 pr-3 text-xs")}
                             />
                         </div>
                     </div>
@@ -1171,7 +1173,7 @@ export function CustomIconSelect({
                             <>
                                 {filteredCommon.length > 0 && (
                                     <div className="mb-2">
-                                        <div className="text-[10px] font-medium text-faint uppercase tracking-wider px-1 mb-1.5">{t("iconPicker.common")}</div>
+                                        <div className="text-xs font-medium text-faint px-1 mb-1.5">{t("iconPicker.common")}</div>
                                         <div className="grid grid-cols-6 gap-1">
                                             {filteredCommon.map(renderIconButton)}
                                         </div>
@@ -1182,7 +1184,7 @@ export function CustomIconSelect({
                                         {filteredCommon.length > 0 && (
                                             <div className="border-t border-edge my-2" />
                                         )}
-                                        <div className="text-[10px] font-medium text-faint uppercase tracking-wider px-1 mb-1.5">{t("iconPicker.others")}</div>
+                                        <div className="text-xs font-medium text-faint px-1 mb-1.5">{t("iconPicker.others")}</div>
                                         <div className="grid grid-cols-6 gap-1">
                                             {filteredOther.map(renderIconButton)}
                                         </div>
@@ -1193,7 +1195,7 @@ export function CustomIconSelect({
                                         {(filteredCommon.length > 0 || filteredOther.length > 0) && (
                                             <div className="border-t border-edge my-2" />
                                         )}
-                                        <div className="text-[10px] font-medium text-faint uppercase tracking-wider px-1 mb-1.5">{t("iconPicker.brands")}</div>
+                                        <div className="text-xs font-medium text-faint px-1 mb-1.5">{t("iconPicker.brands")}</div>
                                         <div className="grid grid-cols-6 gap-1">
                                             {filteredBrands.map(renderIconButton)}
                                         </div>
@@ -1213,14 +1215,14 @@ export function Input({ label, value, onChange, placeholder, type = "text", icon
     const inputId = id ?? generatedId;
     return (
     <div className="space-y-2">
-        {label && <label htmlFor={inputId} className="text-[11px] font-medium text-faint uppercase tracking-wider">{label}</label>}
+        {label && <Label htmlFor={inputId}>{label}</Label>}
         <div className="relative">
             <input
                 id={inputId}
                 type={type}
                 value={value}
                 onChange={onChange}
-                className={`w-full bg-surface-1 border border-edge rounded-xl py-2.5 text-sm focus:outline-none focus:border-faint transition-colors placeholder:text-faint/50 text-strong ${Icon ? 'pl-4 pr-10' : 'px-4'}`}
+                className={fieldClass(Icon && "pr-10")}
                 placeholder={placeholder}
                 {...inputProps}
             />
@@ -1275,7 +1277,7 @@ export function AutocompleteInput({
 
     return (
         <div className="space-y-2 relative" ref={containerRef}>
-            {label && <label htmlFor={inputId} className="text-[11px] font-medium text-faint uppercase tracking-wider">{label}</label>}
+            {label && <Label htmlFor={inputId}>{label}</Label>}
             <div className="relative">
                 <input
                     id={inputId}
@@ -1283,7 +1285,7 @@ export function AutocompleteInput({
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     onFocus={() => setIsFocused(true)}
-                    className={`w-full bg-surface-1 border border-edge rounded-xl py-2.5 text-sm focus:outline-none focus:border-faint transition-colors placeholder:text-faint/50 text-strong ${Icon ? 'pl-4 pr-10' : 'px-4'}`}
+                    className={fieldClass(Icon && "pr-10")}
                     placeholder={placeholder}
                     {...inputProps}
                 />
@@ -1361,9 +1363,9 @@ export function TagsInput({
 
     return (
         <div className="space-y-2">
-            {label && <label htmlFor={inputId} className="text-[11px] font-medium text-faint uppercase tracking-wider">{label}</label>}
+            {label && <Label htmlFor={inputId}>{label}</Label>}
             <div
-                className="flex flex-wrap items-center gap-1.5 bg-surface-1 border border-edge rounded-xl px-3 py-2 focus-within:border-faint transition-colors min-h-[42px] cursor-text"
+                className="flex flex-wrap items-center gap-1.5 bg-surface-1 border border-edge rounded-lg px-3 py-1.5 hover:border-edge-strong focus-within:border-accent/60 transition-colors min-h-10 cursor-text"
                 onClick={() => inputRef.current?.focus()}
             >
                 {tags.map((tag, index) => (
@@ -1457,7 +1459,7 @@ export function LinkInput({
 
     return (
         <div className="relative group space-y-2">
-            <label className="text-[11px] font-medium text-faint uppercase tracking-wider">{fieldLabel}</label>
+            <Label>{fieldLabel}</Label>
             <div className="space-y-1.5">
                 {onLabelChange !== undefined && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5">
@@ -1467,7 +1469,7 @@ export function LinkInput({
                                 value={displayLabel || ""}
                                 onChange={(e) => onLabelChange(e.target.value)}
                                 onFocus={() => setSubtitleFocused(true)}
-                                className="w-full bg-surface-1 border border-edge rounded-xl py-2 px-4 text-sm focus:outline-none focus:border-faint transition-colors placeholder:text-faint/50 text-strong"
+                                className={fieldClass()}
                                 placeholder={t("form.displayTextOptional")}
                                 {...displayLabelInputProps}
                             />
@@ -1501,7 +1503,7 @@ export function LinkInput({
                         type="url"
                         value={url}
                         onChange={(e) => onUrlChange(e.target.value)}
-                        className="w-full bg-surface-1 border border-edge rounded-xl py-2.5 pl-4 pr-10 text-sm focus:outline-none focus:border-faint transition-colors placeholder:text-faint/50 text-strong"
+                        className={fieldClass("pl-4 pr-10")}
                         placeholder={placeholder}
                         {...urlInputProps}
                     />

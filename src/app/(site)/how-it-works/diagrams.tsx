@@ -62,7 +62,7 @@ export function FolderLayoutDiagram() {
     return (
         <DiagramFrame caption="What is in the folder" testId="diagram-workspace-folder">
             <Zone title="A folder you choose" tag="Plain files" icon={<HardDrive className="h-4 w-4" />}>
-                <pre className="mt-3 overflow-x-auto whitespace-pre font-[family-name:var(--font-geist-mono)] text-[11px] leading-5 text-bright sm:text-xs" aria-label="Folder layout">{TREE}</pre>
+                <pre className="mt-3 overflow-x-auto whitespace-pre font-[family-name:var(--font-geist-mono)] text-xs leading-5 text-bright" aria-label="Folder layout">{TREE}</pre>
             </Zone>
         </DiagramFrame>
     );
@@ -106,7 +106,7 @@ export function ChangeJourneyDiagram() {
 
 /** The four things an agent can do. */
 export function AgentActionsDiagram() {
-    const code = "mt-3 overflow-x-auto rounded-lg bg-surface-1 p-3 font-[family-name:var(--font-geist-mono)] text-[11px] leading-5 text-bright";
+    const code = "mt-3 overflow-x-auto rounded-lg bg-surface-1 p-3 font-[family-name:var(--font-geist-mono)] text-xs leading-5 text-bright";
     return (
         <DiagramFrame caption="What an agent can do" testId="diagram-workspace-actions">
             <div className="grid gap-3 md:grid-cols-2">

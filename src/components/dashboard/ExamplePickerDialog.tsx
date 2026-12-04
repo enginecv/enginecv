@@ -2,8 +2,8 @@
 
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, X } from "lucide-react";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { Loader2 } from "lucide-react";
+import { Dialog, DialogClose } from "@/components/ui/dialog";
 import { useTranslation } from "@/lib/i18n";
 import { createResumeFromExample } from "@/lib/onboarding/create-example";
 import { EXAMPLE_ROLES, type ExampleRoleId } from "@/lib/onboarding/examples";
@@ -21,7 +21,6 @@ export default function ExamplePickerDialog({ open, onClose }: { open: boolean; 
         setError(null);
         onClose();
     };
-    const dialogRef = useDialogFocus<HTMLDivElement>(open, close);
 
     if (!open) return null;
 
@@ -39,24 +38,8 @@ export default function ExamplePickerDialog({ open, onClose }: { open: boolean; 
     };
 
     return (
-        <div
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4"
-            onClick={(event) => {
-                if (event.target === event.currentTarget) close();
-            }}
-        >
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby={titleId}
-                aria-describedby={introId}
-                data-testid="example-picker-dialog"
-                className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[1rem] border border-edge bg-surface-4 p-6 shadow-2xl sm:p-8"
-            >
-                <button type="button" onClick={close} aria-label={t("common.close")} className="absolute top-4 right-4 text-faint transition-colors hover:text-strong">
-                    <X className="h-5 w-5" aria-hidden="true" />
-                </button>
+        <Dialog onClose={close} aria-labelledby={titleId} aria-describedby={introId} data-testid="example-picker-dialog" className="max-h-[90vh] max-w-lg overflow-y-auto p-6 sm:p-8">
+                <DialogClose onClick={close} />
 
                 <h2 id={titleId} className="mb-2 text-xl font-semibold text-strong">{t("onboarding.example.dialogTitle")}</h2>
                 <p id={introId} className="mb-6 text-sm text-faint">{t("onboarding.example.dialogIntro")}</p>
@@ -83,7 +66,6 @@ export default function ExamplePickerDialog({ open, onClose }: { open: boolean; 
                 </ul>
 
                 {error && <p role="alert" className="mt-4 text-sm text-danger-soft">{error}</p>}
-            </div>
-        </div>
+        </Dialog>
     );
 }

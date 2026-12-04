@@ -39,6 +39,8 @@ import { PersonalDetailsPreview, personalDetailRows } from "./PersonalDetailsPre
 import { ProfilePreviewCard } from "./ProfilePreviewCard";
 import { ProfileSuggestionList } from "./ProfileSuggestionList";
 import { getDefaultSelectedRepoNames, RepoPicker } from "./RepoPicker";
+import { Button } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
 
 type PanelStep = "input" | "fetching-profile" | "fetching-repos" | "fetching-orgs" | "picking" | "importing" | "error";
 
@@ -489,7 +491,7 @@ export function GithubImportPanel({
                             }}
                             data-testid="github-import-input"
                             placeholder={t("githubImport.inputPlaceholder")}
-                            className="w-full rounded-xl border border-edge bg-surface-1 px-4 py-3 text-sm text-strong outline-none transition-colors placeholder:text-edge-strong focus:border-accent"
+                            className={fieldClass()}
                         />
                     </label>
                     {inputError && (
@@ -515,21 +517,20 @@ export function GithubImportPanel({
                     />
                     <div className="flex justify-end gap-3">
                         {onCancel && (
-                            <button
+                            <Button
                                 type="button"
                                 onClick={onCancel}
-                                className="rounded-xl border border-edge px-4 py-2.5 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong"
+                                variant="secondary"
                             >
                                 {t("githubImport.cancel")}
-                            </button>
+                            </Button>
                         )}
-                        <button
+                        <Button
                             type="submit"
                             data-testid="github-import-submit"
-                            className="rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-surface-2 transition-colors hover:bg-accent-soft"
                         >
                             {t("githubImport.continue")}
-                        </button>
+                        </Button>
                     </div>
                 </form>
             )}
@@ -624,27 +625,26 @@ export function GithubImportPanel({
                         </p>
                     )}
                     <div className="flex flex-wrap justify-end gap-3">
-                        <button
+                        <Button
                             type="button"
                             onClick={cancel}
-                            className="rounded-xl border border-edge px-4 py-2.5 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong"
+                            variant="secondary"
                         >
                             {t("githubImport.cancel")}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                             type="button"
                             onClick={() => void confirmImport()}
                             data-testid="github-import-confirm"
-                            className="rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-surface-2 transition-colors hover:bg-accent-soft"
                         >
                             {importConfirmLabel}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}
 
             {step === "error" && dialogError && (
-                <div className="space-y-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4">
+                <div className="space-y-4 rounded-xl border border-danger/30 bg-danger/10 p-4">
                     <p className="text-sm leading-6 text-danger-soft">
                         {dialogError.kind === "not-found" &&
                             t("githubImport.errorNotFound", { username: dialogError.username })}
@@ -663,18 +663,17 @@ export function GithubImportPanel({
                                 setStep("input");
                                 setDialogError(null);
                             }}
-                            className="rounded-xl border border-red-300/30 px-4 py-2.5 text-sm font-medium text-danger-soft transition-colors hover:border-danger"
+                            className="rounded-xl border border-danger/30 px-4 py-2.5 text-sm font-medium text-danger-soft transition-colors hover:border-danger"
                         >
                             {t("githubImport.back")}
                         </button>
-                        <button
+                        <Button
                             type="button"
                             onClick={retry}
                             data-testid="github-import-retry"
-                            className="rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-surface-2 transition-colors hover:bg-accent-soft"
                         >
                             {t("githubImport.retry")}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}

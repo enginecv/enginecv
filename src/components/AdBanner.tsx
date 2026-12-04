@@ -58,7 +58,7 @@ export function AdBanner({ className = "", slot }: AdBannerProps) {
                 aria-label={t("ad.advertisement")}
             >
                 <div
-                    className="flex items-center justify-center rounded-xl border border-dashed border-edge bg-surface-4 text-[10px] font-medium uppercase tracking-wider text-faint"
+                    className="flex items-center justify-center rounded-xl border border-dashed border-edge bg-surface-4 text-xs font-medium text-faint"
                     style={isResponsive ? { width: "100%", height: 90 } : { width: slotConfig.width, height: slotConfig.height }}
                 >
                     {t("ad.advertisement")} · {slot}

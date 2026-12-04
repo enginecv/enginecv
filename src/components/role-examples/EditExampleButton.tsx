@@ -7,6 +7,7 @@ import type { Locale } from "@/lib/i18n/locales";
 import { useKeepRouteLocale } from "@/lib/i18n/keep-route-locale";
 import { createResumeFromContent } from "@/lib/onboarding/create-example";
 import { getRoleExample } from "@/lib/role-examples/registry";
+import { Button } from "@/components/ui/button";
 
 /**
  * Copies an example CV into the visitor's browser as a new resume and opens it
@@ -50,15 +51,15 @@ export function EditExampleButton({ roleId, locale, name }: { roleId: string; lo
 
     return (
         <div>
-            <button
+            <Button
                 type="button"
                 data-testid="edit-example"
                 disabled={pending}
                 onClick={() => void create()}
-                className="inline-flex h-11 items-center rounded-xl bg-accent px-5 text-sm font-semibold text-surface-2 transition-colors hover:bg-accent-soft disabled:cursor-wait disabled:opacity-80"
+                size="lg"
             >
                 {pending ? t("roleExamples.editPending") : t("roleExamples.editAction")}
-            </button>
+            </Button>
             {failed ? (
                 <p role="alert" data-testid="edit-example-error" className="mt-3 text-sm text-danger-soft">
                     {t("roleExamples.copyError")}

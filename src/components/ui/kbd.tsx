@@ -10,7 +10,7 @@ const Kbd = React.forwardRef<HTMLElement, KbdProps>(
         return (
             <kbd
                 className={cn(
-                    "pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-edge bg-surface-4 px-1.5 font-mono text-[10px] font-medium text-mid opacity-100",
+                    "pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-edge bg-surface-4 px-1.5 font-mono text-xs font-medium text-mid opacity-100",
                     className
                 )}
                 ref={ref}

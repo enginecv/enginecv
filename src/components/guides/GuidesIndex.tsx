@@ -7,7 +7,7 @@ export function GuidesIndex({ guides }: { guides: readonly GuideMeta[] }) {
     return (
         <>
             <header className="max-w-3xl border-b border-edge pb-10">
-                <p className="text-sm font-medium uppercase tracking-[0.24em] text-faint">{GUIDE_COPY.hub.eyebrow}</p>
+                <p className="text-sm font-medium text-faint">{GUIDE_COPY.hub.eyebrow}</p>
                 <h1 className="mt-4 text-4xl font-semibold tracking-tight text-strong sm:text-5xl">{GUIDE_COPY.hub.title}</h1>
                 <p className="mt-5 text-lg leading-8 text-mid">{GUIDE_COPY.hub.description}</p>
             </header>

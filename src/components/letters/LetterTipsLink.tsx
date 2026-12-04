@@ -4,6 +4,7 @@ import { ExternalLink, Lightbulb } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useTranslation } from "@/lib/i18n";
 import { SECTION_TIPS, letterTipHref, type LetterTipSection } from "@/lib/letters/tips";
+import { Button } from "@/components/ui/button";
 
 /**
  * Get Tips for a letter section: a button, styled like the CV editor's, that lists the
@@ -17,14 +18,14 @@ export function LetterTipsLink({ section }: { section: LetterTipSection }) {
     return (
         <Popover>
             <PopoverTrigger asChild>
-                <button
+                <Button
                     type="button"
                     data-testid={`letter-tips-${section}`}
-                    className="flex shrink-0 items-center gap-1.5 rounded-lg border border-edge bg-surface-4 px-3 py-1.5 text-xs font-semibold text-strong shadow-sm transition-colors hover:bg-edge"
+                    variant="secondary" size="sm" className="shrink-0"
                 >
                     <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
                     {t("editor.getTips")}
-                </button>
+                </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-72 space-y-1 p-2" data-testid={`letter-tips-${section}-list`}>
                 {tips.map((id) => (

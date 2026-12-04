@@ -150,7 +150,7 @@ export function Footer() {
                                         <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 lg:content-start">
                                                 {linkGroups.map((group) => (
                                                         <div key={group.title}>
-                                                                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-strong">
+                                                                <p className="text-xs font-semibold text-strong">
                                                                         {group.title}
                                                                 </p>
                                                                 <div className="mt-5 flex flex-col gap-3">

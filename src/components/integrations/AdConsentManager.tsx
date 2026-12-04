@@ -2,6 +2,7 @@
 
 import { useAdConsent } from "@/hooks/useAdConsent";
 import { useTranslation } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
 
 /**
  * Shows the stored ad decision and lets the visitor change it at any time.
@@ -39,24 +40,24 @@ export function AdConsentManager() {
             {hydrated ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                     {status !== "granted" ? (
-                        <button
+                        <Button
                             type="button"
                             data-testid="ad-consent-allow"
                             onClick={() => decide("granted")}
-                            className="rounded-lg border border-edge bg-surface-1 px-4 py-2 text-sm font-medium text-strong transition-colors hover:border-faint"
+                            variant="secondary"
                         >
                             {t("adConsent.allow")}
-                        </button>
+                        </Button>
                     ) : null}
                     {status !== "denied" ? (
-                        <button
+                        <Button
                             type="button"
                             data-testid="ad-consent-withdraw"
                             onClick={withdraw}
-                            className="rounded-lg border border-edge bg-surface-1 px-4 py-2 text-sm font-medium text-strong transition-colors hover:border-faint"
+                            variant="secondary"
                         >
                             {t("adConsent.withdraw")}
-                        </button>
+                        </Button>
                     ) : null}
                 </div>
             ) : null}

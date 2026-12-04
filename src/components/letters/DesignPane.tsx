@@ -36,7 +36,7 @@ function DesignRow({ keys, label, value, changed, readOnly, onReset, children }:
         <div className="space-y-1.5" data-testid={`letter-design-${keys}`}>
             <div className="flex items-end justify-between gap-2">
                 <span className="text-xs font-semibold text-strong/90">{label}</span>
-                <span className="flex items-center gap-2 text-[10px] text-faint">
+                <span className="flex items-center gap-2 text-xs text-faint">
                     {value}
                     {changed && (
                         <>

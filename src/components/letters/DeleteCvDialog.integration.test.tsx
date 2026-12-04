@@ -1,9 +1,10 @@
-import { act, cleanup, fireEvent, render, screen, within, configure } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, configure } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useI18nStore } from "@/lib/i18n";
 import { makeLetter, makeSentLetter } from "../../../test/setup/letter-fixtures";
 import { CopyLettersDialog } from "./CopyLettersDialog";
 import { DeleteCvDialog } from "./DeleteCvDialog";
+import { openOptions, pickOption } from "../../../test/setup/select";
 
 // Database-backed UI: give async queries room when the machine is busy.
 configure({ asyncUtilTimeout: 4000 });
@@ -34,9 +35,9 @@ describe("DeleteCvDialog", () => {
         const confirm = screen.getByTestId("delete-cv-confirm");
         expect(confirm).toBeDisabled();
 
-        fireEvent.change(screen.getByTestId("delete-choice-d1"), { target: { value: "link:cv-2" } });
+        pickOption("delete-choice-d1", "link:cv-2");
         expect(confirm).toBeDisabled();
-        fireEvent.change(screen.getByTestId("delete-choice-d2"), { target: { value: "snapshot" } });
+        pickOption("delete-choice-d2", "snapshot");
         expect(confirm).toBeEnabled();
 
         fireEvent.click(confirm);
@@ -45,9 +46,9 @@ describe("DeleteCvDialog", () => {
 
     it("applies one choice to every draft with 'same for all'", () => {
         const { onConfirm } = renderDialog();
-        fireEvent.change(screen.getByTestId("delete-choice-all"), { target: { value: "link:cv-3" } });
-        expect(screen.getByTestId("delete-choice-d1")).toHaveValue("link:cv-3");
-        expect(screen.getByTestId("delete-choice-d2")).toHaveValue("link:cv-3");
+        pickOption("delete-choice-all", "link:cv-3");
+        expect(screen.getByTestId("delete-choice-d1")).toHaveAttribute("data-value", "link:cv-3");
+        expect(screen.getByTestId("delete-choice-d2")).toHaveAttribute("data-value", "link:cv-3");
         fireEvent.click(screen.getByTestId("delete-cv-confirm"));
         expect(onConfirm).toHaveBeenCalledWith([{ letterId: "d1", action: "link", cvId: "cv-3" }, { letterId: "d2", action: "link", cvId: "cv-3" }]);
     });
@@ -61,8 +62,7 @@ describe("DeleteCvDialog", () => {
 
     it("offers only the snapshot when there is no other CV to follow", () => {
         renderDialog([makeLetter({ id: "d1" })], { otherCvs: [] });
-        const options = within(screen.getByTestId("delete-choice-d1")).getAllByRole("option");
-        expect(options.map((option) => option.getAttribute("value"))).toEqual(["", "snapshot"]);
+        expect(openOptions("delete-choice-d1").map((option) => option.getAttribute("data-value"))).toEqual(["snapshot"]);
     });
 
     it("cancels without confirming, and shows a failure plainly", () => {

@@ -61,7 +61,7 @@ export function BackupMenu({ onAnnounce }: { onAnnounce: (message: string) => vo
         }
     };
 
-    const item = "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-mid transition-colors hover:bg-surface-4/70 hover:text-strong";
+    const item = "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm text-mid transition-colors hover:bg-edge/60 hover:text-strong";
     return (
         <>
             <Popover open={open} onOpenChange={setOpen}>
@@ -72,7 +72,7 @@ export function BackupMenu({ onAnnounce }: { onAnnounce: (message: string) => vo
                     </button>
                 </PopoverTrigger>
                 <PopoverContent align="end" className="w-72 p-1.5">
-                    <p className="px-2 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-faint">{t("jobs.backup.menu")}</p>
+                    <p className="px-2 pb-1.5 pt-1 text-xs font-semibold text-faint">{t("jobs.backup.menu")}</p>
                     <button type="button" className={item} onClick={() => void downloadBackup()} data-testid="jobs-backup-download">
                         <Download className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                         <span><span className="block font-medium text-strong">{t("jobs.backup.download")}</span><span className="block text-xs text-faint">{t("jobs.backup.downloadHint")}</span></span>

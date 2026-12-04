@@ -2,9 +2,8 @@
 
 import { useCallback, useId, useRef } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
 import { StartOptions } from "@/components/dashboard/StartOptions";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { Dialog, DialogClose } from "@/components/ui/dialog";
 import { useTranslation } from "@/lib/i18n";
 import { localizedPath } from "@/lib/i18n/locales";
 import type { StartPathId } from "@/lib/onboarding/start-paths";
@@ -38,7 +37,6 @@ export function CreateModal({
     const { t, locale } = useTranslation();
     const jsonInputRef = useRef<HTMLInputElement>(null);
     const titleId = useId();
-    const dialogRef = useDialogFocus<HTMLDivElement>(open, onClose);
 
     const handleSelect = useCallback((id: StartPathId) => {
         if (id === "json") jsonInputRef.current?.click();
@@ -48,24 +46,8 @@ export function CreateModal({
     if (!open) return null;
 
     return (
-        <div
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4"
-            onClick={(event) => {
-                if (event.target === event.currentTarget) {
-                    onClose();
-                }
-            }}
-        >
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby={titleId}
-                className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[1rem] border border-edge bg-surface-4 p-6 shadow-2xl sm:p-8"
-            >
-                <button type="button" onClick={onClose} aria-label={t("common.close")} className="absolute top-4 right-4 text-faint hover:text-strong transition-colors">
-                    <X className="w-5 h-5" aria-hidden="true" />
-                </button>
+        <Dialog onClose={onClose} aria-labelledby={titleId} className="max-h-[90vh] max-w-lg overflow-y-auto p-6 sm:p-8">
+                <DialogClose onClick={onClose} />
 
                 <h2 id={titleId} className="text-xl font-semibold text-strong mb-2">{t("dashboard.createTitle")}</h2>
                 <p className="text-faint text-sm mb-6">{t("dashboard.createSubtitle")}</p>
@@ -98,7 +80,6 @@ export function CreateModal({
                         e.target.value = "";
                     }}
                 />
-            </div>
-        </div>
+        </Dialog>
     );
 }

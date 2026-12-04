@@ -5,6 +5,7 @@ import { useTranslation } from "@/lib/i18n";
 import { hideChecklist } from "@/lib/preferences/onboarding";
 import { useClientPreferencesStore } from "@/lib/preferences/store";
 import { useResumeStore } from "@/lib/store";
+import { Button } from "@/components/ui/button";
 
 interface Step {
     id: "name" | "entry" | "customize" | "export";
@@ -49,19 +50,19 @@ export function EditorChecklist() {
             <div className="flex items-center gap-2">
                 <ListChecks className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 <h2 className="min-w-0 flex-1 truncate text-sm font-medium text-strong">{t("onboarding.checklist.title")}</h2>
-                <span className="shrink-0 text-[11px] tabular-nums text-faint" data-testid="editor-checklist-progress">
+                <span className="shrink-0 text-xs tabular-nums text-faint" data-testid="editor-checklist-progress">
                     {t("onboarding.checklist.progress", { done, total: steps.length })}
                 </span>
-                <button
+                <Button
                     type="button"
                     onClick={hideChecklist}
                     aria-label={t("onboarding.checklist.hide")}
                     title={t("onboarding.checklist.hideHint")}
                     data-testid="editor-checklist-hide"
-                    className="-mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded text-faint transition-colors hover:bg-surface-4 hover:text-strong focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                    variant="ghost" size="icon-xs" className="-mr-1"
                 >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                </Button>
             </div>
             <ul className="mt-2 space-y-0.5">
                 {steps.map((step) => {
@@ -81,7 +82,7 @@ export function EditorChecklist() {
                                 <button
                                     type="button"
                                     onClick={step.onClick}
-                                    className="flex w-full items-center gap-2 rounded px-1 py-1 text-left text-xs transition-colors hover:bg-surface-4 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                                    className="flex w-full items-center gap-2 rounded px-1 py-1 text-left text-xs transition-colors hover:bg-edge/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                                 >
                                     {icon}
                                     {text}

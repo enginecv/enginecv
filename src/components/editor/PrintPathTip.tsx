@@ -6,6 +6,7 @@ import { useTranslation } from "@/lib/i18n";
 import { markPrintTipSeen } from "@/lib/preferences/onboarding";
 import { useClientPreferencesStore } from "@/lib/preferences/store";
 import { useWorkspaceStore } from "@/lib/workspace/controller";
+import { Button } from "@/components/ui/button";
 
 const TIP_KEYS = [
     "onboarding.printTip.chrome",
@@ -72,17 +73,17 @@ export function PrintPathTip() {
                 <h3 className="text-sm font-medium text-strong">{t("onboarding.printTip.title")}</h3>
             </div>
             {content}
-            <button
+            <Button
                 type="button"
                 onClick={() => {
                     focusToggleRef.current = true;
                     markPrintTipSeen();
                 }}
                 data-testid="print-tip-dismiss"
-                className="mt-2 inline-flex h-7 items-center rounded-lg px-2.5 text-xs font-medium text-mid transition-colors hover:bg-surface-4 hover:text-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                variant="ghost" size="sm" className="mt-2"
             >
                 {t("onboarding.printTip.gotIt")}
-            </button>
+            </Button>
         </section>
     );
 }

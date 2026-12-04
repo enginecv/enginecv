@@ -9,6 +9,7 @@ import { mapEuropassToResume } from "@/lib/import/europass/map-europass-to-resum
 import type { ParsedEuropassCv } from "@/lib/import/europass/parse";
 import { persistImportedResume } from "@/lib/import/persist-imported-resume";
 import type { Resume } from "@/lib/schema";
+import { Button } from "@/components/ui/button";
 
 export const EUROPASS_URL = "https://europass.europa.eu/en";
 
@@ -319,47 +320,45 @@ export function EuropassImportPanel({
                     </p>
 
                     <div className="flex flex-wrap justify-end gap-3">
-                        <button
+                        <Button
                             type="button"
                             onClick={cancel}
                             data-testid="europass-import-cancel"
-                            className="rounded-xl border border-edge px-4 py-2.5 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong"
+                            variant="secondary"
                         >
                             {t("europassImport.cancel")}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                             type="button"
                             onClick={() => void confirmImport()}
                             data-testid="europass-import-confirm"
-                            className="rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-surface-2 transition-colors hover:bg-accent-soft"
                         >
                             {t("europassImport.confirm")}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}
 
             {step === "error" && failureClass && (
-                <div className="space-y-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4">
+                <div className="space-y-4 rounded-xl border border-danger/30 bg-danger/10 p-4">
                     <p data-testid="europass-import-error" className="text-sm leading-6 text-danger-soft">
                         {t(ERROR_MESSAGE_KEYS[failureClass])}
                     </p>
                     <div className="flex justify-end">
-                        <button
+                        <Button
                             type="button"
                             onClick={reset}
                             data-testid="europass-import-retry"
-                            className="rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-surface-2 transition-colors hover:bg-accent-soft"
                         >
                             {t("europassImport.retry")}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}
 
             <p
                 data-testid="europass-trademark-disclaimer"
-                className="mt-5 border-t border-edge pt-3 text-[11px] leading-4 text-faint"
+                className="mt-5 border-t border-edge pt-3 text-xs leading-4 text-faint"
             >
                 {t("europassImport.trademarkDisclaimer")}
             </p>

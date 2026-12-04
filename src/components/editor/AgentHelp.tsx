@@ -6,6 +6,7 @@ import { copyTextToClipboard } from "@/lib/export-clipboard";
 import { useTranslation } from "@/lib/i18n";
 import { SKILL_URL } from "@/lib/agent/authoring/skill-urls";
 import { isWorkspaceSupported } from "@/lib/workspace/directory-adapter";
+import { fieldClass } from "@/components/ui/input";
 
 type CopyKind = "install" | "prompt";
 
@@ -39,7 +40,7 @@ export function AgentHelp() {
     };
 
     const buttonClass =
-        "flex h-8 shrink-0 items-center gap-2 rounded-lg border border-edge px-2.5 text-xs text-mid transition-colors hover:bg-surface-4 hover:text-strong";
+        "flex h-8 shrink-0 items-center gap-2 rounded-lg border border-edge px-2.5 text-xs text-mid transition-colors hover:bg-edge/60 hover:text-strong";
 
     return (
         <section aria-labelledby={headingId} className="space-y-3" data-testid="agent-help">
@@ -56,7 +57,7 @@ export function AgentHelp() {
                     <span className="block font-medium text-strong">{t("agentHelp.step2.title")}</span>
                     {t("agentHelp.step2.text")}
                     <span className="mt-1.5 block text-faint">{t("agentHelp.installLabel")}</span>
-                    <code className="mt-0.5 block break-all rounded-md bg-surface-2 px-2 py-1 font-mono text-[11px]">{SKILL_URL}</code>
+                    <code className="mt-0.5 block break-all rounded-md bg-surface-2 px-2 py-1 font-mono text-xs">{SKILL_URL}</code>
                     <span className="mt-2 flex flex-wrap gap-2">
                         <button type="button" onClick={() => void copy("install", SKILL_URL)} className={buttonClass} data-testid="agent-help-copy-install">
                             {copied === "install" ? <Check className="h-3.5 w-3.5 text-accent" aria-hidden="true" /> : <ClipboardCopy className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -86,7 +87,7 @@ export function AgentHelp() {
                         rows={4}
                         aria-label={t("agentHelp.title")}
                         onFocus={(event) => event.currentTarget.select()}
-                        className="w-full resize-y rounded-lg border border-edge bg-surface-2 px-2.5 py-2 font-mono text-[11px] leading-5 text-mid focus:outline-none"
+                        className={fieldClass("resize-y font-mono leading-5 text-xs")}
                     />
                 </div>
             )}

@@ -7,6 +7,7 @@ import { formatLucideIcon, parseInterestIcon } from "@/lib/interests/icon";
 import { searchInterestIcons } from "@/lib/interests/icon-catalog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { InterestIconView } from "./InterestIconView";
+import { fieldClass } from "@/components/ui/input";
 
 const GRID_COLUMNS = 7;
 
@@ -147,7 +148,7 @@ export function InterestIconField({
                                 aria-label={t("editor.interestIconSearch")}
                                 placeholder={t("editor.interestIconSearchPlaceholder")}
                                 data-testid="interest-icon-search"
-                                className="w-full rounded-lg border border-edge bg-surface-2 py-2 pl-8 pr-2 text-sm text-strong placeholder:text-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                className={fieldClass("pl-8 pr-2")}
                             />
                         </div>
 
@@ -205,10 +206,10 @@ export function InterestIconField({
                                 aria-invalid={emojiError}
                                 aria-describedby={emojiError ? "interest-icon-emoji-error" : undefined}
                                 data-testid="interest-icon-emoji-input"
-                                className="w-full rounded-lg border border-edge bg-surface-2 px-3 py-2 text-sm text-strong placeholder:text-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                className={fieldClass()}
                             />
                             {emojiError ? (
-                                <p id="interest-icon-emoji-error" role="alert" className="text-xs text-red-500" data-testid="interest-icon-emoji-error">
+                                <p id="interest-icon-emoji-error" role="alert" className="text-xs text-danger" data-testid="interest-icon-emoji-error">
                                     {t("editor.interestIconEmojiInvalid")}
                                 </p>
                             ) : null}

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "@/lib/i18n";
 import { undoActivity } from "@/lib/workspace/activity";
 import { useNotices, type AgentNotice } from "@/lib/workspace/notices";
+import { Button } from "@/components/ui/button";
 
 /** How long an ordinary notification stays; one that needs a look stays until it is dismissed. */
 export const NOTICE_MS = 8000;
@@ -63,7 +64,7 @@ function NoticeItem({ notice }: { notice: AgentNotice }) {
 
     const href = hrefOf(notice);
     const canUndo = notice.kind === "edited" && notice.activityId !== null && !undone;
-    const action = "text-sm font-bold text-accent hover:underline";
+    const action = "text-sm font-semibold text-accent hover:underline";
 
     return (
         <div
@@ -97,9 +98,9 @@ function NoticeItem({ notice }: { notice: AgentNotice }) {
                     </div>
                 )}
             </div>
-            <button type="button" onClick={() => dismiss(notice.id)} aria-label={t("workspace.notice.dismiss")} data-testid="agent-notice-dismiss" className="shrink-0 rounded-md p-1 text-faint hover:text-strong">
+            <Button type="button" onClick={() => dismiss(notice.id)} aria-label={t("workspace.notice.dismiss")} data-testid="agent-notice-dismiss" variant="ghost" size="icon-xs">
                 <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </Button>
         </div>
     );
 }

@@ -6,7 +6,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { SourceId } from "@/lib/import/sources";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { SecretKeyDialog } from "@/components/ui/SecretKeyDialog";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { Dialog } from "@/components/ui/dialog";
 import { formatCvDate } from "@/lib/cv-language";
 import { recordResumeHistory } from "@/lib/history";
 import { useTranslation } from "@/lib/i18n";
@@ -21,6 +21,7 @@ import { ReviewStep } from "./ReviewStep";
 import { SourcePicker } from "./SourcePicker";
 import { StagedSources } from "./StagedSources";
 import { useImportHub, type HubStep } from "./useImportHub";
+import { Button } from "@/components/ui/button";
 
 export interface ImportDataDialogProps {
     /** The CV the result is merged into. On the dashboard, a blank one with target "new". */
@@ -138,7 +139,6 @@ export function ImportDataDialog({
         if (hasStaged) setConfirmDiscard(true);
         else onClose();
     }, [busy, keyOpen, confirmDiscard, confirmReplace, hasStaged, onClose]);
-    const dialogRef = useDialogFocus<HTMLDivElement>(true, requestClose);
 
     const canReplace = !hub.batches[0]?.fromDataExport;
 
@@ -181,16 +181,8 @@ export function ImportDataDialog({
     const currentStepIndex = STEPS.findIndex((step) => step.id === hub.step);
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-end justify-center sm:items-center sm:p-4">
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={requestClose} />
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                aria-label={t("importHub.title")}
-                data-testid="import-hub-dialog"
-                className="relative flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-2xl border border-edge bg-surface-2 shadow-2xl sm:rounded-2xl"
-            >
+        <>
+            <Dialog onClose={requestClose} placement="sheet" aria-label={t("importHub.title")} data-testid="import-hub-dialog" className="flex max-h-[92dvh] max-w-5xl flex-col overflow-hidden">
                 <header className="flex items-start gap-3 border-b border-edge px-4 py-3 sm:px-6">
                     <div className="min-w-0 flex-1">
                         <h2 className="text-base font-semibold text-strong">{t("importHub.title")}</h2>
@@ -199,7 +191,7 @@ export function ImportDataDialog({
                                 const reached = index <= currentStepIndex;
                                 return (
                                     <li key={step.id} aria-current={step.id === hub.step ? "step" : undefined} className={`flex items-center gap-2 ${index === currentStepIndex ? "font-medium text-strong" : reached ? "text-mid" : "text-faint"}`}>
-                                        <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-semibold ${reached ? "bg-accent text-surface-2" : "border border-edge text-faint"}`}>{index + 1}</span>
+                                        <span aria-hidden="true" className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-semibold ${reached ? "bg-accent text-surface-2" : "border border-edge text-faint"}`}>{index + 1}</span>
                                         <span>{t(step.labelKey)}</span>
                                         {index < STEPS.length - 1 && <span aria-hidden="true" className={`ml-1 h-px w-6 sm:w-10 ${index < currentStepIndex ? "bg-accent" : "bg-edge"}`} />}
                                     </li>
@@ -207,15 +199,15 @@ export function ImportDataDialog({
                             })}
                         </ol>
                     </div>
-                    <button
+                    <Button
                         type="button"
                         onClick={requestClose}
                         aria-label={t("common.close")}
                         data-testid="import-hub-close"
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-faint outline-none transition-colors hover:text-strong focus-visible:ring-1 focus-visible:ring-accent"
+                        variant="ghost" size="icon-lg"
                     >
                         <X className="h-5 w-5" aria-hidden="true" />
-                    </button>
+                    </Button>
                 </header>
 
                 <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
@@ -243,32 +235,32 @@ export function ImportDataDialog({
                             </p>
                             <div className="flex flex-wrap justify-center gap-2">
                                 {outcome.kind === "applied" && onUndo && (
-                                    <button
+                                    <Button
                                         type="button"
                                         onClick={undo}
                                         data-testid="import-hub-undo"
-                                        className="min-h-11 rounded-md border border-edge px-4 text-sm text-bright outline-none hover:bg-surface-4 focus-visible:ring-1 focus-visible:ring-accent"
+                                        variant="secondary" size="lg"
                                     >
                                         {t("importHub.done.undo")}
-                                    </button>
+                                    </Button>
                                 )}
                                 {outcome.kind === "created" && (
-                                    <button
+                                    <Button
                                         type="button"
                                         onClick={() => (onOpenCreated ? onOpenCreated(outcome.id) : router.push(`/editor/${outcome.id}`))}
                                         data-testid="import-hub-open-created"
-                                        className="min-h-11 rounded-md bg-accent px-4 text-sm font-medium text-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                                        size="lg"
                                     >
                                         {t("importHub.done.open")}
-                                    </button>
+                                    </Button>
                                 )}
-                                <button
+                                <Button
                                     type="button"
                                     onClick={onClose}
-                                    className="min-h-11 rounded-md border border-edge px-4 text-sm text-bright outline-none hover:bg-surface-4 focus-visible:ring-1 focus-visible:ring-accent"
+                                    variant="secondary" size="lg"
                                 >
                                     {t("common.close")}
-                                </button>
+                                </Button>
                             </div>
                         </div>
                     )}
@@ -279,15 +271,15 @@ export function ImportDataDialog({
                         <p className="min-w-0 text-sm text-mid" data-testid="import-hub-footer-summary">
                             {hub.batches.length === 0 ? t("importHub.footer.none") : tn("importHub.footer.sources", hub.batches.length)}
                         </p>
-                        <button
+                        <Button
                             type="button"
                             disabled={hub.batches.length === 0}
                             onClick={() => hub.setStep("review")}
                             data-testid="import-hub-review"
-                            className="min-h-11 rounded-md bg-accent px-5 text-sm font-medium text-surface-2 outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
+                            size="lg"
                         >
                             {t("importHub.review")}
-                        </button>
+                        </Button>
                     </footer>
                 )}
 
@@ -304,7 +296,7 @@ export function ImportDataDialog({
                         <ApplyBar hub={hub} fixedNew={fixedNew} canReplace={canReplace} busy={busy} onApply={handleApply} />
                     </footer>
                 )}
-            </div>
+            </Dialog>
 
             <ConfirmModal
                 open={confirmDiscard}
@@ -345,6 +337,6 @@ export function ImportDataDialog({
                 onConfirm={() => settleKey(keyValue)}
                 onCancel={() => settleKey(null)}
             />
-        </div>
+        </>
     );
 }

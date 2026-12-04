@@ -12,9 +12,11 @@ import { saveParagraph } from "@/lib/letters/store";
 import type { LetterToken, TokenValues } from "@/lib/letters/tokens";
 import { PaneSection, TextField } from "./fields";
 import { TokenTray } from "./TokenTray";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const TIP_KEYS = ["intro", "company", "evidence", "closing"] as const;
-const iconButton = "w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center";
+const iconButton = cn(buttonVariants({ variant: "secondary", size: "icon-xs" }), "flex");
 
 /**
  * Salutation, the paragraphs and the closing. The paragraphs are a list of any length, laid out
@@ -160,8 +162,8 @@ export function LetterTextPane({ letter, tokenValues, onChange, readOnly = false
                                             <div className="min-w-0 flex-1 basis-48">
                                                 <TextField label={t("letters.library.name")} value={saving.name} placeholder={t("letters.library.namePlaceholder")} onChange={(name) => setSaving({ ...saving, name })} testId="letter-paragraph-save-name" />
                                             </div>
-                                            <button type="button" onClick={() => void saveToLibrary()} data-testid="letter-paragraph-save-confirm" className="rounded-lg border border-edge px-3 py-2 text-sm font-medium text-bright hover:border-faint hover:text-strong">{t("letters.library.saveConfirm")}</button>
-                                            <button type="button" onClick={() => setSaving(null)} className="rounded-lg border border-edge px-3 py-2 text-sm font-medium text-mid hover:border-faint hover:text-strong">{t("dashboard.cancel")}</button>
+                                            <Button type="button" onClick={() => void saveToLibrary()} data-testid="letter-paragraph-save-confirm" variant="secondary">{t("letters.library.saveConfirm")}</Button>
+                                            <Button type="button" onClick={() => setSaving(null)} variant="secondary">{t("dashboard.cancel")}</Button>
                                         </div>
                                     )}
                                     {savedId === paragraph.id && <p role="status" className="mb-2 text-xs text-success" data-testid="letter-paragraph-saved">{t("letters.library.saved")}</p>}
@@ -187,10 +189,10 @@ export function LetterTextPane({ letter, tokenValues, onChange, readOnly = false
                 {letter.paragraphs.length === 0 && <p className="rounded-xl border border-dashed border-edge p-4 text-center text-xs text-faint" data-testid="letter-paragraphs-empty">{t("letters.paragraph.none")}</p>}
 
                 {!readOnly && (
-                    <button type="button" onClick={addParagraph} data-testid="letter-paragraph-add" className="flex items-center gap-2 rounded-xl border border-edge px-3 py-2 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong">
+                    <Button type="button" onClick={addParagraph} data-testid="letter-paragraph-add" variant="secondary">
                         <Plus className="h-4 w-4" aria-hidden="true" />
                         {t("letters.paragraph.add")}
-                    </button>
+                    </Button>
                 )}
 
                 {!readOnly && (

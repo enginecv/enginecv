@@ -6,7 +6,6 @@ import { useTranslation } from "@/lib/i18n";
 import { STAGE_SECTIONS, type MergeRow } from "@/lib/import/staging/types";
 import type { ImportHub } from "./useImportHub";
 import { BasicsChoices } from "./BasicsChoices";
-import { ChoiceInput } from "./ChoiceInput";
 import { SECTION_LABEL_KEYS, entryDetails, fieldLabelKey, optionLabel, shorten } from "./labels";
 import { VersionOption } from "./VersionOption";
 
@@ -38,7 +37,7 @@ function Row({ row, hub, formatDate }: RowProps) {
             <div className="flex items-start gap-3 p-3">
                 <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
                     <span className="mt-0.5">
-                        <ChoiceInput
+                        <input
                             type="checkbox"
                             checked={selected}
                             onChange={(event) => hub.setRows([row], event.target.checked)}
@@ -60,20 +59,20 @@ function Row({ row, hub, formatDate }: RowProps) {
                         {details.tags.length > 0 && (
                             <span className="mt-2 flex flex-wrap gap-1" data-testid="import-hub-row-tags">
                                 {details.tags.slice(0, MAX_TAGS).map((tag) => (
-                                    <span key={tag} className="rounded-md bg-surface-4 px-1.5 py-0.5 text-[11px] text-mid">{tag}</span>
+                                    <span key={tag} className="rounded-md bg-surface-4 px-1.5 py-0.5 text-xs text-mid">{tag}</span>
                                 ))}
-                                {hiddenTags > 0 && <span className="px-1 py-0.5 text-[11px] text-faint">+{hiddenTags}</span>}
+                                {hiddenTags > 0 && <span className="px-1 py-0.5 text-xs text-faint">+{hiddenTags}</span>}
                             </span>
                         )}
                         <span className="mt-2 flex flex-wrap items-center gap-1.5">
-                            <span className="text-[11px] text-faint">{t("importHub.fromSource", { source: sources })}</span>
+                            <span className="text-xs text-faint">{t("importHub.fromSource", { source: sources })}</span>
                             {row.origins.length > 1 && (
-                                <span data-testid="import-hub-badge-several" className="rounded-full bg-accent/10 px-2 py-0.5 text-[11px] text-accent">
+                                <span data-testid="import-hub-badge-several" className="rounded-full bg-accent/10 px-2 py-0.5 text-xs text-accent">
                                     {t("importHub.foundIn", { count: row.origins.length })}
                                 </span>
                             )}
                             {row.existing && (
-                                <span data-testid="import-hub-badge-existing" className="rounded-full bg-surface-4 px-2 py-0.5 text-[11px] text-faint">
+                                <span data-testid="import-hub-badge-existing" className="rounded-full bg-surface-4 px-2 py-0.5 text-xs text-faint">
                                     {t("importHub.alreadyInCv")}
                                 </span>
                             )}

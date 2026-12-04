@@ -22,7 +22,7 @@ export function DocStateChip({ state, reason, excluded, label, docId }: { state:
     const { t } = useTranslation();
     const key = label ?? (excluded ? "workspace.state.excluded" : `workspace.state.${state}`);
     const tone = excluded ? TONE.paused : TONE[state];
-    const classes = `inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${tone}`;
+    const classes = `inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-xs font-medium ${tone}`;
     if (docId) {
         return (
             <button
@@ -40,7 +40,7 @@ export function DocStateChip({ state, reason, excluded, label, docId }: { state:
         );
     }
     return (
-        <span title={reason ? t(`workspace.reason.${reason.code}`) : undefined} data-testid={`doc-state-${excluded ? "excluded" : state}`} className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${tone}`}>
+        <span title={reason ? t(`workspace.reason.${reason.code}`) : undefined} data-testid={`doc-state-${excluded ? "excluded" : state}`} className={`inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-xs font-medium ${tone}`}>
             {t(key)}
         </span>
     );

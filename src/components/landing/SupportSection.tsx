@@ -17,7 +17,7 @@ export function SupportSection() {
       <div className="mx-auto max-w-7xl border-y border-edge">
         <div className="grid gap-10 py-10 sm:py-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)] lg:items-center">
           <div>
-            <p className="font-[family-name:var(--font-geist-mono)] text-[11px] uppercase tracking-[0.2em] text-accent">
+            <p className="font-[family-name:var(--font-geist-mono)] text-[11px] text-accent">
               {t("landing.support.kicker")}
             </p>
             <h2 className="mt-4 max-w-3xl text-3xl font-black leading-tight tracking-[-0.04em] text-strong sm:text-4xl">

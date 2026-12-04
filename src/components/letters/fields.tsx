@@ -2,16 +2,18 @@
 
 import { useId, type ReactNode } from "react";
 import { Input } from "@/components/editor/FormUtils";
+import { OptionSelect } from "@/components/ui/select";
 import type { LetterTipSection } from "@/lib/letters/tips";
 import { LetterTipsLink } from "./LetterTipsLink";
+import { fieldClass } from "@/components/ui/input";
 
 /**
  * Field primitives for the letter panes. A single-line field is the CV editor's own `Input`,
  * and the multi-line one uses the same label and control styling, so a letter's form is
  * indistinguishable from the CV's.
  */
-const labelClass = "text-[11px] font-medium text-faint uppercase tracking-wider";
-const controlClass = "w-full bg-surface-1 border border-edge rounded-xl py-2.5 px-4 text-sm text-strong focus:outline-none focus:border-faint transition-colors placeholder:text-faint/50 disabled:opacity-60";
+const labelClass = "text-xs font-medium text-faint";
+const controlClass = fieldClass();
 
 export function TextField({ label, value, onChange, placeholder, type = "text", disabled, testId }: {
     label: string;
@@ -53,22 +55,20 @@ export function TextAreaField({ label, value, onChange, placeholder, rows = 3, d
     );
 }
 
-export function SelectField({ label, value, onChange, disabled, testId, id, children, hint }: {
+export function SelectField({ label, value, onChange, disabled, testId, id, options, hint }: {
     label: string;
     value: string;
     onChange: (value: string) => void;
     disabled?: boolean;
     testId?: string;
     id: string;
-    children: ReactNode;
+    options: readonly { value: string; label: string }[];
     hint?: ReactNode;
 }) {
     return (
         <div className="space-y-2">
             <label htmlFor={id} className={labelClass}>{label}</label>
-            <select id={id} value={value} disabled={disabled} data-testid={testId} onChange={(event) => onChange(event.target.value)} className={controlClass}>
-                {children}
-            </select>
+            <OptionSelect id={id} value={value} options={options} disabled={disabled} data-testid={testId} onChange={onChange} />
             {hint}
         </div>
     );

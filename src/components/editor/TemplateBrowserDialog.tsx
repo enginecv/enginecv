@@ -11,6 +11,8 @@ import { templateDisplayMeta } from "@/lib/templates/template-display";
 import { type TemplateDocument } from "@/lib/templates/template-schema";
 import { TemplatePreviewCard } from "@/components/templates/TemplatePreviewCard";
 import { useTranslation } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
 
 export interface TemplateBrowserDialogProps {
     open: boolean;
@@ -87,14 +89,14 @@ export function TemplateBrowserDialog({ open, onClose, onApplied, currentTemplat
                         <h2 className="text-lg font-semibold">{t("dashboard.tabTemplates")}</h2>
                         <p className="text-xs text-faint mt-0.5">{t("templateBrowser.subtitle")}</p>
                     </div>
-                    <button
+                    <Button
                         type="button"
                         onClick={handleClose}
-                        className="w-8 h-8 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors flex items-center justify-center"
+                        variant="secondary" size="icon-sm"
                         aria-label={t("common.close")}
                     >
                         <X className="w-4 h-4" />
-                    </button>
+                    </Button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 p-4 border-b border-edge">
@@ -122,7 +124,7 @@ export function TemplateBrowserDialog({ open, onClose, onApplied, currentTemplat
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder={t("dashboard.searchTemplates")}
-                            className="w-full bg-surface-4 border border-edge rounded-xl pl-9 pr-3 py-2 text-sm focus:outline-none focus:border-faint placeholder:text-faint"
+                            className={fieldClass("pl-9 pr-3")}
                         />
                     </div>
                 </div>
@@ -178,7 +180,7 @@ function TemplateGridCard({ template, isCurrent, onApply }: TemplateGridCardProp
             <div className="mt-3 flex items-center justify-between gap-2">
                 <span className="truncate text-sm font-semibold text-strong">{meta.name}</span>
                 {isCurrent && (
-                    <span className="shrink-0 rounded-md bg-accent/15 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-accent">
+                    <span className="shrink-0 rounded-md bg-accent/15 px-1.5 py-0.5 text-xs text-accent">
                         {t("templateBrowser.active")}
                     </span>
                 )}

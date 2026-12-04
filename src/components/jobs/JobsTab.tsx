@@ -52,7 +52,7 @@ function toggle<T>(values: readonly T[], value: T): T[] {
 function FilterGroup({ legend, children }: { legend: string; children: ReactNode }) {
     return (
         <fieldset className="mb-3">
-            <legend className="px-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-faint">{legend}</legend>
+            <legend className="px-1 pb-1 text-xs font-semibold text-faint">{legend}</legend>
             <div className="flex flex-col">{children}</div>
         </fieldset>
     );
@@ -60,8 +60,8 @@ function FilterGroup({ legend, children }: { legend: string; children: ReactNode
 
 function FilterCheck({ label, checked, onChange, testId, type = "checkbox", name }: { label: string; checked: boolean; onChange: () => void; testId: string; type?: "checkbox" | "radio"; name?: string }) {
     return (
-        <label className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-mid hover:bg-surface-4/70 hover:text-strong">
-            <input type={type} name={name} checked={checked} onChange={onChange} data-testid={testId} className="h-4 w-4 accent-[var(--accent)]" />
+        <label className="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1.5 text-sm text-mid hover:bg-edge/60 hover:text-strong">
+            <input type={type} name={name} checked={checked} onChange={onChange} data-testid={testId} className="h-4 w-4" />
             <span className="break-words">{label}</span>
         </label>
     );
@@ -127,7 +127,7 @@ export function JobsTab({ navLead, navTrail }: { navLead?: ReactNode; navTrail?:
                     <button type="button" className={TOOLBAR_BUTTON_CLASS} aria-label={t("jobs.filters.title", { count: filterCount })} data-testid="jobs-filters">
                         <ListFilter className="h-4 w-4" aria-hidden="true" />
                         <span className="hidden lg:inline">{t("jobs.filters.button")}</span>
-                        {filterCount > 0 && <span className="rounded-md bg-accent px-1.5 text-xs font-bold text-surface-2 tabular-nums">{filterCount}</span>}
+                        {filterCount > 0 && <span className="rounded-md bg-accent px-1.5 text-xs font-semibold text-surface-2 tabular-nums">{filterCount}</span>}
                     </button>
                 </PopoverTrigger>
                 <PopoverContent align="start" className="max-h-[70dvh] w-64 overflow-y-auto p-2">
@@ -210,7 +210,7 @@ export function JobsTab({ navLead, navTrail }: { navLead?: ReactNode; navTrail?:
                     <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-edge bg-surface-1 p-5 sm:flex-row sm:items-center" data-testid="jobs-empty">
                         <Briefcase className="h-8 w-8 shrink-0 text-faint" aria-hidden="true" />
                         <div className="min-w-0 flex-1">
-                            <h2 className="text-lg font-bold text-strong">{t("jobs.empty.title")}</h2>
+                            <h2 className="text-lg font-semibold text-strong">{t("jobs.empty.title")}</h2>
                             <p className="mt-1 text-sm text-mid">{t("jobs.empty.body")}</p>
                         </div>
                         <button type="button" onClick={() => setAdding("saved")} className={PRIMARY_BUTTON_CLASS} data-testid="jobs-empty-add">
@@ -300,7 +300,7 @@ export function JobsTab({ navLead, navTrail }: { navLead?: ReactNode; navTrail?:
             {openId && applications && !opened && (
                 <div role="alertdialog" aria-labelledby="job-not-found" className="fixed bottom-6 left-1/2 z-[210] flex -translate-x-1/2 items-center gap-4 rounded-xl border border-edge bg-surface-4 px-4 py-3 shadow-2xl" data-testid="job-not-found">
                     <span id="job-not-found" className="text-sm text-strong">{t("jobs.notFound")}</span>
-                    <button type="button" onClick={() => open(null)} className="text-sm font-bold text-accent hover:underline">{t("common.close")}</button>
+                    <button type="button" onClick={() => open(null)} className="text-sm font-semibold text-accent hover:underline">{t("common.close")}</button>
                 </div>
             )}
         </>

@@ -1,5 +1,7 @@
 "use client";
 
+import { DatePicker } from "@/components/ui/date-picker";
+import { OptionSelect } from "@/components/ui/select";
 import { useTranslation } from "@/lib/i18n";
 import type { DetailsErrors, DetailsField, DetailsForm } from "@/lib/jobs/form";
 import { PAY_PERIODS, WORK_MODES } from "@/lib/jobs/schema";
@@ -67,25 +69,26 @@ export function MoreFields(props: FieldsProps) {
         const id = `${props.idPrefix}-${field}`;
         return (
             <Field id={id} label={label}>
-                <select
+                <OptionSelect
                     id={id}
                     value={props.form[field]}
-                    onChange={(event) => props.onChange(field, event.target.value as never)}
+                    options={options.map((option) => ({ value: option, label: t(`${optionKey}.${option}`) }))}
+                    onChange={(value) => props.onChange(field, value as never)}
                     data-testid={id}
-                    className={FIELD_CLASS}
-                >
-                    {options.map((option) => <option key={option} value={option}>{t(`${optionKey}.${option}`)}</option>)}
-                </select>
+                />
             </Field>
         );
     };
+    const deadlineId = `${props.idPrefix}-deadline`;
     const descriptionId = `${props.idPrefix}-descriptionMarkdown`;
     return (
         <div className="grid gap-3 sm:grid-cols-2">
             <TextField field="location" label={t("jobs.field.location")} props={props} />
             {select("workMode", WORK_MODES, t("jobs.field.workMode"), "jobs.workMode")}
             <TextField field="employmentType" label={t("jobs.field.employmentType")} props={props} placeholder={t("jobs.field.employmentTypeHint")} />
-            <TextField field="deadline" label={t("jobs.field.deadline")} props={props} type="date" />
+            <Field id={deadlineId} label={t("jobs.field.deadline")} error={props.errors.deadline && t(props.errors.deadline)}>
+                <DatePicker id={deadlineId} fullDate value={props.form.deadline} onChange={(value) => props.onChange("deadline", value)} testId={deadlineId} />
+            </Field>
             <fieldset className="sm:col-span-2">
                 <legend className={LABEL_CLASS}>{t("jobs.field.compensation")}</legend>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

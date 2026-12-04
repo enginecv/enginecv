@@ -46,6 +46,22 @@ describe("DatePicker", () => {
         expect(screen.getByLabelText("Datum završetka (YYYY-MM)")).toHaveValue("Trenutno");
     });
 
+    it("takes only complete, allowed dates when a full date is needed", () => {
+        const onChange = vi.fn();
+        render(<DatePicker id="due" value="2026-01-05" onChange={onChange} fullDate max="2026-02-01" testId="due" />);
+
+        const input = screen.getByTestId("due");
+        for (const text of ["2026", "2026-01", "2026-02-02"]) {
+            fireEvent.change(input, { target: { value: text } });
+            fireEvent.blur(input);
+            expect(input).toHaveValue("2026-01-05");
+        }
+        expect(onChange).not.toHaveBeenCalled();
+
+        fireEvent.change(input, { target: { value: "2026-01-31" } });
+        expect(onChange).toHaveBeenLastCalledWith("2026-01-31");
+    });
+
     it("preserves a manually entered year without inventing January", () => {
         const onChange = vi.fn();
         render(<DatePicker label="Date of Birth" value="" onChange={onChange} precision="day" />);

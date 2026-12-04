@@ -7,12 +7,15 @@ import { useTranslation } from "@/lib/i18n";
 import { defaultContext, type OperationContext } from "@/lib/jobs/operations";
 import { StaleApplicationError, updateApplication } from "@/lib/jobs/repository";
 import { APPLICATION_STAGES, isTerminalStage, type ApplicationStage, type JobApplication } from "@/lib/jobs/schema";
+import { buttonVariants } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
-export const FIELD_CLASS = "h-10 w-full rounded-xl border border-edge bg-surface-4 px-3 text-sm text-strong placeholder:text-faint focus:border-faint focus:outline-none";
-export const TEXTAREA_CLASS = "min-h-28 w-full rounded-xl border border-edge bg-surface-4 px-3 py-2 text-sm text-strong placeholder:text-faint focus:border-faint focus:outline-none";
+export const FIELD_CLASS = fieldClass();
+export const TEXTAREA_CLASS = fieldClass("min-h-28");
 export const LABEL_CLASS = "mb-1 block text-xs font-semibold text-mid";
-export const BUTTON_CLASS = "flex h-10 items-center justify-center gap-2 rounded-xl border border-edge bg-surface-4 px-3 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong disabled:opacity-60";
-export const PRIMARY_BUTTON_CLASS = "flex h-10 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-surface-2 transition-colors hover:bg-accent-soft disabled:opacity-60";
+export const BUTTON_CLASS = cn(buttonVariants({ variant: "secondary" }), "flex");
+export const PRIMARY_BUTTON_CLASS = cn(buttonVariants({ variant: "primary" }), "flex");
 
 /** Stage colours are a hint only; every stage is also named in text. */
 export const STAGE_DOT_CLASS: Record<ApplicationStage, string> = {
@@ -68,7 +71,7 @@ export function StageMenu({ application, onChange, compact = false, testId }: {
                 </button>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-52 p-1.5">
-                <p className="px-2 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-faint">{t("jobs.moveTo")}</p>
+                <p className="px-2 pb-1.5 pt-1 text-xs font-semibold text-faint">{t("jobs.moveTo")}</p>
                 {APPLICATION_STAGES.map((stage) => {
                     const active = stage === application.stage;
                     return (
@@ -81,11 +84,11 @@ export function StageMenu({ application, onChange, compact = false, testId }: {
                                 setOpen(false);
                                 if (!active) onChange(stage);
                             }}
-                            className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors ${active ? "bg-surface-4 text-strong" : "text-mid hover:bg-surface-4/70 hover:text-strong"}`}
+                            className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors ${active ? "bg-edge/60 text-strong" : "text-mid hover:bg-edge/60 hover:text-strong"}`}
                         >
                             {active ? <Check className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" /> : <StageDot stage={stage} />}
                             <span>{stageLabel(stage)}</span>
-                            {isTerminalStage(stage) && <span className="ml-auto text-[10px] uppercase tracking-wider text-faint">{t("jobs.closed")}</span>}
+                            {isTerminalStage(stage) && <span className="ml-auto text-xs text-faint">{t("jobs.closed")}</span>}
                         </button>
                     );
                 })}

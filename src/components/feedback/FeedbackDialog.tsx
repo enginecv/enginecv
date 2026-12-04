@@ -13,7 +13,8 @@ import {
 import { FEEDBACK_MAILTO, FEEDBACK_REPO } from "@/lib/feedback/constants";
 import { detectUserAgent } from "@/lib/feedback/userAgent";
 import { APP_VERSION } from "@/lib/app-version";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { Dialog } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 interface Props {
     onClose: () => void;
@@ -83,124 +84,109 @@ export function FeedbackDialog({ onClose }: Props) {
         { id: "locale", label: t("feedback.fieldLocale"), value: ctx.locale },
     ];
 
-    const dialogRef = useDialogFocus<HTMLDivElement>(true, onClose);
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center">
-            <div
-                className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        <Dialog onClose={onClose} aria-labelledby="feedback-dialog-title" className="p-6 max-w-xl max-h-[90dvh] overflow-y-auto">
+            <Button
+                type="button"
                 onClick={onClose}
-                aria-hidden="true"
-            />
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="feedback-dialog-title"
-                className="relative bg-surface-4 border border-edge rounded-[1rem] p-6 max-w-xl w-full mx-4 shadow-2xl max-h-[90dvh] overflow-y-auto"
+                aria-label={t("feedback.cancel")}
+                variant="ghost" size="icon-xs" className="absolute top-3 right-3"
             >
-                <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label={t("feedback.cancel")}
-                    className="absolute top-4 right-4 text-faint hover:text-strong transition-colors"
-                >
-                    <X className="w-5 h-5" />
-                </button>
+                <X className="w-5 h-5" />
+            </Button>
 
-                <h2 id="feedback-dialog-title" className="text-lg font-semibold text-strong mb-1">
-                    {t("feedback.dialogTitle")}
-                </h2>
-                <p className="text-sm text-faint mb-5 leading-relaxed">
-                    {t("feedback.dialogSubtitle")}
-                </p>
+            <h2 id="feedback-dialog-title" className="text-lg font-semibold text-strong mb-1">
+                {t("feedback.dialogTitle")}
+            </h2>
+            <p className="text-sm text-faint mb-5 leading-relaxed">
+                {t("feedback.dialogSubtitle")}
+            </p>
 
-                {!kind ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        {kindCards.map((card) => {
-                            const Icon = card.icon;
-                            return (
-                                <button
-                                    key={card.id}
-                                    type="button"
-                                    onClick={() => setKind(card.id)}
-                                    data-testid={`feedback-kind-${card.id}`}
-                                    className="text-left p-4 rounded-xl border border-edge bg-surface-1 hover:border-faint transition-colors"
-                                >
-                                    <Icon className="w-5 h-5 text-accent mb-2" />
-                                    <p className="text-sm font-semibold text-strong">{card.label}</p>
-                                    <p className="text-xs text-faint mt-1 leading-relaxed">
-                                        {card.desc}
-                                    </p>
-                                </button>
-                            );
-                        })}
-                    </div>
-                ) : (
-                    <>
-                        <div className="mb-5">
-                            <p className="text-xs uppercase tracking-wider text-faint mb-2">
-                                {t("feedback.contextHeading")}
-                            </p>
-                            <p className="text-xs text-faint mb-3 leading-relaxed">
-                                {t("feedback.contextDescription")}
-                            </p>
-                            {kind === "feature" ? (
-                                <p className="text-sm text-faint p-3 rounded-lg bg-surface-1 border border-edge">
-                                    {t("feedback.featureNoContext")}
+            {!kind ? (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {kindCards.map((card) => {
+                        const Icon = card.icon;
+                        return (
+                            <button
+                                key={card.id}
+                                type="button"
+                                onClick={() => setKind(card.id)}
+                                data-testid={`feedback-kind-${card.id}`}
+                                className="text-left p-4 rounded-xl border border-edge bg-surface-1 hover:border-faint transition-colors"
+                            >
+                                <Icon className="w-5 h-5 text-accent mb-2" />
+                                <p className="text-sm font-semibold text-strong">{card.label}</p>
+                                <p className="text-xs text-faint mt-1 leading-relaxed">
+                                    {card.desc}
                                 </p>
-                            ) : (
-                                <div className="space-y-2">
-                                    {contextRows.map((row) => (
-                                        <label
-                                            key={row.id}
-                                            className="flex items-start gap-3 p-3 rounded-lg bg-surface-1 border border-edge cursor-pointer"
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                checked={!redactions[row.id]}
-                                                onChange={() => toggle(row.id)}
-                                                className="mt-0.5 accent-accent"
-                                            />
-                                            <div className="flex-1 min-w-0">
-                                                <p className="text-xs text-faint">{row.label}</p>
-                                                <p className="text-sm text-strong truncate" title={row.value}>
-                                                    {row.value || "—"}
-                                                </p>
-                                            </div>
-                                        </label>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
+                            </button>
+                        );
+                    })}
+                </div>
+            ) : (
+                <>
+                    <div className="mb-5">
+                        <p className="text-xs text-faint mb-2">
+                            {t("feedback.contextHeading")}
+                        </p>
+                        <p className="text-xs text-faint mb-3 leading-relaxed">
+                            {t("feedback.contextDescription")}
+                        </p>
+                        {kind === "feature" ? (
+                            <p className="text-sm text-faint p-3 rounded-lg bg-surface-1 border border-edge">
+                                {t("feedback.featureNoContext")}
+                            </p>
+                        ) : (
+                            <div className="space-y-2">
+                                {contextRows.map((row) => (
+                                    <label
+                                        key={row.id}
+                                        className="flex items-start gap-3 p-3 rounded-lg bg-surface-1 border border-edge cursor-pointer"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={!redactions[row.id]}
+                                            onChange={() => toggle(row.id)}
+                                            className="mt-0.5"
+                                        />
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-xs text-faint">{row.label}</p>
+                                            <p className="text-sm text-strong truncate" title={row.value}>
+                                                {row.value || "—"}
+                                            </p>
+                                        </div>
+                                    </label>
+                                ))}
+                            </div>
+                        )}
+                    </div>
 
-                        <div className="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
-                            <button
-                                type="button"
-                                onClick={() => setKind(null)}
-                                className="px-4 py-2 rounded-xl text-sm text-faint hover:text-strong hover:bg-edge transition-colors"
-                            >
-                                {t("feedback.back")}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleOpenEmail}
-                                className="px-4 py-2 rounded-xl text-sm text-bright hover:text-strong border border-edge hover:border-faint transition-colors"
-                            >
-                                {t("feedback.openEmail")}
-                            </button>
-                            <button
-                                type="button"
-                                onClick={handleOpenGithub}
-                                data-testid="feedback-open-github"
-                                className="px-5 py-2 rounded-xl text-sm font-medium bg-accent text-surface-2 hover:bg-accent-soft transition-colors"
-                            >
-                                {t("feedback.openGithub")}
-                            </button>
-                        </div>
-                    </>
-                )}
-            </div>
-        </div>
+                    <div className="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
+                        <Button
+                            type="button"
+                            onClick={() => setKind(null)}
+                            variant="ghost"
+                        >
+                            {t("feedback.back")}
+                        </Button>
+                        <Button
+                            type="button"
+                            onClick={handleOpenEmail}
+                            variant="secondary"
+                        >
+                            {t("feedback.openEmail")}
+                        </Button>
+                        <Button
+                            type="button"
+                            onClick={handleOpenGithub}
+                            data-testid="feedback-open-github"
+                        >
+                            {t("feedback.openGithub")}
+                        </Button>
+                    </div>
+                </>
+            )}
+        </Dialog>
     );
 }

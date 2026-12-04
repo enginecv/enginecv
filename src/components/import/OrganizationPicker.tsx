@@ -55,7 +55,7 @@ export function OrganizationPicker({
                                     type="checkbox"
                                     checked={checked}
                                     onChange={() => onToggle(organization.login)}
-                                    className="mt-1 h-4 w-4 accent-accent"
+                                    className="mt-1 h-4 w-4"
                                 />
                                 <span className="min-w-0 flex-1">
                                     <span className="flex min-w-0 items-center gap-2">

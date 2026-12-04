@@ -37,6 +37,9 @@ import {
     type DesignElementType,
     type DesignObjectFit,
 } from "@/lib/design";
+import { Button } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 // ---------------------------------------------------
 // Reusable TextStyleToolbar (weight/italic/underline/strikethrough + capitalization)
@@ -179,7 +182,7 @@ export function FontWeightSelect({
                             {normalizedValue === opt.value ? (
                                 <Check className="w-4 h-4 text-accent shrink-0" />
                             ) : (
-                                <span className="text-[11px] text-faint shrink-0">{opt.preview}</span>
+                                <span className="text-xs text-faint shrink-0">{opt.preview}</span>
                             )}
                         </button>
                     ))}
@@ -225,7 +228,7 @@ function TextStyleToolbar({ fontWeight, fontStyle, textDecoration, textTransform
                             onClick={() => onChange({ textTransform: opt.value })}
                             className={btn(textTransform === opt.value)}
                         >
-                            <span className="text-[10px] font-bold leading-none">{opt.label}</span>
+                            <span className="text-xs font-semibold leading-none">{opt.label}</span>
                         </button>
                     ))}
                 </>
@@ -325,7 +328,7 @@ export function FontSelect({
                     )}
                     {roleFonts && (
                         <>
-                            <div className="px-3 pt-1 pb-1 text-[10px] font-semibold uppercase tracking-wider text-faint">{t("customize.fontRoles")}</div>
+                            <div className="px-3 pt-1 pb-1 text-xs font-semibold text-faint">{t("customize.fontRoles")}</div>
                             {FONT_ROLES.map(role => (
                                 <button
                                     key={role}
@@ -468,7 +471,7 @@ export function Select({
                                 value={searchQuery}
                                 onChange={(event) => setSearchQuery(event.target.value)}
                                 placeholder={t("customize.searchLanguages")}
-                                className="w-full bg-surface-1 border border-edge rounded-lg px-3 py-2 text-sm text-strong placeholder:text-faint focus:outline-none focus:border-faint"
+                                className={fieldClass()}
                             />
                         </div>
                     )}
@@ -488,7 +491,7 @@ export function Select({
                         >
                             <span className={`truncate flex-1 min-w-0 ${value === opt.value ? 'text-accent font-medium' : 'text-strong'}`}>{opt.label}</span>
                             {opt.preview ? (
-                                <span className="text-[11px] text-faint shrink-0">{opt.preview}</span>
+                                <span className="text-xs text-faint shrink-0">{opt.preview}</span>
                             ) : (
                                 value === opt.value && <Check className="w-4 h-4 text-accent shrink-0" />
                             )}
@@ -572,7 +575,7 @@ function ProportionsSlider({
             
             {/* Thumb 1 */}
             <div 
-                className="absolute w-4 h-4 bg-white rounded-full shadow cursor-ew-resize top-1/2 -translate-y-1/2 -translate-x-1/2 hover:scale-110 active:scale-95 transition-transform z-10 opacity-0 group-hover:opacity-100 peer"
+                className="absolute w-4 h-4 bg-white rounded-full shadow cursor-ew-resize top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 opacity-0 group-hover:opacity-100 peer"
                 style={{ left: `${p1}%`, touchAction: 'none', opacity: dragging === 'thumb1' ? 1 : undefined }}
                 onPointerDown={(e) => { e.preventDefault(); setDragging("thumb1"); }}
             >
@@ -581,7 +584,7 @@ function ProportionsSlider({
             
             {/* Thumb 2 */}
             <div 
-                className="absolute w-4 h-4 bg-white rounded-full shadow cursor-ew-resize top-1/2 -translate-y-1/2 -translate-x-1/2 hover:scale-110 active:scale-95 transition-transform z-10 opacity-0 group-hover:opacity-100"
+                className="absolute w-4 h-4 bg-white rounded-full shadow cursor-ew-resize top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 opacity-0 group-hover:opacity-100"
                 style={{ left: `${p2}%`, touchAction: 'none', opacity: dragging === 'thumb2' ? 1 : undefined }}
                 onPointerDown={(e) => { e.preventDefault(); setDragging("thumb2"); }}
             >
@@ -659,18 +662,18 @@ export function TickSlider({
                 </div>
             </div>
 
-            <button
+            <Button
                 onClick={handleDecrement}
-                className="w-9 h-9 flex items-center justify-center bg-surface-1 border border-edge rounded-xl text-faint hover:text-strong hover:border-faint transition-colors shrink-0"
+                variant="secondary" size="icon"
             >
                 <Minus className="w-4 h-4" />
-            </button>
-            <button
+            </Button>
+            <Button
                 onClick={handleIncrement}
-                className="w-9 h-9 flex items-center justify-center bg-surface-1 border border-edge rounded-xl text-faint hover:text-strong hover:border-faint transition-colors shrink-0"
+                variant="secondary" size="icon"
             >
                 <Plus className="w-4 h-4" />
-            </button>
+            </Button>
         </div>
     );
 }
@@ -863,11 +866,11 @@ function DraggableSectionList({
                             <div className="min-w-0">
                                 <div className="flex items-center gap-2 min-w-0">
                                     <div className="text-sm font-medium text-strong truncate">{label}</div>
-                                    <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.2em] text-faint">
+                                    <span className="shrink-0 text-xs font-semibold text-faint">
                                         {index + 1}
                                     </span>
                                 </div>
-                                <div className="text-[11px] text-faint truncate">{caption}</div>
+                                <div className="text-xs text-faint truncate">{caption}</div>
                                 {placement && (
                                     <div
                                         role="group"
@@ -890,7 +893,7 @@ function DraggableSectionList({
                                                 type="button"
                                                 onClick={() => onPlacementChange(key, option.value)}
                                                 aria-pressed={placement === option.value}
-                                                className={`px-2.5 h-7 rounded-lg border text-[11px] font-medium transition-colors ${placement === option.value
+                                                className={`px-2.5 h-7 rounded-lg border text-xs font-medium transition-colors ${placement === option.value
                                                     ? "bg-edge border-accent text-strong"
                                                     : "bg-surface-4 border-edge text-faint hover:text-strong hover:border-faint"
                                                     }`}
@@ -916,26 +919,26 @@ function DraggableSectionList({
                             >
                                 <Trash2 className="w-3.5 h-3.5" />
                             </button>
-                            <button
+                            <Button
                                 type="button"
                                 onClick={() => moveSection(index, "up")}
                                 disabled={index === 0}
                                 aria-label={`${t("editor.moveUp")}: ${label}`}
                                 title={t("editor.moveUp")}
-                                className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
+                                variant="secondary" size="icon-xs"
                             >
                                 <ChevronDown className="w-3.5 h-3.5 rotate-180" />
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="button"
                                 onClick={() => moveSection(index, "down")}
                                 disabled={index === validOrder.length - 1}
                                 aria-label={`${t("editor.moveDown")}: ${label}`}
                                 title={t("editor.moveDown")}
-                                className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
+                                variant="secondary" size="icon-xs"
                             >
                                 <ChevronDown className="w-3.5 h-3.5" />
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 );
@@ -977,12 +980,12 @@ function BorderEditor({
 }) {
     const { t } = useTranslation();
     const sideBtn = (active: boolean) =>
-        `w-8 h-8 flex items-center justify-center rounded-lg border text-[10px] font-bold transition-colors ${active
+        `w-8 h-8 flex items-center justify-center rounded-lg border text-xs font-semibold transition-colors ${active
             ? "bg-edge border-accent text-strong"
             : "bg-surface-1 border-edge text-faint hover:text-strong hover:border-faint"
         }`;
     const styleBtn = (active: boolean) =>
-        `flex-1 py-1.5 text-[10px] font-medium rounded-lg transition-colors ${active
+        `flex-1 py-1.5 text-xs font-medium rounded-lg transition-colors ${active
             ? "bg-edge text-strong"
             : "text-faint hover:text-strong"
         }`;
@@ -991,7 +994,7 @@ function BorderEditor({
     return (
         <div className="space-y-3">
             <div>
-                <label className="text-[10px] text-faint mb-1.5 block">{t("customize.borderSides")}</label>
+                <label className="text-xs text-faint mb-1.5 block">{t("customize.borderSides")}</label>
                 <div className="flex gap-1.5">
                     <button type="button" onClick={() => onChange({ top: !border.top })} className={sideBtn(border.top)}>T</button>
                     <button type="button" onClick={() => onChange({ bottom: !border.bottom })} className={sideBtn(border.bottom)}>B</button>
@@ -1000,7 +1003,7 @@ function BorderEditor({
                 </div>
             </div>
             <div>
-                <label className="text-[10px] text-faint mb-1.5 block">{t("customize.borderStyle")}</label>
+                <label className="text-xs text-faint mb-1.5 block">{t("customize.borderStyle")}</label>
                 <div className="flex bg-surface-1 p-1 rounded-xl border border-edge">
                     {(["solid", "dotted", "dashed"] as const).map(s => (
                         <button key={s} type="button" onClick={() => onChange({ style: s })} className={styleBtn(border.style === s)}>
@@ -1013,15 +1016,15 @@ function BorderEditor({
                 <div className="grid grid-cols-2 gap-3">
                     <div>
                         <div className="flex justify-between items-end mb-1.5">
-                            <label className="text-[10px] text-faint">{t("customize.dashLength")}</label>
-                            <span className="text-[10px] text-faint font-medium">{border.dashLength ?? 6}px</span>
+                            <label className="text-xs text-faint">{t("customize.dashLength")}</label>
+                            <span className="text-xs text-faint font-medium">{border.dashLength ?? 6}px</span>
                         </div>
                         <TickSlider value={border.dashLength ?? 6} onChange={(v) => onChange({ dashLength: v })} min={1} max={24} step={1} ticks={6} />
                     </div>
                     <div>
                         <div className="flex justify-between items-end mb-1.5">
-                            <label className="text-[10px] text-faint">{t("customize.dashGap")}</label>
-                            <span className="text-[10px] text-faint font-medium">{border.dashGap ?? 4}px</span>
+                            <label className="text-xs text-faint">{t("customize.dashGap")}</label>
+                            <span className="text-xs text-faint font-medium">{border.dashGap ?? 4}px</span>
                         </div>
                         <TickSlider value={border.dashGap ?? 4} onChange={(v) => onChange({ dashGap: v })} min={1} max={20} step={1} ticks={5} />
                     </div>
@@ -1029,18 +1032,18 @@ function BorderEditor({
             )}
             <div>
                 <div className="flex justify-between items-end mb-1.5">
-                    <label className="text-[10px] text-faint">{t("customize.borderWidth")}</label>
-                    <span className="text-[10px] text-faint font-medium">{border.width}px</span>
+                    <label className="text-xs text-faint">{t("customize.borderWidth")}</label>
+                    <span className="text-xs text-faint font-medium">{border.width}px</span>
                 </div>
                 <TickSlider value={border.width} onChange={(v) => onChange({ width: v })} min={0} max={6} step={0.5} ticks={7} />
             </div>
             <div>
-                <label className="text-[10px] text-faint mb-1.5 block">{t("customize.borderColor")}</label>
+                <label className="text-xs text-faint mb-1.5 block">{t("customize.borderColor")}</label>
                 <div className="flex items-center gap-2">
                     <button
                         type="button"
                         onClick={() => onChange({ color: "" })}
-                        className={`text-[10px] px-2 py-1 rounded-lg border transition-colors ${!border.color ? "bg-edge border-accent text-strong" : "bg-surface-1 border-edge text-faint hover:text-strong"}`}
+                        className={`text-xs px-2 py-1 rounded-lg border transition-colors ${!border.color ? "bg-edge border-accent text-strong" : "bg-surface-1 border-edge text-faint hover:text-strong"}`}
                     >
                         {t("customize.inheritAccent")}
                     </button>
@@ -1058,8 +1061,8 @@ function BorderEditor({
             </div>
             <div>
                 <div className="flex justify-between items-end mb-1.5">
-                    <label className="text-[10px] text-faint">{t("customize.borderRadius")}</label>
-                    <span className="text-[10px] text-faint font-medium">{border.radius}px</span>
+                    <label className="text-xs text-faint">{t("customize.borderRadius")}</label>
+                    <span className="text-xs text-faint font-medium">{border.radius}px</span>
                 </div>
                 <TickSlider value={border.radius} onChange={(v) => onChange({ radius: v })} min={0} max={16} step={1} ticks={9} />
             </div>
@@ -1510,7 +1513,7 @@ export function ColorPickerCard({
                     <Icon className="w-3.5 h-3.5 text-accent shrink-0" />
                     <span className="text-xs font-semibold truncate">{label}</span>
                 </div>
-                <span className="text-[10px] uppercase tracking-[0.18em] text-faint font-medium truncate">{value.toUpperCase()}</span>
+                <span className="text-xs text-faint font-medium truncate">{value.toUpperCase()}</span>
             </div>
             <div className="flex items-center gap-3">
                 <div
@@ -1556,8 +1559,8 @@ function InspectorSlider({
     return (
         <div>
             <div className="flex justify-between items-end mb-1">
-                <span className="text-[10px] text-faint">{label}</span>
-                <span className="text-[10px] text-faint font-medium">{`${formatDisplayNumber(value, decimals)}${suffix}`}</span>
+                <span className="text-xs text-faint">{label}</span>
+                <span className="text-xs text-faint font-medium">{`${formatDisplayNumber(value, decimals)}${suffix}`}</span>
             </div>
             <TickSlider value={value} onChange={onChange} min={min} max={max} step={step} ticks={ticks} />
         </div>
@@ -1586,7 +1589,7 @@ function CompactColorInput({
                     <button
                         type="button"
                         onClick={() => onChange("")}
-                        className={`text-[10px] px-2 py-1 rounded-lg border transition-colors ${!value ? "bg-edge border-accent text-strong" : "bg-surface-0 border-edge text-faint hover:text-strong"}`}
+                        className={`text-xs px-2 py-1 rounded-lg border transition-colors ${!value ? "bg-edge border-accent text-strong" : "bg-surface-0 border-edge text-faint hover:text-strong"}`}
                     >
                         {transparentLabel || t("customize.transparent")}
                     </button>
@@ -1601,7 +1604,7 @@ function CompactColorInput({
                         className="absolute inset-0 opacity-0 cursor-pointer"
                     />
                 </div>
-                <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-faint">{value || transparentLabel || t("customize.transparent")}</span>
+                <span className="text-xs font-medium text-faint">{value || transparentLabel || t("customize.transparent")}</span>
             </div>
         </div>
     );
@@ -1693,7 +1696,7 @@ export function FontImportButton({ onImport }: { onImport: (name: string, url: s
 
     return (
         <div className="bg-surface-1 border border-edge rounded-xl p-3 animate-in fade-in zoom-in-95 duration-200">
-            <label htmlFor={inputId} className="text-[10px] font-medium text-faint mb-2 block uppercase tracking-wider">{t("customize.pasteGoogleFontUrl")}</label>
+            <Label htmlFor={inputId} className="mb-2 block">{t("customize.pasteGoogleFontUrl")}</Label>
             <div className="flex gap-2">
                 <input
                     id={inputId}
@@ -1702,7 +1705,7 @@ export function FontImportButton({ onImport }: { onImport: (name: string, url: s
                     placeholder="https://fonts.googleapis.com/css2?family=..."
                     value={importUrl}
                     onChange={(e) => setImportUrl(e.target.value)}
-                    className="flex-1 min-w-0 bg-surface-4 border border-edge rounded-lg px-2.5 py-1.5 text-xs text-strong focus:outline-none focus:border-accent transition-colors placeholder:text-faint/50"
+                    className={fieldClass("min-h-8 px-2.5 py-1 flex-1 min-w-0 text-xs")}
                     autoFocus
                 />
                 <button
@@ -1722,7 +1725,7 @@ export function FontImportButton({ onImport }: { onImport: (name: string, url: s
                     {t("customize.add")}
                 </button>
             </div>
-            <p id={noteId} data-testid="custom-font-privacy-note" className="mt-2 text-[11px] leading-4 text-faint">
+            <p id={noteId} data-testid="custom-font-privacy-note" className="mt-2 text-xs leading-4 text-faint">
                 {t("customize.customFontPrivacyNote")}
             </p>
         </div>
@@ -1746,7 +1749,7 @@ const CustomizeNavigatorContext = createContext<CustomizeNavigatorContextValue |
 function CustomizeGroupLabel({ label, order }: { label: string; order: number }) {
     return (
         <div
-            className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase text-dim"
+            className="px-3 pb-1 pt-3 text-xs font-semibold text-dim"
             style={{ order }}
         >
             {label}
@@ -1784,7 +1787,7 @@ function CustomizeSectionCard({
                     type="button"
                     onClick={() => customizeNavigator.openSection(sectionKey)}
                     data-testid={`customize-row-${sectionKey}`}
-                    className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-bright outline-none transition-colors hover:bg-surface-4 focus-visible:bg-surface-4 focus-visible:ring-1 focus-visible:ring-accent"
+                    className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-bright outline-none transition-colors hover:bg-edge/60 focus-visible:bg-edge/60 focus-visible:ring-1 focus-visible:ring-accent"
                 >
                     <Icon className="h-4 w-4 shrink-0 text-faint" />
                     <span className="min-w-0 flex-1 truncate">{title}</span>
@@ -1805,16 +1808,16 @@ function CustomizeSectionCard({
             className="order-0 min-h-full animate-in fade-in slide-in-from-right-1 duration-150"
         >
             <div className="sticky top-0 z-20 border-b border-edge bg-surface-2/95 pb-3 backdrop-blur">
-                <button
+                <Button
                     type="button"
                     onClick={customizeNavigator.closeSection}
-                    className="mb-2 inline-flex h-8 items-center gap-1 rounded-md px-1.5 text-xs text-faint transition-colors hover:bg-surface-4 hover:text-strong focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                    variant="ghost" size="sm" className="mb-2"
                 >
                     <ChevronLeft className="h-4 w-4" />
                     {customizeNavigator.scope === "section"
                         ? customizeNavigator.selectedSectionLabel
                         : t("customize.wholeResume")}
-                </button>
+                </Button>
                 <div className="flex items-center gap-2.5">
                     <Icon className="h-4 w-4 shrink-0 text-faint" />
                     <h3 className="min-w-0 flex-1 truncate text-sm font-semibold text-strong">{title}</h3>
@@ -1826,7 +1829,7 @@ function CustomizeSectionCard({
                                         type="button"
                                         onClick={() => customizeNavigator.clearLocalStyle(localStyleKey)}
                                         aria-label={t("customize.resetOverrides")}
-                                        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-accent transition-colors hover:bg-surface-4 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                                        className="inline-flex h-8 w-8 items-center justify-center rounded-md text-accent transition-colors hover:bg-edge/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                                     >
                                         <Undo2 className="h-4 w-4" />
                                     </button>
@@ -1834,7 +1837,7 @@ function CustomizeSectionCard({
                                 <TooltipContent side="left">{t("customize.resetOverrides")}</TooltipContent>
                             </Tooltip>
                         ) : (
-                            <span className="text-[10px] font-medium uppercase text-dim">{t("customize.inherited")}</span>
+                            <span className="text-xs font-medium text-dim">{t("customize.inherited")}</span>
                         )
                     ) : null}
                 </div>
@@ -2554,14 +2557,14 @@ export function CustomizeSidebar() {
                             { key: "forward", labelKey: "customize.designBringForward" },
                             { key: "front", labelKey: "customize.designBringToFront" },
                         ] as const).map((action) => (
-                            <button
+                            <Button
                                 key={action.key}
                                 type="button"
                                 onClick={() => moveDesignElementLayer(selectedDesignElement.id, action.key)}
-                                className="rounded-xl border border-edge bg-surface-0 px-3 py-2 text-[11px] font-medium text-bright transition-colors hover:border-faint hover:text-strong"
+                                variant="secondary" size="sm"
                             >
                                 {t(action.labelKey)}
-                            </button>
+                            </Button>
                         ))}
                     </div>
                 </div>
@@ -2574,7 +2577,7 @@ export function CustomizeSidebar() {
                                 value={selectedDesignElement.text}
                                 onChange={(event) => handleSelectedDesignUpdate({ text: event.target.value })}
                                 rows={4}
-                                className="w-full rounded-2xl border border-edge bg-surface-0 px-3 py-3 text-sm text-strong placeholder:text-faint focus:outline-none focus:border-faint"
+                                className={fieldClass()}
                             />
                         </div>
 
@@ -2604,7 +2607,7 @@ export function CustomizeSidebar() {
                         />
 
                         <div>
-                            <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.alignment")}</label>
+                            <Label className="mb-1.5 block">{t("customize.alignment")}</Label>
                             <AlignmentPicker
                                 value={selectedDesignElement.style.textAlign}
                                 onChange={(textAlign) => handleSelectedDesignStyleUpdate({ textAlign })}
@@ -2620,15 +2623,15 @@ export function CustomizeSidebar() {
                     <>
                         <div className="space-y-3">
                             <label className="text-xs font-semibold text-strong/90 block">{t("customize.designImageSource")}</label>
-                            <button
+                            <Button
                                 type="button"
                                 onClick={() => designImageInputRef.current?.click()}
-                                className="inline-flex items-center gap-2 rounded-xl border border-edge bg-surface-0 px-3 py-2 text-xs font-medium text-bright hover:border-faint hover:text-strong transition-colors"
+                                variant="secondary" size="sm"
                             >
                                 <ImageIcon className="w-4 h-4 text-accent" />
                                 {t("customize.designUploadImage")}
-                            </button>
-                            <div className="text-[11px] text-faint">
+                            </Button>
+                            <div className="text-xs text-faint">
                                 {selectedDesignElement.imageSrc ? t("customize.designImageReady") : t("customize.designImageEmpty")}
                             </div>
                         </div>
@@ -2887,7 +2890,7 @@ export function CustomizeSidebar() {
                             ))}
                         </div>
                         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-surface-2/20 to-surface-2/50">
-                            <span className="flex items-center gap-2 rounded-full bg-strong px-5 py-2.5 text-sm font-semibold text-surface-2 shadow-lg transition-transform group-hover:scale-[1.03]">
+                            <span className="flex items-center gap-2 rounded-full bg-strong px-5 py-2.5 text-sm font-semibold text-surface-2 shadow-lg">
                                 <LayoutTemplate className="h-4 w-4" />
                                 {t("editor.browseTemplates")}
                             </span>
@@ -2909,7 +2912,7 @@ export function CustomizeSidebar() {
             >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.language")}</label>
+                        <Label className="mb-1.5 block">{t("customize.language")}</Label>
                         <Select
                             value={settings.language}
                             onChange={(val) => updateSettings({
@@ -2923,7 +2926,7 @@ export function CustomizeSidebar() {
                         />
                     </div>
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.dateFormat")}</label>
+                        <Label className="mb-1.5 block">{t("customize.dateFormat")}</Label>
                         <Select
                             value={settings.dateFormat}
                             onChange={(val) => handleUpdate('dateFormat', val)}
@@ -2940,7 +2943,7 @@ export function CustomizeSidebar() {
             >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.pageFormat")}</label>
+                        <Label className="mb-1.5 block">{t("customize.pageFormat")}</Label>
                         <Select
                             value={paperSize}
                             onChange={(val) => updatePaperSize(val as any)}
@@ -2951,7 +2954,7 @@ export function CustomizeSidebar() {
                         />
                     </div>
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.measurementSystem")}</label>
+                        <Label className="mb-1.5 block">{t("customize.measurementSystem")}</Label>
                         <Select
                             value={settings.measurementSystem}
                             onChange={(val) => handleUpdate('measurementSystem', val)}
@@ -2972,9 +2975,9 @@ export function CustomizeSidebar() {
                 sectionKey="typography"
             >
                 <div className="space-y-4">
-                    <p className="text-[11px] text-faint leading-relaxed">{t("customize.fontRolesHint")}</p>
+                    <p className="text-xs text-faint leading-relaxed">{t("customize.fontRolesHint")}</p>
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.fontPrimary")}</label>
+                        <Label className="mb-1.5 block">{t("customize.fontPrimary")}</Label>
                         <FontSelect
                             value={typographyFonts.primary || ""}
                             customFonts={allCustomFonts}
@@ -2986,7 +2989,7 @@ export function CustomizeSidebar() {
                     </div>
 
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.fontSecondary")}</label>
+                        <Label className="mb-1.5 block">{t("customize.fontSecondary")}</Label>
                         <FontSelect
                             value={settings.typography.fontFamily}
                             customFonts={allCustomFonts}
@@ -2996,7 +2999,7 @@ export function CustomizeSidebar() {
                     </div>
 
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.fontMono")}</label>
+                        <Label className="mb-1.5 block">{t("customize.fontMono")}</Label>
                         <FontSelect
                             value={typographyFonts.mono || ""}
                             customFonts={allCustomFonts}
@@ -3010,7 +3013,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.globalFontSize")}</label>
-                            <span className="text-[10px] text-faint font-medium">{formatPointSizeWithPx(settings.typography.fontSize)}</span>
+                            <span className="text-xs text-faint font-medium">{formatPointSizeWithPx(settings.typography.fontSize)}</span>
                         </div>
                         <TickSlider
                             value={settings.typography.fontSize}
@@ -3028,7 +3031,7 @@ export function CustomizeSidebar() {
             >
                 <div className="space-y-4">
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.fontFamily")}</label>
+                        <Label className="mb-1.5 block">{t("customize.fontFamily")}</Label>
                         <FontSelect
                             value={settings.header.fontFamily}
                             customFonts={allCustomFonts}
@@ -3043,7 +3046,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.fontSize")}</label>
-                            <span className="text-[10px] text-faint font-medium">{formatPointSizeWithPx(headerFontSizePt)}</span>
+                            <span className="text-xs text-faint font-medium">{formatPointSizeWithPx(headerFontSizePt)}</span>
                         </div>
                         <TickSlider
                             value={headerFontSizePt}
@@ -3053,7 +3056,7 @@ export function CustomizeSidebar() {
                     </div>
 
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.style")}</label>
+                        <Label className="mb-1.5 block">{t("customize.style")}</Label>
                         <TextStyleToolbar
                             fontWeight={settings.header.fontWeight}
                             fontStyle={settings.header.fontStyle}
@@ -3113,7 +3116,7 @@ export function CustomizeSidebar() {
                                             <div className="w-full h-1.5 bg-current rounded-full opacity-40" />
                                         </div>
                                     </div>
-                                    <span className="text-[9px] leading-tight">{t(preset.labelKey)}</span>
+                                    <span className="text-xs leading-tight">{t(preset.labelKey)}</span>
                                 </button>
                             );
                         })}
@@ -3123,7 +3126,7 @@ export function CustomizeSidebar() {
                 <div className="space-y-4">
                     {/* Font Family */}
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.fontFamily")}</label>
+                        <Label className="mb-1.5 block">{t("customize.fontFamily")}</Label>
                         <FontSelect
                             value={settings.headings.fontFamily || ""}
                             customFonts={allCustomFonts}
@@ -3139,7 +3142,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.fontSize")}</label>
-                            <span className="text-[10px] text-faint font-medium">{settings.headings.fontSize}px</span>
+                            <span className="text-xs text-faint font-medium">{settings.headings.fontSize}px</span>
                         </div>
                         <TickSlider
                             value={settings.headings.fontSize}
@@ -3150,7 +3153,7 @@ export function CustomizeSidebar() {
 
                     {/* Text Style */}
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.style")}</label>
+                        <Label className="mb-1.5 block">{t("customize.style")}</Label>
                         <TextStyleToolbar
                             fontWeight={settings.headings.fontWeight || "700"}
                             fontStyle={settings.headings.fontStyle || "normal"}
@@ -3170,7 +3173,7 @@ export function CustomizeSidebar() {
 
                     {/* Alignment */}
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.alignment")}</label>
+                        <Label className="mb-1.5 block">{t("customize.alignment")}</Label>
                         <AlignmentPicker
                             value={settings.headings.textAlign || "left"}
                             onChange={(val) => handleUpdate('headings', { textAlign: val })}
@@ -3181,7 +3184,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.letterSpacing")}</label>
-                            <span className="text-[10px] text-faint font-medium">{settings.headings.letterSpacing ?? 0}px</span>
+                            <span className="text-xs text-faint font-medium">{settings.headings.letterSpacing ?? 0}px</span>
                         </div>
                         <TickSlider
                             value={settings.headings.letterSpacing ?? 0}
@@ -3194,7 +3197,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.headingLineHeight")}</label>
-                            <span className="text-[10px] text-faint font-medium">{(settings.headings.lineHeight ?? 1.15).toFixed(2)}</span>
+                            <span className="text-xs text-faint font-medium">{(settings.headings.lineHeight ?? 1.15).toFixed(2)}</span>
                         </div>
                         <TickSlider
                             value={settings.headings.lineHeight ?? 1.15}
@@ -3222,29 +3225,29 @@ export function CustomizeSidebar() {
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.top")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.headings.paddingTop ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.top")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.headings.paddingTop ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.headings.paddingTop ?? 0} onChange={(v) => handleUpdate('headings', { paddingTop: v })} min={0} max={20} step={1} ticks={5} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.bottom")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.headings.paddingBottom ?? 4}px</span>
+                                    <span className="text-xs text-faint">{t("customize.bottom")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.headings.paddingBottom ?? 4}px</span>
                                 </div>
                                 <TickSlider value={settings.headings.paddingBottom ?? 4} onChange={(v) => handleUpdate('headings', { paddingBottom: v })} min={0} max={20} step={1} ticks={5} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.left")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.headings.paddingLeft ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.left")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.headings.paddingLeft ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.headings.paddingLeft ?? 0} onChange={(v) => handleUpdate('headings', { paddingLeft: v })} min={0} max={20} step={1} ticks={5} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.right")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.headings.paddingRight ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.right")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.headings.paddingRight ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.headings.paddingRight ?? 0} onChange={(v) => handleUpdate('headings', { paddingRight: v })} min={0} max={20} step={1} ticks={5} />
                             </div>
@@ -3257,29 +3260,29 @@ export function CustomizeSidebar() {
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.top")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.headings.marginTop ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.top")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.headings.marginTop ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.headings.marginTop ?? 0} onChange={(v) => handleUpdate('headings', { marginTop: v })} min={0} max={32} step={1} ticks={9} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.bottom")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.headings.marginBottom ?? 12}px</span>
+                                    <span className="text-xs text-faint">{t("customize.bottom")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.headings.marginBottom ?? 12}px</span>
                                 </div>
                                 <TickSlider value={settings.headings.marginBottom ?? 12} onChange={(v) => handleUpdate('headings', { marginBottom: v })} min={0} max={32} step={1} ticks={9} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.left")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.headings.marginLeft ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.left")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.headings.marginLeft ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.headings.marginLeft ?? 0} onChange={(v) => handleUpdate('headings', { marginLeft: v })} min={0} max={32} step={1} ticks={9} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.right")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.headings.marginRight ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.right")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.headings.marginRight ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.headings.marginRight ?? 0} onChange={(v) => handleUpdate('headings', { marginRight: v })} min={0} max={32} step={1} ticks={9} />
                             </div>
@@ -3293,7 +3296,7 @@ export function CustomizeSidebar() {
                             <button
                                 type="button"
                                 onClick={() => handleUpdate('headings', { borderColor: "" })}
-                                className={`text-[10px] px-2 py-1 rounded-lg border transition-colors ${!settings.headings.borderColor ? "bg-edge border-accent text-strong" : "bg-surface-1 border-edge text-faint hover:text-strong"}`}
+                                className={`text-xs px-2 py-1 rounded-lg border transition-colors ${!settings.headings.borderColor ? "bg-edge border-accent text-strong" : "bg-surface-1 border-edge text-faint hover:text-strong"}`}
                             >
                                 {t("customize.inheritAccent")}
                             </button>
@@ -3317,7 +3320,7 @@ export function CustomizeSidebar() {
                             <button
                                 type="button"
                                 onClick={() => handleUpdate('headings', { backgroundColor: "" })}
-                                className={`text-[10px] px-2 py-1 rounded-lg border transition-colors ${!settings.headings.backgroundColor ? "bg-edge border-accent text-strong" : "bg-surface-1 border-edge text-faint hover:text-strong"}`}
+                                className={`text-xs px-2 py-1 rounded-lg border transition-colors ${!settings.headings.backgroundColor ? "bg-edge border-accent text-strong" : "bg-surface-1 border-edge text-faint hover:text-strong"}`}
                             >
                                 {t("customize.transparent")}
                             </button>
@@ -3392,7 +3395,7 @@ export function CustomizeSidebar() {
                                             </div>
                                         </div>
                                     </div>
-                                    <span className="text-[10px] leading-tight">{t(preset.labelKey)}</span>
+                                    <span className="text-xs leading-tight">{t(preset.labelKey)}</span>
                                 </button>
                             );
                         })}
@@ -3419,29 +3422,29 @@ export function CustomizeSidebar() {
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.top")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.contentStyle.paddingTop ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.top")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.contentStyle.paddingTop ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.contentStyle.paddingTop ?? 0} onChange={(v) => handleUpdate("contentStyle" as any, { paddingTop: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.bottom")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.contentStyle.paddingBottom ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.bottom")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.contentStyle.paddingBottom ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.contentStyle.paddingBottom ?? 0} onChange={(v) => handleUpdate("contentStyle" as any, { paddingBottom: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.left")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.contentStyle.paddingLeft ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.left")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.contentStyle.paddingLeft ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.contentStyle.paddingLeft ?? 0} onChange={(v) => handleUpdate("contentStyle" as any, { paddingLeft: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.right")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.contentStyle.paddingRight ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.right")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.contentStyle.paddingRight ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.contentStyle.paddingRight ?? 0} onChange={(v) => handleUpdate("contentStyle" as any, { paddingRight: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
@@ -3453,29 +3456,29 @@ export function CustomizeSidebar() {
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.top")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.contentStyle.marginTop ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.top")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.contentStyle.marginTop ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.contentStyle.marginTop ?? 0} onChange={(v) => handleUpdate("contentStyle" as any, { marginTop: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.bottom")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.contentStyle.marginBottom ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.bottom")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.contentStyle.marginBottom ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.contentStyle.marginBottom ?? 0} onChange={(v) => handleUpdate("contentStyle" as any, { marginBottom: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.left")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.contentStyle.marginLeft ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.left")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.contentStyle.marginLeft ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.contentStyle.marginLeft ?? 0} onChange={(v) => handleUpdate("contentStyle" as any, { marginLeft: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.right")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{settings.contentStyle.marginRight ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.right")}</span>
+                                    <span className="text-xs text-faint font-medium">{settings.contentStyle.marginRight ?? 0}px</span>
                                 </div>
                                 <TickSlider value={settings.contentStyle.marginRight ?? 0} onChange={(v) => handleUpdate("contentStyle" as any, { marginRight: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
@@ -3488,7 +3491,7 @@ export function CustomizeSidebar() {
                             <button
                                 type="button"
                                 onClick={() => handleUpdate("contentStyle" as any, { backgroundColor: "" })}
-                                className={`text-[10px] px-2 py-1 rounded-lg border transition-colors ${!settings.contentStyle.backgroundColor ? "bg-edge border-accent text-strong" : "bg-surface-1 border-edge text-faint hover:text-strong"}`}
+                                className={`text-xs px-2 py-1 rounded-lg border transition-colors ${!settings.contentStyle.backgroundColor ? "bg-edge border-accent text-strong" : "bg-surface-1 border-edge text-faint hover:text-strong"}`}
                             >
                                 {t("customize.transparent")}
                             </button>
@@ -3516,7 +3519,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.lineHeight")}</label>
-                            <span className="text-[10px] text-faint font-medium">
+                            <span className="text-xs text-faint font-medium">
                                 {`${formatDisplayNumber(settings.typography.lineHeight)}x • ${formatDisplayNumber(lineHeightPx)}px • ${formatDisplayNumber(lineHeightPt)}pt`}
                             </span>
                         </div>
@@ -3530,7 +3533,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.leftRightMargin")}</label>
-                            <span data-testid="spacing-margin-h-display" className="text-[10px] text-faint font-medium">{formatLengthWithPxFromMm(settings.spacing.marginH, settings.measurementSystem)}</span>
+                            <span data-testid="spacing-margin-h-display" className="text-xs text-faint font-medium">{formatLengthWithPxFromMm(settings.spacing.marginH, settings.measurementSystem)}</span>
                         </div>
                         <TickSlider
                             value={settings.spacing.marginH}
@@ -3542,7 +3545,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.topBottomMargin")}</label>
-                            <span className="text-[10px] text-faint font-medium">{formatLengthWithPxFromMm(settings.spacing.marginV, settings.measurementSystem)}</span>
+                            <span className="text-xs text-faint font-medium">{formatLengthWithPxFromMm(settings.spacing.marginV, settings.measurementSystem)}</span>
                         </div>
                         <TickSlider
                             value={settings.spacing.marginV}
@@ -3554,7 +3557,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.spaceBetweenEntries")}</label>
-                            <span className="text-[10px] text-faint font-medium">{formatLengthFromPx(settings.spacing.itemSpacing, settings.measurementSystem)}</span>
+                            <span className="text-xs text-faint font-medium">{formatLengthFromPx(settings.spacing.itemSpacing, settings.measurementSystem)}</span>
                         </div>
                         <TickSlider
                             value={settings.spacing.itemSpacing}
@@ -3627,7 +3630,7 @@ export function CustomizeSidebar() {
                                                     </button>
                                                 ))}
                                             </div>
-                                            <p className="text-[11px] leading-relaxed text-dim">
+                                            <p className="text-xs leading-relaxed text-dim">
                                                 {t("customize.footerPlaceholderHint")}
                                             </p>
                                         </div>
@@ -3640,7 +3643,7 @@ export function CustomizeSidebar() {
                                                     value={settings.footer?.left || ""}
                                                     onFocus={() => setActiveFooterField("left")}
                                                     onChange={(e) => handleUpdate("footer", { left: e.target.value })}
-                                                    className="w-full resize-none bg-surface-1 border border-edge rounded-2xl px-4 py-3 text-sm text-strong focus:outline-none focus:border-accent transition-colors placeholder:text-strong/20"
+                                                    className={fieldClass("resize-none")}
                                                     placeholder={t("common.example", { example: "{{name}}" })}
                                                 />
                                             </div>
@@ -3652,7 +3655,7 @@ export function CustomizeSidebar() {
                                                     value={settings.footer?.middle || ""}
                                                     onFocus={() => setActiveFooterField("middle")}
                                                     onChange={(e) => handleUpdate("footer", { middle: e.target.value })}
-                                                    className="w-full resize-none bg-surface-1 border border-edge rounded-2xl px-4 py-3 text-sm text-strong focus:outline-none focus:border-accent transition-colors placeholder:text-strong/20"
+                                                    className={fieldClass("resize-none")}
                                                     placeholder={t("common.example", { example: "{{email}}" })}
                                                 />
                                             </div>
@@ -3664,7 +3667,7 @@ export function CustomizeSidebar() {
                                                     value={settings.footer?.right || ""}
                                                     onFocus={() => setActiveFooterField("right")}
                                                     onChange={(e) => handleUpdate("footer", { right: e.target.value })}
-                                                    className="w-full resize-none bg-surface-1 border border-edge rounded-2xl px-4 py-3 text-sm text-strong focus:outline-none focus:border-accent transition-colors placeholder:text-strong/20"
+                                                    className={fieldClass("resize-none")}
                                                     placeholder={t("common.example", { example: "{{page}} / {{pages}}" })}
                                                 />
                                             </div>
@@ -3672,7 +3675,7 @@ export function CustomizeSidebar() {
                                             <div>
                                                 <div className="flex justify-between items-center mb-2">
                                                     <label className="text-xs font-semibold text-strong/90">{t("customize.footerHeight")}</label>
-                                                    <span className="text-[10px] text-faint font-medium">
+                                                    <span className="text-xs text-faint font-medium">
                                                         {t("customize.footerLines", { count: settings.footer?.heightLines || 1 })}
                                                     </span>
                                                 </div>
@@ -3766,7 +3769,7 @@ export function CustomizeSidebar() {
                                     <div className="w-full h-6 flex items-center justify-center px-2">
                                         {preset.preview}
                                     </div>
-                                    <span className="text-[11px] font-medium">{t(preset.labelKey)}</span>
+                                    <span className="text-xs font-medium">{t(preset.labelKey)}</span>
                                 </button>
                             ))}
                         </div>
@@ -3778,23 +3781,23 @@ export function CustomizeSidebar() {
                             <div className="flex justify-between items-end mb-3">
                                 <label className="text-xs font-semibold text-strong/90">{t("customize.columnProportions")}</label>
                                 {settings.entryLayout.layout === "threeCol" ? (
-                                    <button
+                                    <Button
                                         type="button"
                                         onClick={() => handleUpdate('entryLayout' as any, { leftWidth: 17, middleWidth: 66, rightWidth: 17 })}
-                                        className="text-[10px] font-medium text-faint hover:text-accent transition-colors flex items-center gap-1 bg-surface-1 hover:bg-edge border border-edge px-2 py-0.5 rounded-md"
+                                        variant="secondary" size="xs"
                                     >
                                         <RotateCcw className="w-3 h-3" />
                                         {t("customize.resetColumnProportions")}
-                                    </button>
+                                    </Button>
                                 ) : (
-                                    <button
+                                    <Button
                                         type="button"
                                         onClick={() => handleUpdate('entryLayout' as any, { leftWidth: settings.entryLayout.layout === "contentRight" ? 25 : 75 })}
-                                        className="text-[10px] font-medium text-faint hover:text-accent transition-colors flex items-center gap-1 bg-surface-1 hover:bg-edge border border-edge px-2 py-0.5 rounded-md"
+                                        variant="secondary" size="xs"
                                     >
                                         <RotateCcw className="w-3 h-3" />
                                         {t("customize.resetDefault")}
-                                    </button>
+                                    </Button>
                                 )}
                             </div>
                             
@@ -3810,15 +3813,15 @@ export function CustomizeSidebar() {
                                             rightWidth: r
                                         })}
                                     />
-                                    <div className="flex justify-between text-[10px] items-center px-1">
+                                    <div className="flex justify-between text-xs items-center px-1">
                                         <span className="text-strong/70 w-8 text-left">{settings.entryLayout.leftWidth}%</span>
-                                        <span className="text-accent font-bold w-8 text-center">{settings.entryLayout.middleWidth}%</span>
+                                        <span className="text-accent font-semibold w-8 text-center">{settings.entryLayout.middleWidth}%</span>
                                         <span className="text-strong/70 w-8 text-right">{settings.entryLayout.rightWidth}%</span>
                                     </div>
                                 </div>
                             ) : (
                                 <div>
-                                    <div className="flex justify-between text-[10px] mb-2 px-1">
+                                    <div className="flex justify-between text-xs mb-2 px-1">
                                         <span className="text-strong/70">{settings.entryLayout.leftWidth}%</span>
                                         <span className="text-strong/70">{100 - settings.entryLayout.leftWidth}%</span>
                                     </div>
@@ -3836,7 +3839,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.titleFontSize")}</label>
-                            <span className="text-[10px] text-faint font-medium">{settings.entryLayout.titleFontSize}pt</span>
+                            <span className="text-xs text-faint font-medium">{settings.entryLayout.titleFontSize}pt</span>
                         </div>
                         <TickSlider
                             value={settings.entryLayout.titleFontSize}
@@ -3849,7 +3852,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.subtitleFontSize")}</label>
-                            <span className="text-[10px] text-faint font-medium">{settings.entryLayout.subtitleFontSize}pt</span>
+                            <span className="text-xs text-faint font-medium">{settings.entryLayout.subtitleFontSize}pt</span>
                         </div>
                         <TickSlider
                             value={settings.entryLayout.subtitleFontSize}
@@ -3929,7 +3932,7 @@ export function CustomizeSidebar() {
                                             : "bg-surface-1 border-edge text-faint hover:text-strong hover:border-faint"
                                     }`}
                                 >
-                                    <span className="font-serif font-bold opacity-70">{opt.icon}</span>
+                                    <span className="font-serif font-semibold opacity-70">{opt.icon}</span>
                                     {t(opt.labelKey)}
                                 </button>
                             ))}
@@ -4021,15 +4024,15 @@ export function CustomizeSidebar() {
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <div className="flex justify-between items-end mb-1.5">
-                                <label className="text-[10px] text-faint">{t("customize.repoBadgeBgOpacity")}</label>
-                                <span className="text-[10px] text-faint font-medium">{Math.round((settings as any).repoBadge.backgroundOpacity * 100)}%</span>
+                                <label className="text-xs text-faint">{t("customize.repoBadgeBgOpacity")}</label>
+                                <span className="text-xs text-faint font-medium">{Math.round((settings as any).repoBadge.backgroundOpacity * 100)}%</span>
                             </div>
                             <TickSlider value={(settings as any).repoBadge.backgroundOpacity} onChange={(v) => handleUpdate('repoBadge' as any, { backgroundOpacity: v })} min={0} max={1} step={0.05} ticks={6} />
                         </div>
                         <div>
                             <div className="flex justify-between items-end mb-1.5">
-                                <label className="text-[10px] text-faint">{t("customize.repoBadgeBorderOpacity")}</label>
-                                <span className="text-[10px] text-faint font-medium">{Math.round((settings as any).repoBadge.borderOpacity * 100)}%</span>
+                                <label className="text-xs text-faint">{t("customize.repoBadgeBorderOpacity")}</label>
+                                <span className="text-xs text-faint font-medium">{Math.round((settings as any).repoBadge.borderOpacity * 100)}%</span>
                             </div>
                             <TickSlider value={(settings as any).repoBadge.borderOpacity} onChange={(v) => handleUpdate('repoBadge' as any, { borderOpacity: v })} min={0} max={1} step={0.05} ticks={6} />
                         </div>
@@ -4049,15 +4052,15 @@ export function CustomizeSidebar() {
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <div className="flex justify-between items-end mb-1.5">
-                                    <label className="text-[10px] text-faint">{t("customize.fontSize")}</label>
-                                    <span className="text-[10px] text-faint font-medium">{(settings as any).repoBadge.fontSize}pt</span>
+                                    <label className="text-xs text-faint">{t("customize.fontSize")}</label>
+                                    <span className="text-xs text-faint font-medium">{(settings as any).repoBadge.fontSize}pt</span>
                                 </div>
                                 <TickSlider value={(settings as any).repoBadge.fontSize} onChange={(v) => handleUpdate('repoBadge' as any, { fontSize: v })} min={6} max={14} step={0.5} ticks={9} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1.5">
-                                    <label className="text-[10px] text-faint">{t("customize.letterSpacing")}</label>
-                                    <span className="text-[10px] text-faint font-medium">{(settings as any).repoBadge.letterSpacing.toFixed(2)}em</span>
+                                    <label className="text-xs text-faint">{t("customize.letterSpacing")}</label>
+                                    <span className="text-xs text-faint font-medium">{(settings as any).repoBadge.letterSpacing.toFixed(2)}em</span>
                                 </div>
                                 <TickSlider value={(settings as any).repoBadge.letterSpacing} onChange={(v) => handleUpdate('repoBadge' as any, { letterSpacing: v })} min={-0.05} max={0.3} step={0.01} ticks={8} />
                             </div>
@@ -4083,8 +4086,8 @@ export function CustomizeSidebar() {
                         />
                         <div>
                             <div className="flex justify-between items-end mb-1.5">
-                                <label className="text-[10px] text-faint">{t("customize.repoBadgeIconSize")}</label>
-                                <span className="text-[10px] text-faint font-medium">{(settings as any).repoBadge.iconSize.toFixed(2)}em</span>
+                                <label className="text-xs text-faint">{t("customize.repoBadgeIconSize")}</label>
+                                <span className="text-xs text-faint font-medium">{(settings as any).repoBadge.iconSize.toFixed(2)}em</span>
                             </div>
                             <TickSlider value={(settings as any).repoBadge.iconSize} onChange={(v) => handleUpdate('repoBadge' as any, { iconSize: v })} min={0.5} max={1.5} step={0.05} ticks={11} />
                         </div>
@@ -4096,29 +4099,29 @@ export function CustomizeSidebar() {
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <div className="flex justify-between items-end mb-1.5">
-                                    <label className="text-[10px] text-faint">{t("customize.repoBadgePaddingX")}</label>
-                                    <span className="text-[10px] text-faint font-medium">{(settings as any).repoBadge.paddingX}px</span>
+                                    <label className="text-xs text-faint">{t("customize.repoBadgePaddingX")}</label>
+                                    <span className="text-xs text-faint font-medium">{(settings as any).repoBadge.paddingX}px</span>
                                 </div>
                                 <TickSlider value={(settings as any).repoBadge.paddingX} onChange={(v) => handleUpdate('repoBadge' as any, { paddingX: v })} min={0} max={20} step={1} ticks={6} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1.5">
-                                    <label className="text-[10px] text-faint">{t("customize.repoBadgePaddingY")}</label>
-                                    <span className="text-[10px] text-faint font-medium">{(settings as any).repoBadge.paddingY}px</span>
+                                    <label className="text-xs text-faint">{t("customize.repoBadgePaddingY")}</label>
+                                    <span className="text-xs text-faint font-medium">{(settings as any).repoBadge.paddingY}px</span>
                                 </div>
                                 <TickSlider value={(settings as any).repoBadge.paddingY} onChange={(v) => handleUpdate('repoBadge' as any, { paddingY: v })} min={0} max={12} step={1} ticks={7} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1.5">
-                                    <label className="text-[10px] text-faint">{t("customize.repoBadgeGap")}</label>
-                                    <span className="text-[10px] text-faint font-medium">{(settings as any).repoBadge.gap}px</span>
+                                    <label className="text-xs text-faint">{t("customize.repoBadgeGap")}</label>
+                                    <span className="text-xs text-faint font-medium">{(settings as any).repoBadge.gap}px</span>
                                 </div>
                                 <TickSlider value={(settings as any).repoBadge.gap} onChange={(v) => handleUpdate('repoBadge' as any, { gap: v })} min={0} max={20} step={1} ticks={6} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1.5">
-                                    <label className="text-[10px] text-faint">{t("customize.repoBadgeMargin")}</label>
-                                    <span className="text-[10px] text-faint font-medium">{(settings as any).repoBadge.marginTop}px</span>
+                                    <label className="text-xs text-faint">{t("customize.repoBadgeMargin")}</label>
+                                    <span className="text-xs text-faint font-medium">{(settings as any).repoBadge.marginTop}px</span>
                                 </div>
                                 <TickSlider value={(settings as any).repoBadge.marginTop} onChange={(v) => handleUpdate('repoBadge' as any, { marginTop: v, marginBottom: v })} min={0} max={16} step={1} ticks={5} />
                             </div>
@@ -4208,7 +4211,7 @@ export function CustomizeSidebar() {
                                 <div>
                                     <div className="flex justify-between items-end mb-2">
                                         <label className="text-xs font-semibold text-strong/90">{t("customize.languagesColumnGap")}</label>
-                                        <span className="text-[10px] text-faint font-medium">{settings.languagesSection.columnGap}px</span>
+                                        <span className="text-xs text-faint font-medium">{settings.languagesSection.columnGap}px</span>
                                     </div>
                                     <TickSlider
                                         value={settings.languagesSection.columnGap}
@@ -4229,7 +4232,7 @@ export function CustomizeSidebar() {
                                     <div>
                                         <div className="flex justify-between items-end mb-2">
                                             <label className="text-xs font-semibold text-strong/90">{t("customize.languagesItemSpacing")}</label>
-                                            <span className="text-[10px] text-faint font-medium">{settings.languagesSection.itemSpacing}px</span>
+                                            <span className="text-xs text-faint font-medium">{settings.languagesSection.itemSpacing}px</span>
                                         </div>
                                         <TickSlider
                                             value={settings.languagesSection.itemSpacing}
@@ -4246,8 +4249,8 @@ export function CustomizeSidebar() {
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <div className="flex justify-between items-end mb-1.5">
-                                    <label className="text-[10px] text-faint">{t("customize.languagesTablePaddingX")}</label>
-                                    <span className="text-[10px] text-faint font-medium">{settings.languagesSection.tableCellPaddingX}px</span>
+                                    <label className="text-xs text-faint">{t("customize.languagesTablePaddingX")}</label>
+                                    <span className="text-xs text-faint font-medium">{settings.languagesSection.tableCellPaddingX}px</span>
                                 </div>
                                 <TickSlider
                                     value={settings.languagesSection.tableCellPaddingX}
@@ -4257,8 +4260,8 @@ export function CustomizeSidebar() {
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1.5">
-                                    <label className="text-[10px] text-faint">{t("customize.languagesTablePaddingY")}</label>
-                                    <span className="text-[10px] text-faint font-medium">{settings.languagesSection.tableCellPaddingY}px</span>
+                                    <label className="text-xs text-faint">{t("customize.languagesTablePaddingY")}</label>
+                                    <span className="text-xs text-faint font-medium">{settings.languagesSection.tableCellPaddingY}px</span>
                                 </div>
                                 <TickSlider
                                     value={settings.languagesSection.tableCellPaddingY}
@@ -4296,7 +4299,7 @@ export function CustomizeSidebar() {
                             <div>
                                 <div className="flex justify-between items-end mb-2">
                                     <label className="text-xs font-semibold text-strong/90">{t("customize.languagesFluencySize")}</label>
-                                    <span className="text-[10px] text-faint font-medium">{settings.languagesSection.fluencySize.toFixed(2)}em</span>
+                                    <span className="text-xs text-faint font-medium">{settings.languagesSection.fluencySize.toFixed(2)}em</span>
                                 </div>
                                 <TickSlider
                                     value={settings.languagesSection.fluencySize}
@@ -4518,7 +4521,7 @@ export function CustomizeSidebar() {
                         <div className={`w-12 h-12 rounded-full border-2 flex items-center justify-center ${settings.colors.variant === 'basic' ? 'border-accent bg-accent/10' : 'border-edge bg-surface-1'}`}>
                             <Circle className={`w-6 h-6 ${settings.colors.variant === 'basic' ? 'text-accent' : 'text-faint'}`} />
                         </div>
-                        <span className="text-[10px] uppercase font-semibold tracking-wider text-faint">{t("customize.basic")}</span>
+                        <span className="text-xs font-semibold text-faint">{t("customize.basic")}</span>
                     </button>
                     <button
                         onClick={() => { handleUpdate('colors', { variant: 'advanced' }); setSubColorTab('multi'); }}
@@ -4530,14 +4533,14 @@ export function CustomizeSidebar() {
                             </div>
                             <div className="h-1/2 w-full" style={{ backgroundColor: settings.colors.accent }} />
                         </div>
-                        <span className="text-[10px] uppercase font-semibold tracking-wider text-faint">{t("customize.advanced")}</span>
+                        <span className="text-xs font-semibold text-faint">{t("customize.advanced")}</span>
                     </button>
                     <button
                         onClick={() => handleUpdate('colors', { variant: 'border' })}
                         className={`flex flex-col items-center gap-2 transition-opacity ${settings.colors.variant === 'border' ? 'opacity-100' : 'opacity-50 hover:opacity-80'}`}
                     >
                         <div className={`w-12 h-12 rounded-full border-[6px] ${settings.colors.variant === 'border' ? 'border-accent bg-transparent' : 'border-faint bg-transparent'}`} />
-                        <span className="text-[10px] uppercase font-semibold tracking-wider text-faint">{t("customize.border")}</span>
+                        <span className="text-xs font-semibold text-faint">{t("customize.border")}</span>
                     </button>
                 </div>
 
@@ -4554,7 +4557,7 @@ export function CustomizeSidebar() {
                                 </div>
                                 <div className="flex-1" style={{ backgroundColor: settings.colors.accent }} />
                             </div>
-                            <span className="text-[10px] font-medium text-faint">{t("customize.palette")}</span>
+                            <span className="text-xs font-medium text-faint">{t("customize.palette")}</span>
                         </button>
                         <button
                             onClick={() => setSubColorTab('image')}
@@ -4563,7 +4566,7 @@ export function CustomizeSidebar() {
                             <div className={`w-full h-8 rounded-md flex items-center justify-center border bg-surface-1 ${subColorTab === 'image' ? 'border-accent' : 'border-edge'}`}>
                                 <ImageIcon className="w-4 h-4 text-faint" />
                             </div>
-                            <span className="text-[10px] font-medium text-faint">{t("customize.image")}</span>
+                            <span className="text-xs font-medium text-faint">{t("customize.image")}</span>
                         </button>
                     </div>
 
@@ -4572,7 +4575,7 @@ export function CustomizeSidebar() {
                             <div className="space-y-4">
                                 <div className="rounded-2xl border border-edge bg-surface-1 p-4">
                                     <div className="text-xs font-semibold text-strong/90 mb-1">{t("customize.advancedPalette")}</div>
-                                    <div className="text-[11px] text-faint leading-relaxed">
+                                    <div className="text-xs text-faint leading-relaxed">
                                         {t("customize.advancedPaletteDesc")}
                                     </div>
                                 </div>
@@ -4612,7 +4615,7 @@ export function CustomizeSidebar() {
                                     className="w-3.5 h-3.5 rounded-full border border-strong/10 shrink-0"
                                     style={{ backgroundColor: settings.colors.accent }}
                                 />
-                                <span className="text-[10px] uppercase tracking-[0.18em] text-faint font-medium truncate">
+                                <span className="text-xs text-faint font-medium truncate">
                                     {settings.colors.accent.toUpperCase()}
                                 </span>
                             </div>
@@ -4630,13 +4633,13 @@ export function CustomizeSidebar() {
                                 <button
                                     key={swatch}
                                     onClick={() => handleUpdate('colors', { accent: swatch })}
-                                    className={`w-8 h-8 rounded-full transition-transform hover:scale-110 shadow-sm ${settings.colors.accent.toLowerCase() === swatch.toLowerCase() ? 'ring-2 ring-strong ring-offset-2 ring-offset-surface-4' : ''}`}
+                                    className={`w-8 h-8 rounded-full shadow-sm ${settings.colors.accent.toLowerCase() === swatch.toLowerCase() ? 'ring-2 ring-strong ring-offset-2 ring-offset-surface-4' : ''}`}
                                     style={{ backgroundColor: swatch }}
                                 />
                             ))}
 
                             <div
-                                className={`relative w-8 h-8 rounded-full cursor-pointer hover:scale-110 transition-transform flex items-center justify-center overflow-hidden shadow-sm ${accentMatchesPreset ? '' : 'ring-2 ring-strong ring-offset-2 ring-offset-surface-4'}`}
+                                className={`relative w-8 h-8 rounded-full cursor-pointer flex items-center justify-center overflow-hidden shadow-sm ${accentMatchesPreset ? '' : 'ring-2 ring-strong ring-offset-2 ring-offset-surface-4'}`}
                                 style={{ background: 'conic-gradient(from 0deg, red, yellow, lime, aqua, blue, magenta, red)' }}
                             >
                                 <div
@@ -4710,7 +4713,7 @@ export function CustomizeSidebar() {
                                 />
                             </div>
                         )}
-                        <p className="text-[11px] text-faint mt-2 leading-snug">{t("customize.skillLogoColorHint")}</p>
+                        <p className="text-xs text-faint mt-2 leading-snug">{t("customize.skillLogoColorHint")}</p>
                     </div>
                 </div>
             </CustomizeSectionCard>
@@ -4739,7 +4742,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.linkIconSize")}</label>
-                            <span className="text-[10px] text-faint font-medium">{`${settings.linkIcon.size.toFixed(2)}em`}</span>
+                            <span className="text-xs text-faint font-medium">{`${settings.linkIcon.size.toFixed(2)}em`}</span>
                         </div>
                         <TickSlider
                             value={settings.linkIcon.size}
@@ -4788,7 +4791,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.headerIconSize")}</label>
-                            <span className="text-[10px] text-faint font-medium">{`${settings.headerIcon.size.toFixed(2)}em`}</span>
+                            <span className="text-xs text-faint font-medium">{`${settings.headerIcon.size.toFixed(2)}em`}</span>
                         </div>
                         <TickSlider
                             value={settings.headerIcon.size}
@@ -4821,7 +4824,7 @@ export function CustomizeSidebar() {
                 <div className="space-y-6">
                     {/* Columns Selector */}
                     <div>
-                        <label className="text-xs font-medium text-faint mb-3 block">{t("customize.columns")}</label>
+                        <Label className="mb-3 block">{t("customize.columns")}</Label>
                         <div className="grid grid-cols-3 gap-3">
                             <button
                                 onClick={() => handleUpdate('layout', { columns: "one" })}
@@ -4884,7 +4887,7 @@ export function CustomizeSidebar() {
                                             type="button"
                                             onClick={() => handleUpdate('layout', { leftColumnWidth: 50 })}
                                             disabled={settings.layout.leftColumnWidth === 50}
-                                            className="text-[11px] font-medium text-accent hover:text-strong disabled:opacity-40 disabled:hover:text-accent transition-colors"
+                                            className="text-xs font-medium text-accent hover:text-strong disabled:opacity-40 disabled:hover:text-accent transition-colors"
                                         >
                                             {t("customize.resetTo5050")}
                                         </button>
@@ -4907,8 +4910,8 @@ export function CustomizeSidebar() {
 
                     {/* Change Section Layout */}
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.documentFlow")}</label>
-                        <p className="text-[11px] text-faint mb-3">
+                        <Label className="mb-1.5 block">{t("customize.documentFlow")}</Label>
+                        <p className="text-xs text-faint mb-3">
                             {t("customize.documentFlowDesc")}
                         </p>
                         <DraggableSectionList
@@ -4980,8 +4983,8 @@ export function CustomizeSidebar() {
                                 >
                                     <PersonalDetailsPresetPreview layout={preset.layout} detailsLayout={preset.detailsLayout} />
                                     <div className="space-y-0.5">
-                                        <div className="text-[10px] font-semibold text-current">{t(preset.labelKey)}</div>
-                                        <div className="text-[9px] text-current/70">{t(`customize.${preset.alignment}`)}</div>
+                                        <div className="text-xs font-semibold text-current">{t(preset.labelKey)}</div>
+                                        <div className="text-xs text-current/70">{t(`customize.${preset.alignment}`)}</div>
                                     </div>
                                 </button>
                             );
@@ -4994,8 +4997,8 @@ export function CustomizeSidebar() {
                                 detailsLayout={settings.personalDetails.detailsLayout}
                             />
                             <div className="space-y-0.5">
-                                <div className="text-[10px] font-semibold text-current">{t("customize.custom")}</div>
-                                <div className="text-[9px] text-current/70">
+                                <div className="text-xs font-semibold text-current">{t("customize.custom")}</div>
+                                <div className="text-xs text-current/70">
                                     {`${t(`customize.${settings.personalDetails.layout}`)} • ${t(getPersonalDetailsDetailsLabelKey(settings.personalDetails.detailsLayout))} • ${t(`customize.${settings.personalDetails.alignment}`)}`}
                                 </div>
                             </div>
@@ -5005,7 +5008,7 @@ export function CustomizeSidebar() {
 
                 <div className="space-y-5">
                     <div>
-                        <label className="text-xs font-medium text-faint mb-3 block">{t("customize.profileLayout")}</label>
+                        <Label className="mb-3 block">{t("customize.profileLayout")}</Label>
                         <div className="grid grid-cols-3 gap-3">
                             {([
                                 { value: "imageLeft", labelKey: "customize.imageLeft", icon: AlignLeft },
@@ -5030,7 +5033,7 @@ export function CustomizeSidebar() {
                     </div>
 
                     <div>
-                        <label className="text-xs font-medium text-faint mb-3 block">{t("customize.detailsLayout")}</label>
+                        <Label className="mb-3 block">{t("customize.detailsLayout")}</Label>
                         <div className="grid grid-cols-3 gap-3">
                             {([
                                 { value: "rows", labelKey: "customize.detailsRows", icon: AlignLeft },
@@ -5055,7 +5058,7 @@ export function CustomizeSidebar() {
                     </div>
 
                     <div>
-                        <label className="text-xs font-medium text-faint mb-1.5 block">{t("customize.contentAlignment")}</label>
+                        <Label className="mb-1.5 block">{t("customize.contentAlignment")}</Label>
                         <AlignmentPicker
                             value={settings.personalDetails.alignment}
                             onChange={(alignment) => handleUpdate("personalDetails", { alignment })}
@@ -5084,29 +5087,29 @@ export function CustomizeSidebar() {
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
                                     <div className="flex justify-between items-end mb-1">
-                                        <span className="text-[10px] text-faint">{t("customize.top")}</span>
-                                        <span className="text-[10px] text-faint font-medium">{settings.personalDetails.paddingTop ?? 0}px</span>
+                                        <span className="text-xs text-faint">{t("customize.top")}</span>
+                                        <span className="text-xs text-faint font-medium">{settings.personalDetails.paddingTop ?? 0}px</span>
                                     </div>
                                     <TickSlider value={settings.personalDetails.paddingTop ?? 0} onChange={(v) => handleUpdate("personalDetails", { paddingTop: v })} min={0} max={24} step={1} ticks={7} />
                                 </div>
                                 <div>
                                     <div className="flex justify-between items-end mb-1">
-                                        <span className="text-[10px] text-faint">{t("customize.bottom")}</span>
-                                        <span className="text-[10px] text-faint font-medium">{settings.personalDetails.paddingBottom ?? 0}px</span>
+                                        <span className="text-xs text-faint">{t("customize.bottom")}</span>
+                                        <span className="text-xs text-faint font-medium">{settings.personalDetails.paddingBottom ?? 0}px</span>
                                     </div>
                                     <TickSlider value={settings.personalDetails.paddingBottom ?? 0} onChange={(v) => handleUpdate("personalDetails", { paddingBottom: v })} min={0} max={24} step={1} ticks={7} />
                                 </div>
                                 <div>
                                     <div className="flex justify-between items-end mb-1">
-                                        <span className="text-[10px] text-faint">{t("customize.left")}</span>
-                                        <span className="text-[10px] text-faint font-medium">{settings.personalDetails.paddingLeft ?? 0}px</span>
+                                        <span className="text-xs text-faint">{t("customize.left")}</span>
+                                        <span className="text-xs text-faint font-medium">{settings.personalDetails.paddingLeft ?? 0}px</span>
                                     </div>
                                     <TickSlider value={settings.personalDetails.paddingLeft ?? 0} onChange={(v) => handleUpdate("personalDetails", { paddingLeft: v })} min={0} max={24} step={1} ticks={7} />
                                 </div>
                                 <div>
                                     <div className="flex justify-between items-end mb-1">
-                                        <span className="text-[10px] text-faint">{t("customize.right")}</span>
-                                        <span className="text-[10px] text-faint font-medium">{settings.personalDetails.paddingRight ?? 0}px</span>
+                                        <span className="text-xs text-faint">{t("customize.right")}</span>
+                                        <span className="text-xs text-faint font-medium">{settings.personalDetails.paddingRight ?? 0}px</span>
                                     </div>
                                     <TickSlider value={settings.personalDetails.paddingRight ?? 0} onChange={(v) => handleUpdate("personalDetails", { paddingRight: v })} min={0} max={24} step={1} ticks={7} />
                                 </div>
@@ -5118,29 +5121,29 @@ export function CustomizeSidebar() {
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
                                     <div className="flex justify-between items-end mb-1">
-                                        <span className="text-[10px] text-faint">{t("customize.top")}</span>
-                                        <span className="text-[10px] text-faint font-medium">{settings.personalDetails.marginTop ?? 0}px</span>
+                                        <span className="text-xs text-faint">{t("customize.top")}</span>
+                                        <span className="text-xs text-faint font-medium">{settings.personalDetails.marginTop ?? 0}px</span>
                                     </div>
                                     <TickSlider value={settings.personalDetails.marginTop ?? 0} onChange={(v) => handleUpdate("personalDetails", { marginTop: v })} min={0} max={24} step={1} ticks={7} />
                                 </div>
                                 <div>
                                     <div className="flex justify-between items-end mb-1">
-                                        <span className="text-[10px] text-faint">{t("customize.bottom")}</span>
-                                        <span className="text-[10px] text-faint font-medium">{settings.personalDetails.marginBottom ?? 0}px</span>
+                                        <span className="text-xs text-faint">{t("customize.bottom")}</span>
+                                        <span className="text-xs text-faint font-medium">{settings.personalDetails.marginBottom ?? 0}px</span>
                                     </div>
                                     <TickSlider value={settings.personalDetails.marginBottom ?? 0} onChange={(v) => handleUpdate("personalDetails", { marginBottom: v })} min={0} max={24} step={1} ticks={7} />
                                 </div>
                                 <div>
                                     <div className="flex justify-between items-end mb-1">
-                                        <span className="text-[10px] text-faint">{t("customize.left")}</span>
-                                        <span className="text-[10px] text-faint font-medium">{settings.personalDetails.marginLeft ?? 0}px</span>
+                                        <span className="text-xs text-faint">{t("customize.left")}</span>
+                                        <span className="text-xs text-faint font-medium">{settings.personalDetails.marginLeft ?? 0}px</span>
                                     </div>
                                     <TickSlider value={settings.personalDetails.marginLeft ?? 0} onChange={(v) => handleUpdate("personalDetails", { marginLeft: v })} min={0} max={24} step={1} ticks={7} />
                                 </div>
                                 <div>
                                     <div className="flex justify-between items-end mb-1">
-                                        <span className="text-[10px] text-faint">{t("customize.right")}</span>
-                                        <span className="text-[10px] text-faint font-medium">{settings.personalDetails.marginRight ?? 0}px</span>
+                                        <span className="text-xs text-faint">{t("customize.right")}</span>
+                                        <span className="text-xs text-faint font-medium">{settings.personalDetails.marginRight ?? 0}px</span>
                                     </div>
                                     <TickSlider value={settings.personalDetails.marginRight ?? 0} onChange={(v) => handleUpdate("personalDetails", { marginRight: v })} min={0} max={24} step={1} ticks={7} />
                                 </div>
@@ -5189,7 +5192,7 @@ export function CustomizeSidebar() {
                                                 handlePersonalPhotoBorderUpdate({ radius: shape.radius });
                                             }
                                         }}
-                                        className={`flex flex-col items-center gap-2 rounded-xl border p-2 text-[10px] transition-colors ${active ? "border-accent bg-edge text-strong" : "border-edge bg-surface-1 text-faint hover:border-faint hover:text-strong"}`}
+                                        className={`flex flex-col items-center gap-2 rounded-xl border p-2 text-xs transition-colors ${active ? "border-accent bg-edge text-strong" : "border-edge bg-surface-1 text-faint hover:border-faint hover:text-strong"}`}
                                     >
                                         <span
                                             className="block h-8 w-8 border-2 border-current bg-surface-4"
@@ -5204,20 +5207,20 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex justify-between items-end mb-2">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.photoSize")}</label>
-                            <span className="text-[10px] text-faint font-medium">{`${personalPhotoSettings.width}px x ${personalPhotoSettings.height}px`}</span>
+                            <span className="text-xs text-faint font-medium">{`${personalPhotoSettings.width}px x ${personalPhotoSettings.height}px`}</span>
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.width")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.width}px</span>
+                                    <span className="text-xs text-faint">{t("customize.width")}</span>
+                                    <span className="text-xs text-faint font-medium">{personalPhotoSettings.width}px</span>
                                 </div>
                                 <TickSlider value={personalPhotoSettings.width} onChange={(v) => handlePersonalPhotoUpdate({ width: v })} min={48} max={220} step={2} ticks={9} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.height")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.height}px</span>
+                                    <span className="text-xs text-faint">{t("customize.height")}</span>
+                                    <span className="text-xs text-faint font-medium">{personalPhotoSettings.height}px</span>
                                 </div>
                                 <TickSlider value={personalPhotoSettings.height} onChange={(v) => handlePersonalPhotoUpdate({ height: v })} min={48} max={220} step={2} ticks={9} />
                             </div>
@@ -5236,7 +5239,7 @@ export function CustomizeSidebar() {
                     <div>
                         <div className="flex items-center justify-between gap-3 mb-3">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.photoFilters")}</label>
-                            <span className="text-[10px] text-faint font-medium">
+                            <span className="text-xs text-faint font-medium">
                                 {t(activePersonalPhotoFilterPresetKey ? PERSONAL_PHOTO_FILTER_PRESETS.find((preset) => preset.key === activePersonalPhotoFilterPresetKey)?.labelKey || "customize.custom" : "customize.custom")}
                             </span>
                         </div>
@@ -5260,7 +5263,7 @@ export function CustomizeSidebar() {
                                                 <div className="absolute top-2 left-1/2 h-4 w-4 -translate-x-1/2 rounded-full bg-black/20" />
                                             </div>
                                         </div>
-                                        <span className="text-[10px] leading-tight">{t(preset.labelKey)}</span>
+                                        <span className="text-xs leading-tight">{t(preset.labelKey)}</span>
                                     </button>
                                 );
                             })}
@@ -5277,7 +5280,7 @@ export function CustomizeSidebar() {
                                         <div className="absolute top-2 left-1/2 h-4 w-4 -translate-x-1/2 rounded-full bg-black/20" />
                                     </div>
                                 </div>
-                                <span className="text-[10px] leading-tight">{t("customize.custom")}</span>
+                                <span className="text-xs leading-tight">{t("customize.custom")}</span>
                             </div>
                         </div>
                     </div>
@@ -5285,50 +5288,50 @@ export function CustomizeSidebar() {
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <div className="flex justify-between items-end mb-1">
-                                <span className="text-[10px] text-faint">{t("customize.photoFilterBrightness")}</span>
-                                <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.filter.brightness}%</span>
+                                <span className="text-xs text-faint">{t("customize.photoFilterBrightness")}</span>
+                                <span className="text-xs text-faint font-medium">{personalPhotoSettings.filter.brightness}%</span>
                             </div>
                             <TickSlider value={personalPhotoSettings.filter.brightness} onChange={(v) => handlePersonalPhotoFilterUpdate({ brightness: v, preset: "custom" })} min={50} max={150} step={1} ticks={11} />
                         </div>
                         <div>
                             <div className="flex justify-between items-end mb-1">
-                                <span className="text-[10px] text-faint">{t("customize.photoFilterContrast")}</span>
-                                <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.filter.contrast}%</span>
+                                <span className="text-xs text-faint">{t("customize.photoFilterContrast")}</span>
+                                <span className="text-xs text-faint font-medium">{personalPhotoSettings.filter.contrast}%</span>
                             </div>
                             <TickSlider value={personalPhotoSettings.filter.contrast} onChange={(v) => handlePersonalPhotoFilterUpdate({ contrast: v, preset: "custom" })} min={50} max={160} step={1} ticks={12} />
                         </div>
                         <div>
                             <div className="flex justify-between items-end mb-1">
-                                <span className="text-[10px] text-faint">{t("customize.photoFilterSaturate")}</span>
-                                <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.filter.saturate}%</span>
+                                <span className="text-xs text-faint">{t("customize.photoFilterSaturate")}</span>
+                                <span className="text-xs text-faint font-medium">{personalPhotoSettings.filter.saturate}%</span>
                             </div>
                             <TickSlider value={personalPhotoSettings.filter.saturate} onChange={(v) => handlePersonalPhotoFilterUpdate({ saturate: v, preset: "custom" })} min={0} max={180} step={1} ticks={10} />
                         </div>
                         <div>
                             <div className="flex justify-between items-end mb-1">
-                                <span className="text-[10px] text-faint">{t("customize.photoFilterHue")}</span>
-                                <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.filter.hueRotate}deg</span>
+                                <span className="text-xs text-faint">{t("customize.photoFilterHue")}</span>
+                                <span className="text-xs text-faint font-medium">{personalPhotoSettings.filter.hueRotate}deg</span>
                             </div>
                             <TickSlider value={personalPhotoSettings.filter.hueRotate} onChange={(v) => handlePersonalPhotoFilterUpdate({ hueRotate: v, preset: "custom" })} min={-180} max={180} step={5} ticks={9} />
                         </div>
                         <div>
                             <div className="flex justify-between items-end mb-1">
-                                <span className="text-[10px] text-faint">{t("customize.photoFilterGrayscale")}</span>
-                                <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.filter.grayscale}%</span>
+                                <span className="text-xs text-faint">{t("customize.photoFilterGrayscale")}</span>
+                                <span className="text-xs text-faint font-medium">{personalPhotoSettings.filter.grayscale}%</span>
                             </div>
                             <TickSlider value={personalPhotoSettings.filter.grayscale} onChange={(v) => handlePersonalPhotoFilterUpdate({ grayscale: v, preset: "custom" })} min={0} max={100} step={1} ticks={11} />
                         </div>
                         <div>
                             <div className="flex justify-between items-end mb-1">
-                                <span className="text-[10px] text-faint">{t("customize.photoFilterSepia")}</span>
-                                <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.filter.sepia}%</span>
+                                <span className="text-xs text-faint">{t("customize.photoFilterSepia")}</span>
+                                <span className="text-xs text-faint font-medium">{personalPhotoSettings.filter.sepia}%</span>
                             </div>
                             <TickSlider value={personalPhotoSettings.filter.sepia} onChange={(v) => handlePersonalPhotoFilterUpdate({ sepia: v, preset: "custom" })} min={0} max={100} step={1} ticks={11} />
                         </div>
                         <div className="col-span-2">
                             <div className="flex justify-between items-end mb-1">
-                                <span className="text-[10px] text-faint">{t("customize.photoFilterBlur")}</span>
-                                <span className="text-[10px] text-faint font-medium">{`${formatDisplayNumber(personalPhotoSettings.filter.blur, 1)}px`}</span>
+                                <span className="text-xs text-faint">{t("customize.photoFilterBlur")}</span>
+                                <span className="text-xs text-faint font-medium">{`${formatDisplayNumber(personalPhotoSettings.filter.blur, 1)}px`}</span>
                             </div>
                             <TickSlider value={personalPhotoSettings.filter.blur} onChange={(v) => handlePersonalPhotoFilterUpdate({ blur: v, preset: "custom" })} min={0} max={4} step={0.1} ticks={9} />
                         </div>
@@ -5339,29 +5342,29 @@ export function CustomizeSidebar() {
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.top")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.paddingTop ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.top")}</span>
+                                    <span className="text-xs text-faint font-medium">{personalPhotoSettings.paddingTop ?? 0}px</span>
                                 </div>
                                 <TickSlider value={personalPhotoSettings.paddingTop ?? 0} onChange={(v) => handlePersonalPhotoUpdate({ paddingTop: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.bottom")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.paddingBottom ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.bottom")}</span>
+                                    <span className="text-xs text-faint font-medium">{personalPhotoSettings.paddingBottom ?? 0}px</span>
                                 </div>
                                 <TickSlider value={personalPhotoSettings.paddingBottom ?? 0} onChange={(v) => handlePersonalPhotoUpdate({ paddingBottom: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.left")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.paddingLeft ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.left")}</span>
+                                    <span className="text-xs text-faint font-medium">{personalPhotoSettings.paddingLeft ?? 0}px</span>
                                 </div>
                                 <TickSlider value={personalPhotoSettings.paddingLeft ?? 0} onChange={(v) => handlePersonalPhotoUpdate({ paddingLeft: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.right")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.paddingRight ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.right")}</span>
+                                    <span className="text-xs text-faint font-medium">{personalPhotoSettings.paddingRight ?? 0}px</span>
                                 </div>
                                 <TickSlider value={personalPhotoSettings.paddingRight ?? 0} onChange={(v) => handlePersonalPhotoUpdate({ paddingRight: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
@@ -5373,29 +5376,29 @@ export function CustomizeSidebar() {
                         <div className="grid grid-cols-2 gap-3">
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.top")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.marginTop ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.top")}</span>
+                                    <span className="text-xs text-faint font-medium">{personalPhotoSettings.marginTop ?? 0}px</span>
                                 </div>
                                 <TickSlider value={personalPhotoSettings.marginTop ?? 0} onChange={(v) => handlePersonalPhotoUpdate({ marginTop: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.bottom")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.marginBottom ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.bottom")}</span>
+                                    <span className="text-xs text-faint font-medium">{personalPhotoSettings.marginBottom ?? 0}px</span>
                                 </div>
                                 <TickSlider value={personalPhotoSettings.marginBottom ?? 0} onChange={(v) => handlePersonalPhotoUpdate({ marginBottom: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.left")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.marginLeft ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.left")}</span>
+                                    <span className="text-xs text-faint font-medium">{personalPhotoSettings.marginLeft ?? 0}px</span>
                                 </div>
                                 <TickSlider value={personalPhotoSettings.marginLeft ?? 0} onChange={(v) => handlePersonalPhotoUpdate({ marginLeft: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
                             <div>
                                 <div className="flex justify-between items-end mb-1">
-                                    <span className="text-[10px] text-faint">{t("customize.right")}</span>
-                                    <span className="text-[10px] text-faint font-medium">{personalPhotoSettings.marginRight ?? 0}px</span>
+                                    <span className="text-xs text-faint">{t("customize.right")}</span>
+                                    <span className="text-xs text-faint font-medium">{personalPhotoSettings.marginRight ?? 0}px</span>
                                 </div>
                                 <TickSlider value={personalPhotoSettings.marginRight ?? 0} onChange={(v) => handlePersonalPhotoUpdate({ marginRight: v })} min={0} max={24} step={1} ticks={7} />
                             </div>
@@ -5484,7 +5487,7 @@ export function CustomizeSidebar() {
                     <div className="rounded-2xl border border-edge bg-surface-1 p-4 space-y-3">
                         <div className="flex items-center justify-between gap-3">
                             <label className="text-xs font-semibold text-strong/90">{t("customize.designLayers")}</label>
-                            <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-faint">
+                            <span className="text-xs font-medium text-faint">
                                 {t("customize.designPageShort", { page: activeDesignPage + 1 })}
                             </span>
                         </div>
@@ -5506,11 +5509,11 @@ export function CustomizeSidebar() {
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="min-w-0">
                                                     <div className="text-xs font-semibold truncate">{getDesignElementSummary(element, t)}</div>
-                                                    <div className="mt-1 text-[10px] uppercase tracking-[0.16em] text-current/60">
+                                                    <div className="mt-1 text-xs text-current/60">
                                                         {t(getDesignTypeLabelKey(element.type))}
                                                     </div>
                                                 </div>
-                                                <span className="rounded-lg border border-current/10 px-2 py-1 text-[10px] font-medium text-current/70">
+                                                <span className="rounded-lg border border-current/10 px-2 py-1 text-xs font-medium text-current/70">
                                                     {getDesignLayer(element) === "behind" ? `${t("customize.designBehind")} · ` : ""}z{element.zIndex}
                                                 </span>
                                             </div>
@@ -5535,20 +5538,20 @@ export function CustomizeSidebar() {
                             <label className="text-xs font-semibold text-strong/90">{t("customize.designInspector")}</label>
                             {selectedDesignElement ? (
                                 <div className="flex items-center gap-2">
-                                    <button
+                                    <Button
                                         type="button"
                                         onClick={() => duplicateDesignElement(selectedDesignElement.id)}
-                                        className="rounded-lg border border-edge px-2.5 py-1.5 text-[10px] font-medium text-bright hover:border-faint hover:text-strong transition-colors"
+                                        variant="secondary" size="sm"
                                     >
                                         {t("customize.designDuplicate")}
-                                    </button>
+                                    </Button>
                                     <button
                                         type="button"
                                         onClick={() => {
                                             removeDesignElement(selectedDesignElement.id);
                                             clearDesignSelection();
                                         }}
-                                        className="rounded-lg border border-danger-tint px-2.5 py-1.5 text-[10px] font-medium text-danger-soft hover:border-danger hover:text-strong transition-colors"
+                                        className="rounded-lg border border-danger-tint px-2.5 py-1.5 text-xs font-medium text-danger-soft hover:border-danger hover:text-strong transition-colors"
                                     >
                                         {t("customize.designDelete")}
                                     </button>

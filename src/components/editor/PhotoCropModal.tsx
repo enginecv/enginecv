@@ -5,6 +5,7 @@ import Cropper, { type Area, type Point } from "react-easy-crop";
 import type { Resume } from "@/lib/schema";
 import { Check, RotateCcw, X } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
 
 type PhotoEditState = Resume["basics"]["photoEdit"];
 
@@ -182,14 +183,14 @@ export function PhotoCropModal({
                         <h3 className="text-lg font-semibold text-strong">{t("photoCrop.title")}</h3>
                         <p className="text-sm text-faint">{t("photoCrop.description")}</p>
                     </div>
-                    <button
+                    <Button
                         type="button"
                         onClick={onClose}
-                        className="w-10 h-10 rounded-xl border border-edge text-faint hover:text-strong hover:border-faint transition-colors flex items-center justify-center"
+                        variant="secondary" size="icon"
                         title={t("photoCrop.close")}
                     >
                         <X className="w-4 h-4" />
-                    </button>
+                    </Button>
                 </div>
 
                 <div className="p-6 space-y-6">
@@ -244,31 +245,31 @@ export function PhotoCropModal({
                 </div>
 
                 <div className="px-6 py-5 border-t border-edge bg-surface-3 flex items-center justify-between gap-3">
-                    <button
+                    <Button
                         type="button"
                         onClick={handleReset}
-                        className="h-11 px-4 rounded-xl border border-edge text-faint hover:text-strong hover:border-faint transition-colors flex items-center gap-2"
+                        variant="secondary" size="lg"
                     >
                         <RotateCcw className="w-4 h-4" />
                         {t("photoCrop.reset")}
-                    </button>
+                    </Button>
                     <div className="flex items-center gap-3">
-                        <button
+                        <Button
                             type="button"
                             onClick={onClose}
-                            className="h-11 px-4 rounded-xl border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
+                            variant="secondary" size="lg"
                         >
                             {t("photoCrop.cancel")}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                             type="button"
                             onClick={handleApply}
                             disabled={!croppedAreaPixels || isSaving}
-                            className="h-11 px-4 rounded-xl bg-accent text-surface-1 font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+                            size="lg"
                         >
                             <Check className="w-4 h-4" />
                             {isSaving ? t("photoCrop.saving") : t("photoCrop.apply")}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </div>

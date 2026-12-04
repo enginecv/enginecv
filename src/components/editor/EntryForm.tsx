@@ -11,6 +11,8 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { useResumeStore } from "@/lib/store";
 import { GetTipsLink } from "./GetTipsLink";
 import { MarkdownField } from "./MarkdownField";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 export type EntryConfig = {
     titleLabel: string;
@@ -116,9 +118,9 @@ export function EntryForm({
                     >
                         {item.hidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
-                    <button type="button" onClick={() => setShowDeleteConfirm(true)} aria-label={t("editor.deleteEntryAction")} title={t("editor.deleteEntryAction")} className="w-8 h-8 rounded-lg bg-surface-4 border border-edge text-faint hover:text-danger transition-colors flex items-center justify-center shadow-sm">
+                    <Button type="button" onClick={() => setShowDeleteConfirm(true)} aria-label={t("editor.deleteEntryAction")} title={t("editor.deleteEntryAction")} variant="secondary" size="icon-sm" className="hover:text-danger">
                         <Trash2 className="w-4 h-4" />
-                    </button>
+                    </Button>
                 </div>
             </div>
 
@@ -224,7 +226,7 @@ export function EntryForm({
 
             {/* Markdown Description Editor */}
             <div className="space-y-2">
-                <label id={descriptionLabelId} className="text-[11px] font-medium text-faint uppercase tracking-wider">{config.descriptionLabel || t("editor.description")}</label>
+                <Label id={descriptionLabelId}>{config.descriptionLabel || t("editor.description")}</Label>
                 <MarkdownField
                     value={item[config.descriptionKey] || ""}
                     onChange={(value) => onChange({ ...item, [config.descriptionKey]: value })}

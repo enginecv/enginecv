@@ -26,7 +26,7 @@ export function LegalPage({
             <main className="px-6 pb-20 pt-28">
                 <div className="mx-auto max-w-4xl">
                     <header className="border-b border-edge pb-8">
-                        <p className="text-sm font-medium uppercase tracking-[0.24em] text-faint">
+                        <p className="text-sm font-medium text-faint">
                             {eyebrow}
                         </p>
                         <h1 className="mt-4 text-4xl font-semibold tracking-tight text-strong sm:text-5xl">

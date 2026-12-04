@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "@/lib/i18n";
 import { CountryDropdown } from "@/components/ui/country-dropdown";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 export type DocumentEntry = { country: string; number: string };
 
@@ -91,9 +93,9 @@ export function MultiDocumentInput({
     return (
         <div className={cn("space-y-2", className)}>
             {label && (
-                <label className="text-[11px] font-medium text-faint uppercase tracking-wider block">
+                <Label className="block">
                     {label}
-                </label>
+                </Label>
             )}
             <div className="space-y-2">
                 {entries.map((entry, index) => (
@@ -110,14 +112,14 @@ export function MultiDocumentInput({
                                     multiple={false}
                                 />
                             </div>
-                            <button
+                            <Button
                                 type="button"
                                 onClick={() => removeEntry(index)}
                                 aria-label={t("input.removeDocument")}
-                                className="text-faint hover:text-danger transition-colors p-1.5 rounded-md hover:bg-surface-4 shrink-0"
+                                variant="ghost" size="icon-xs" className="hover:text-danger"
                             >
                                 <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            </Button>
                         </div>
                         <Input
                             value={entry.number}
@@ -128,14 +130,14 @@ export function MultiDocumentInput({
                     </div>
                 ))}
             </div>
-            <button
+            <Button
                 type="button"
                 onClick={addEntry}
-                className="inline-flex items-center gap-1.5 text-xs text-dim hover:text-strong transition-colors px-2 py-1 rounded-md hover:bg-surface-4"
+                variant="ghost" size="xs"
             >
                 <Plus className="w-3.5 h-3.5" />
                 {addLabel}
-            </button>
+            </Button>
         </div>
     );
 }
@@ -178,9 +180,9 @@ export function PassportIdInput({
     return (
         <div className={cn("space-y-2", className)}>
             {label && (
-                <label className="text-[11px] font-medium text-faint uppercase tracking-wider block">
+                <Label className="block">
                     {label}
-                </label>
+                </Label>
             )}
             <div className="space-y-2">
                 <CountryDropdown

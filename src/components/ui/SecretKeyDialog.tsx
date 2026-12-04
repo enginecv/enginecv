@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, KeyRound, X } from "lucide-react";
+import { AlertTriangle, KeyRound } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
+import { Dialog, DialogClose } from "./dialog";
 import { PasswordField } from "./PasswordField";
+import { Button } from "@/components/ui/button";
 
 interface SecretKeyDialogProps {
     open: boolean;
@@ -41,38 +42,13 @@ export function SecretKeyDialog({
     const resolvedInputLabel = inputLabel ?? t("secretKey.inputLabel");
     const resolvedPlaceholder = placeholder ?? t("secretKey.placeholder");
 
-    useEffect(() => {
-        if (!open) {
-            return;
-        }
-
-        const handleEsc = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                onCancel();
-            }
-        };
-
-        const { overflow } = document.body.style;
-        document.body.style.overflow = "hidden";
-        document.addEventListener("keydown", handleEsc);
-
-        return () => {
-            document.body.style.overflow = overflow;
-            document.removeEventListener("keydown", handleEsc);
-        };
-    }, [open, onCancel]);
-
     if (!open || typeof document === "undefined") {
         return null;
     }
 
     return createPortal(
-        <div className="fixed inset-0 z-[220] flex items-center justify-center">
-            <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onCancel} />
-            <div className="relative bg-surface-4 border border-edge rounded-[1rem] p-8 max-w-md w-full mx-4 shadow-2xl">
-                <button onClick={onCancel} className="absolute top-4 right-4 text-faint hover:text-strong transition-colors">
-                    <X className="w-5 h-5" />
-                </button>
+        <Dialog onClose={onCancel} layer={220} aria-label={title} className="max-w-md p-6 sm:p-8">
+                <DialogClose onClick={onCancel} />
 
                 <div className="flex items-center gap-3 mb-4">
                     <div className="p-2 rounded-xl bg-accent/10 text-accent">
@@ -84,7 +60,7 @@ export function SecretKeyDialog({
                 <p className="text-faint text-sm leading-relaxed">{description}</p>
 
                 {warning && (
-                    <div className="mt-5 rounded-xl border border-yellow-500/20 bg-yellow-500/10 px-4 py-4">
+                    <div className="mt-5 rounded-xl border border-warning/20 bg-warning/10 px-4 py-4">
                         <div className="flex items-start gap-3">
                             <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" />
                             <p className="text-xs text-bright leading-relaxed">{warning}</p>
@@ -111,30 +87,28 @@ export function SecretKeyDialog({
                 </div>
 
                 {error && (
-                    <div className="mt-4 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-danger-soft">
+                    <div className="mt-4 rounded-xl border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger-soft">
                         {error}
                     </div>
                 )}
 
                 <div className="mt-6 flex gap-3 justify-end">
-                    <button
+                    <Button
                         type="button"
                         onClick={onCancel}
-                        className="px-5 py-2.5 rounded-xl text-sm font-medium text-faint hover:text-strong hover:bg-edge transition-colors"
+                        variant="ghost"
                     >
                         {t("dashboard.cancel")}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
                         onClick={onConfirm}
                         disabled={confirmDisabled}
-                        className="px-5 py-2.5 rounded-xl text-sm font-medium bg-accent hover:bg-accent-soft text-surface-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {confirmLabel}
-                    </button>
+                    </Button>
                 </div>
-            </div>
-        </div>,
+        </Dialog>,
         document.body
     );
 }

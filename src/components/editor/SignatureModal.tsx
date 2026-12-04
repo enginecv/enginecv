@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, PenLine, Upload, Trash2, X } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
 
 interface SignatureModalProps {
     isOpen: boolean;
@@ -113,14 +114,14 @@ export function SignatureModal({ isOpen, onClose, onSave }: SignatureModalProps)
             <div className="w-full max-w-2xl rounded-[1.25rem] border border-edge bg-surface-4 shadow-2xl overflow-hidden">
                 <div className="flex items-center justify-between px-6 py-5 border-b border-edge">
                     <h3 className="text-lg font-semibold text-strong">{t("signature.title")}</h3>
-                    <button
+                    <Button
                         type="button"
                         onClick={onClose}
-                        className="w-10 h-10 rounded-xl border border-edge text-faint hover:text-strong hover:border-faint transition-colors flex items-center justify-center"
+                        variant="secondary" size="icon"
                         title={t("signature.close")}
                     >
                         <X className="w-4 h-4" />
-                    </button>
+                    </Button>
                 </div>
 
                 <div className="p-6 space-y-5">
@@ -169,23 +170,23 @@ export function SignatureModal({ isOpen, onClose, onSave }: SignatureModalProps)
                 </div>
 
                 <div className="px-6 py-5 border-t border-edge bg-surface-3 flex items-center justify-between gap-3">
-                    <button
+                    <Button
                         type="button"
                         onClick={handleClear}
-                        className="h-11 px-4 rounded-xl border border-edge text-faint hover:text-strong hover:border-faint transition-colors flex items-center gap-2"
+                        variant="secondary" size="lg"
                     >
                         <Trash2 className="w-4 h-4" />
                         {t("signature.clear")}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
                         onClick={handleSave}
                         disabled={!canSave}
-                        className="h-11 px-5 rounded-xl bg-accent text-surface-1 font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+                        size="lg"
                     >
                         <Check className="w-4 h-4" />
                         {t("signature.save")}
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>,

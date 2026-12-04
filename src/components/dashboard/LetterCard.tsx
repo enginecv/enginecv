@@ -40,8 +40,8 @@ export function LetterCard({ letter, onOpen, actions, needsCv = false }: { lette
                 <div className="flex items-start justify-between gap-3">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-1 text-faint" aria-hidden="true"><Mail className="h-4 w-4" /></span>
                     <span className="flex flex-wrap justify-end gap-1.5">
-                        {needsCv && <span className="rounded-md bg-danger/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-danger" data-testid="letter-needs-cv">{t("dashboard.letters.needsCv")}</span>}
-                        <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${letter.status === "draft" ? "bg-surface-1 text-mid" : "bg-accent/15 text-accent"}`} data-testid="letter-status">
+                        {needsCv && <span className="rounded-md bg-danger/15 px-2 py-0.5 text-xs font-semibold text-danger" data-testid="letter-needs-cv">{t("dashboard.letters.needsCv")}</span>}
+                        <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${letter.status === "draft" ? "bg-surface-1 text-mid" : "bg-accent/15 text-accent"}`} data-testid="letter-status">
                             {t(`letters.status.${letter.status}`)}
                         </span>
                     </span>

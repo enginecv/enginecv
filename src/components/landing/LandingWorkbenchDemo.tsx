@@ -411,7 +411,7 @@ export function LandingWorkbenchDemo() {
 
             <div className="mx-auto mt-2 flex max-w-5xl flex-col gap-5 px-5 sm:flex-row sm:items-end sm:justify-between sm:px-8">
                 <div className="min-w-0 text-center sm:text-left">
-                    <p className="font-[family-name:var(--font-geist-mono)] text-[10px] uppercase tracking-[0.14em] text-faint">
+                    <p className="font-[family-name:var(--font-geist-mono)] text-[10px] text-faint">
                         {t("nav.templates")}
                     </p>
                     <h2 className="mt-1 text-xl font-semibold tracking-tight text-strong">{name}</h2>

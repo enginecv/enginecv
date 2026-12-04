@@ -3,7 +3,6 @@
 import { templateDisplayMeta } from "@/lib/templates/template-display";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { urlAfterDashboardTabSelect } from "@/lib/dashboard-tab-url";
 import { isTerminalStage } from "@/lib/jobs/schema";
 import { useTrackerUsageNote } from "@/components/jobs/useTrackerUsage";
@@ -16,7 +15,7 @@ import {
 import { exportTemplateToJson, importTemplateFromJsonText } from "@/lib/templates/template-io";
 import { templateDocumentSchema, type TemplateDocument } from "@/lib/templates/template-schema";
 import { getBuiltinTemplates } from "@/lib/templates/enginecv-templates";
-import { useEffect, useId, useState, useRef, useCallback, useMemo, Suspense, type ReactNode } from "react";
+import { useEffect, useState, useRef, useCallback, useMemo, Suspense, type ReactNode } from "react";
 import { createId } from "@/lib/id";
 import { duplicateResume } from "@/lib/resume-operations";
 import Image from "next/image";
@@ -49,6 +48,7 @@ import { copyLettersToCv, createLetterRecord, deleteCvWithLetters, importDataExp
 import type { DataExportExtras } from "@/lib/import/staging/types";
 import { CreateModal } from "@/components/dashboard/CreateModal";
 import { StartPanel } from "@/components/dashboard/StartPanel";
+import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { DensityToggle, PageSizeSelect, Pager, SortSelect, ToolbarPreferences, type GridDensity } from "@/components/dashboard/ListControls";
 import { DASHBOARD_SORTS, paginate, sortDashboardItems, type DashboardPageSize, type DashboardSort } from "@/lib/dashboard-list";
 import dynamic from "next/dynamic";
@@ -76,6 +76,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useClientPreferencesStore } from "@/lib/preferences/store";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type DashboardTab = "resumes" | "letters" | "jobs" | "templates";
 
@@ -122,19 +125,19 @@ function TemplateOverviewSection({
         <section data-testid={testId} aria-label={title}>
             <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-strong">
                 {title}
-                <span className="rounded-md bg-surface-1 px-1.5 py-0.5 text-[11px] font-semibold text-mid">{total}</span>
+                <span className="rounded-md bg-surface-1 px-1.5 py-0.5 text-xs font-semibold text-mid">{total}</span>
             </h2>
             {children}
             {total > 0 && (
                 <div className="mt-5 flex justify-center">
-                    <button
+                    <Button
                         type="button"
                         onClick={onSeeAll}
                         data-testid={`${testId}-see-all`}
-                        className="rounded-xl border border-edge px-4 py-2 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong"
+                        variant="secondary"
                     >
                         {t("dashboard.seeAllTemplates", { count: total })}
-                    </button>
+                    </Button>
                 </div>
             )}
         </section>
@@ -194,13 +197,13 @@ function TemplateFilterMenu({
                     className={`${TOOLBAR_BUTTON_CLASS} ${className ?? ""}`}
                 >
                     <ListFilter className="h-4 w-4" aria-hidden="true" />
-                    <span className="rounded-md bg-surface-1 px-1.5 py-0.5 text-[10px] font-semibold text-mid">
+                    <span className="rounded-md bg-surface-1 px-1.5 py-0.5 text-xs font-semibold text-mid">
                         {active.count}
                     </span>
                 </button>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-56 p-1.5">
-                <p className="px-2 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-faint">
+                <p className="px-2 pb-1.5 pt-1 text-xs font-semibold text-faint">
                     {t("dashboard.templateFilterShow")}
                 </p>
                 {options.map((option) => {
@@ -215,8 +218,8 @@ function TemplateFilterMenu({
                             }}
                             className={`flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm transition-colors ${
                                 isActive
-                                    ? "bg-surface-4 text-strong"
-                                    : "text-mid hover:bg-surface-4/70 hover:text-strong"
+                                    ? "bg-edge/60 text-strong"
+                                    : "text-mid hover:bg-edge/60 hover:text-strong"
                             }`}
                         >
                             <span className="flex items-center gap-2">
@@ -227,7 +230,7 @@ function TemplateFilterMenu({
                                 )}
                                 {option.label}
                             </span>
-                            <span className="rounded-md bg-surface-1 px-1.5 py-0.5 text-[10px] font-semibold text-mid">
+                            <span className="rounded-md bg-surface-1 px-1.5 py-0.5 text-xs font-semibold text-mid">
                                 {option.count}
                             </span>
                         </button>
@@ -235,89 +238,6 @@ function TemplateFilterMenu({
                 })}
             </PopoverContent>
         </Popover>
-    );
-}
-
-// ---------------------------------------------
-// Confirmation Modal
-// ---------------------------------------------
-
-function ConfirmModal({
-    open,
-    title,
-    description,
-    confirmLabel,
-    onConfirm,
-    onCancel,
-    destructive,
-}: {
-    open: boolean;
-    title: string;
-    description: string;
-    confirmLabel: string;
-    onConfirm: () => void;
-    onCancel: () => void;
-    destructive?: boolean;
-}) {
-    const { t } = useTranslation();
-    const titleId = useId();
-    const dialogRef = useDialogFocus<HTMLDivElement>(open, onCancel);
-
-    if (!open) return null;
-
-    return (
-        <div
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-4"
-            onClick={(event) => {
-                if (event.target === event.currentTarget) {
-                    onCancel();
-                }
-            }}
-        >
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby={titleId}
-                className="relative w-full max-w-md rounded-[1rem] border border-edge bg-surface-4 p-6 shadow-2xl sm:p-8"
-            >
-                <button type="button" onClick={onCancel} aria-label={t("common.close")} className="absolute top-4 right-4 text-faint hover:text-strong transition-colors">
-                    <X className="w-5 h-5" aria-hidden="true" />
-                </button>
-
-                <div className="flex items-center gap-3 mb-4">
-                    {destructive && (
-                        <div className="p-2 rounded-xl bg-red-500/10 text-danger">
-                            <AlertTriangle className="w-5 h-5" />
-                        </div>
-                    )}
-                    <h2 id={titleId} className="text-lg font-semibold text-strong">{title}</h2>
-                </div>
-
-                <p className="text-faint text-sm mb-8 leading-relaxed">{description}</p>
-
-                <div className="flex gap-3 justify-end">
-                    <button
-                        type="button"
-                        onClick={onCancel}
-                        className="px-5 py-2.5 rounded-xl text-sm font-medium text-faint hover:text-strong hover:bg-edge transition-colors"
-                    >
-                        {t("dashboard.cancel")}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={onConfirm}
-                        className={`px-5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                            destructive
-                                ? "bg-red-500 hover:bg-red-600 text-white"
-                                : "bg-accent hover:bg-accent-soft text-surface-2"
-                        }`}
-                    >
-                        {confirmLabel}
-                    </button>
-                </div>
-            </div>
-        </div>
     );
 }
 
@@ -504,17 +424,17 @@ function ResumeCard({
             onOpen={onOpen}
             docId={resume.id}
             meta={letterCount > 0 ? (
-                <button
+                <Button
                     type="button"
                     onClick={onShowLetters}
                     data-testid="dashboard-resume-letters"
                     title={t("dashboard.letterChipLabel", { count: letterCount })}
                     aria-label={t("dashboard.letterChipLabel", { count: letterCount })}
-                    className="inline-flex items-center gap-1 rounded-lg border border-edge bg-surface-1/50 px-2 py-0.5 text-[11px] font-medium text-mid transition-colors hover:border-accent/40 hover:text-accent"
+                    variant="secondary" size="xs"
                 >
                     <Mail className="h-3 w-3" aria-hidden="true" />
                     {letterCount}
-                </button>
+                </Button>
             ) : undefined}
             errorMessage={saveError}
             actions={[
@@ -528,9 +448,9 @@ function ResumeCard({
         >
             {isEditingMeta ? (
                 <div className="rounded-[0.875rem] border border-edge bg-surface-1/85 p-3.5">
-                    <label className="block text-[10px] font-medium uppercase tracking-wider text-faint">
+                    <Label className="block">
                         {t("dashboard.metaTitle")}
-                    </label>
+                    </Label>
                     <input
                         type="text"
                         value={draftTitle}
@@ -545,13 +465,13 @@ function ResumeCard({
                                 cancelEditingMeta();
                             }
                         }}
-                        className="mt-2 w-full rounded-xl border border-edge-strong bg-surface-3 px-3 py-2 text-sm font-semibold text-strong outline-none transition-colors placeholder:text-faint/50 focus:border-faint"
+                        className={fieldClass("mt-2 font-semibold")}
                         placeholder={t("dashboard.metaTitlePlaceholder")}
                     />
 
-                    <label className="mt-3 block text-[10px] font-medium uppercase tracking-wider text-faint">
+                    <Label className="mt-3 block">
                         {t("dashboard.metaDescription")}
-                    </label>
+                    </Label>
                     <textarea
                         value={draftDescription}
                         onChange={(event) => setDraftDescription(event.target.value)}
@@ -566,18 +486,18 @@ function ResumeCard({
                             }
                         }}
                         rows={3}
-                        className="mt-2 w-full resize-none rounded-xl border border-edge-strong bg-surface-3 px-3 py-2 text-xs leading-relaxed text-strong outline-none transition-colors placeholder:text-faint/50 focus:border-faint"
+                        className={fieldClass("mt-2 resize-none leading-relaxed text-xs")}
                         placeholder={t("dashboard.metaDescriptionPlaceholder")}
                     />
 
-                    <label className="mt-3 block text-[10px] font-medium uppercase tracking-wider text-faint">
+                    <Label className="mt-3 block">
                         {t("dashboard.tags")}
-                    </label>
+                    </Label>
                     <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-xl border border-edge-strong bg-surface-3 px-2 py-1.5 focus-within:border-faint">
                         {draftTags.map((tag) => (
                             <span
                                 key={tag}
-                                className="inline-flex items-center gap-1 rounded-full border border-edge bg-surface-1 px-2 py-0.5 text-[11px] text-bright"
+                                className="inline-flex items-center gap-1 rounded-full border border-edge bg-surface-1 px-2 py-0.5 text-xs text-bright"
                             >
                                 {tag}
                                 <button
@@ -618,13 +538,13 @@ function ResumeCard({
                     </div>
 
                     <div className="mt-3 flex justify-end gap-2">
-                        <button
+                        <Button
                             type="button"
                             onClick={cancelEditingMeta}
-                            className="rounded-lg border border-edge bg-surface-3 px-3 py-1.5 text-xs text-faint transition-colors hover:border-faint hover:text-strong"
+                            variant="secondary" size="icon-xs"
                         >
                             <X className="h-3.5 w-3.5" />
-                        </button>
+                        </Button>
                         <button
                             type="button"
                             onClick={(event) => {
@@ -672,7 +592,7 @@ function DashboardSidebar({
                     <div className="flex items-center justify-between gap-2">
                         <Link
                             href={localizedPath("/", locale)}
-                            className="flex min-w-0 items-center rounded-lg px-2 py-1.5 transition-colors hover:bg-surface-4"
+                            className="flex min-w-0 items-center rounded-lg px-2 py-1.5 transition-colors hover:bg-edge/60"
                             onClick={() => setOpenMobile(false)}
                             aria-label="EngineCV"
                         >
@@ -753,7 +673,7 @@ function DashboardSidebar({
                         {workspacePhase === "connected" && !workspaceOtherTab && <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" data-testid="workspace-dot" />}
                         {(workspacePhase === "needs-permission" || workspaceOtherTab) && <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" data-testid="workspace-dot" />}
                     </button>
-                    {workspaceOtherTab && sidebarExpanded && <p role="status" className="px-3 text-[11px] leading-snug text-accent" data-testid="workspace-other-tab-note">{t("workspace.otherTabShort")}</p>}
+                    {workspaceOtherTab && sidebarExpanded && <p role="status" className="px-3 text-xs leading-snug text-accent" data-testid="workspace-other-tab-note">{t("workspace.otherTabShort")}</p>}
                     <Link
                         href="/your-data"
                         data-testid="dashboard-sidebar-your-data"
@@ -1427,16 +1347,16 @@ function Dashboard() {
                                 <div className={`${DASHBOARD_CONTENT_CLASS} pt-8`}>
                                 {/* Error banner */}
                                 {importError && (
-                                    <div className="mb-6 p-4 rounded-xl border border-red-500/30 bg-red-500/10 text-danger-soft text-sm flex items-start gap-3">
+                                    <div className="mb-6 p-4 rounded-xl border border-danger/30 bg-danger/10 text-danger-soft text-sm flex items-start gap-3">
                                         <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
                                         <div className="flex-1">
                                             <p>{importError}</p>
                                             {importErrorDetails && (
-                                                <details className="mt-3 rounded-lg border border-red-500/20 bg-black/20">
+                                                <details className="mt-3 rounded-lg border border-danger/20 bg-black/20">
                                                     <summary className="cursor-pointer px-3 py-2 text-xs font-medium text-danger-soft hover:text-strong">
                                                         {t("export.importErrorDetails")}
                                                     </summary>
-                                                    <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words border-t border-red-500/20 px-3 py-2 text-[11px] leading-5 text-danger-soft">
+                                                    <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words border-t border-danger/20 px-3 py-2 text-xs leading-5 text-danger-soft">
                                                         {importErrorDetails}
                                                     </pre>
                                                 </details>

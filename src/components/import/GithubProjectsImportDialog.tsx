@@ -1,6 +1,6 @@
 "use client";
 
-import { Github, Loader2, ShieldCheck, X } from "lucide-react";
+import { Github, Loader2, ShieldCheck } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "@/lib/i18n";
 import { createId } from "@/lib/id";
@@ -8,8 +8,11 @@ import { createGithubProvider, type GithubProvider } from "@/lib/import/github";
 import { appendGithubProjects, existingGithubRepoKeys, githubRepoKey, parseGithubRepoInput } from "@/lib/import/github-projects";
 import { ImportError, type NormalizedRepository } from "@/lib/import/provider";
 import type { Resume } from "@/lib/schema";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { Dialog, DialogClose } from "@/components/ui/dialog";
 import { RepoPicker } from "./RepoPicker";
+import { Button } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 interface GithubProjectsImportDialogProps {
     existingProjects: Resume["projects"];
@@ -43,9 +46,6 @@ export function GithubProjectsImportDialog({
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const [error, setError] = useState<string | null>(null);
     const busy = phase === "fetching" || phase === "adding";
-    const dialogRef = useDialogFocus<HTMLDivElement>(true, () => {
-        if (!busy) onClose();
-    });
     const existingKeys = useMemo(() => existingGithubRepoKeys(existingProjects), [existingProjects]);
 
     const describeError = (cause: unknown, subject: string) => {
@@ -113,29 +113,8 @@ export function GithubProjectsImportDialog({
     };
 
     return (
-        <div
-            className="fixed inset-0 z-[220] flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-4"
-            onClick={(event) => {
-                if (event.target === event.currentTarget && !busy) onClose();
-            }}
-        >
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="github-projects-title"
-                data-testid="github-projects-dialog"
-                className="relative flex max-h-[calc(100vh-1.5rem)] w-full max-w-2xl flex-col rounded-[1rem] border border-edge bg-surface-4 p-5 shadow-2xl sm:p-7"
-            >
-                <button
-                    type="button"
-                    onClick={onClose}
-                    disabled={busy}
-                    className="absolute right-4 top-4 text-faint transition-colors hover:text-strong disabled:opacity-40"
-                    aria-label={t("githubImport.close")}
-                >
-                    <X className="h-5 w-5" />
-                </button>
+        <Dialog onClose={busy ? undefined : onClose} layer={220} aria-labelledby="github-projects-title" data-testid="github-projects-dialog" className="flex max-h-[calc(100vh-1.5rem)] max-w-2xl flex-col p-5 sm:p-7">
+                <DialogClose onClick={onClose} disabled={busy} label={t("githubImport.close")} />
 
                 <div className="mb-4 flex shrink-0 items-start gap-3 pr-8">
                     <div className="rounded-xl bg-edge p-2.5">
@@ -155,9 +134,9 @@ export function GithubProjectsImportDialog({
                 </p>
 
                 <form onSubmit={(event) => void handleFind(event)} className="shrink-0 space-y-2">
-                    <label htmlFor="github-projects-input" className="text-[11px] font-medium uppercase tracking-wider text-faint">
+                    <Label htmlFor="github-projects-input">
                         {t("githubProjects.inputLabel")}
-                    </label>
+                    </Label>
                     <div className="flex gap-2">
                         <input
                             id="github-projects-input"
@@ -168,17 +147,17 @@ export function GithubProjectsImportDialog({
                             autoComplete="off"
                             spellCheck={false}
                             data-testid="github-projects-input"
-                            className="h-10 min-w-0 flex-1 rounded-xl border border-edge bg-surface-1 px-3 text-sm text-strong outline-none placeholder:text-faint/60 focus:border-faint"
+                            className={fieldClass("min-w-0 flex-1")}
                         />
-                        <button
+                        <Button
                             type="submit"
                             disabled={busy || !query.trim()}
                             data-testid="github-projects-find"
-                            className="flex h-10 items-center gap-2 rounded-xl border border-edge bg-surface-1 px-4 text-sm text-strong transition-colors hover:bg-edge disabled:opacity-40"
+                            variant="secondary"
                         >
                             {phase === "fetching" && <Loader2 className="h-4 w-4 animate-spin" />}
                             {t("githubProjects.find")}
-                        </button>
+                        </Button>
                     </div>
                     {error && (
                         <p role="alert" data-testid="github-projects-error" className="text-xs text-danger-soft">
@@ -210,14 +189,14 @@ export function GithubProjectsImportDialog({
                 )}
 
                 <div className="mt-5 flex shrink-0 justify-end gap-2">
-                    <button
+                    <Button
                         type="button"
                         onClick={onClose}
                         disabled={busy}
-                        className="h-10 rounded-xl border border-edge px-4 text-sm text-faint transition-colors hover:text-strong disabled:opacity-40"
+                        variant="secondary"
                     >
                         {t("githubImport.cancel")}
-                    </button>
+                    </Button>
                     <button
                         type="button"
                         onClick={() => void handleAdd()}
@@ -229,7 +208,6 @@ export function GithubProjectsImportDialog({
                         {t("githubProjects.add", { count: selected.size })}
                     </button>
                 </div>
-            </div>
-        </div>
+        </Dialog>
     );
 }

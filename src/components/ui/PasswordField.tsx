@@ -4,6 +4,7 @@ import type { InputHTMLAttributes } from "react";
 import { useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
+import { fieldClass } from "@/components/ui/input";
 
 type PasswordFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "onChange"> & {
     label?: string;
@@ -38,7 +39,7 @@ export function PasswordField({
     return (
         <label htmlFor={inputId} className={`block ${className}`}>
             {label && (
-                <span className={`block text-xs font-medium text-faint uppercase tracking-wider mb-2 ${labelClassName}`}>
+                <span className={`block text-xs font-medium text-faint mb-2 ${labelClassName}`}>
                     {label}
                 </span>
             )}
@@ -50,7 +51,7 @@ export function PasswordField({
                     type={isVisible ? "text" : "password"}
                     value={value}
                     onChange={(event) => onChange(event.target.value)}
-                    className={`w-full bg-surface-4 border border-edge rounded-xl px-4 py-3 pr-12 text-sm text-strong focus:outline-none focus:border-faint transition-colors ${inputClassName}`}
+                    className={fieldClass(`pr-12 ${inputClassName}`)}
                 />
                 <button
                     type="button"

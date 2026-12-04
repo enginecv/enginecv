@@ -34,7 +34,7 @@ export function PostHeader({
                 </Link>
                 <span aria-hidden="true">/</span>
                 {post.sponsored ? (
-                    <span className="rounded-full border border-edge bg-surface-4 px-2.5 py-1 text-xs font-medium uppercase tracking-[0.18em] text-accent">
+                    <span className="rounded-full border border-edge bg-surface-4 px-2.5 py-1 text-xs font-medium text-accent">
                         {translateBlog(locale, "sponsored")}
                     </span>
                 ) : null}
@@ -48,7 +48,7 @@ export function PostHeader({
                     {initials}
                 </div>
                 <div className="min-w-0">
-                    <p className="text-[0.65rem] font-medium uppercase tracking-[0.18em] text-faint">
+                    <p className="text-xs font-medium text-faint">
                         {translateBlog(locale, "author")}
                     </p>
                     <p className="font-medium text-bright">{post.author.name}</p>

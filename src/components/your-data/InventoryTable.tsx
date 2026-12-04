@@ -20,7 +20,7 @@ export function InventoryTable({ items, ts, locale }: { items: FoundItem[]; ts: 
         <div className="overflow-x-auto rounded-xl border border-edge bg-surface-1">
             <table className="w-full min-w-[40rem] text-left text-sm" data-testid="your-data-inventory">
                 <caption className="sr-only">{ts("yourData.table.title")}</caption>
-                <thead className="border-b border-edge text-xs uppercase tracking-wide text-faint">
+                <thead className="border-b border-edge text-xs text-faint">
                     <tr>
                         <th scope="col" className="px-4 py-3 font-medium">{ts("yourData.table.name")}</th>
                         <th scope="col" className="px-4 py-3 font-medium">{ts("yourData.table.purpose")}</th>
@@ -41,12 +41,12 @@ export function InventoryTable({ items, ts, locale }: { items: FoundItem[]; ts: 
                                     <span className="mt-1 block font-sans text-faint">{ts("yourData.table.rows", { count: item.count })}</span>
                                 )}
                                 {!item.entry && (
-                                    <span className="mt-1 inline-block rounded-full bg-warning-tint px-2 py-0.5 font-sans text-[11px] font-medium text-warning">
+                                    <span className="mt-1 inline-block rounded-full bg-warning-tint px-2 py-0.5 font-sans text-xs font-medium text-warning">
                                         {ts("yourData.table.unrecognised")}
                                     </span>
                                 )}
                                 {item.entry?.status === "legacy" && (
-                                    <span className="mt-1 inline-block rounded-full bg-surface-4 px-2 py-0.5 font-sans text-[11px] font-medium text-faint">
+                                    <span className="mt-1 inline-block rounded-full bg-surface-4 px-2 py-0.5 font-sans text-xs font-medium text-faint">
                                         {ts("yourData.table.legacy")}
                                     </span>
                                 )}
@@ -62,7 +62,7 @@ export function InventoryTable({ items, ts, locale }: { items: FoundItem[]; ts: 
                         </tr>
                         <tr>
                             <td colSpan={7} className="px-4 pb-3 pt-0" data-testid="your-data-devtools-path">
-                                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[11px] text-faint">
+                                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-faint">
                                     <span className="font-medium">{ts("yourData.table.devtools")}:</span>
                                     <ol className="flex flex-wrap items-center gap-x-1 gap-y-0.5 font-mono text-mid" aria-label={ts("yourData.table.devtools")}>
                                         {devtoolsPath(item, origin).map((step, index) => (

@@ -26,7 +26,7 @@ export function DownloadDataCard({ ts, focusOnMount = false }: { ts: StorageTran
             </div>
 
             <label className="flex items-center gap-2 text-sm text-bright">
-                <input type="checkbox" checked={protect} onChange={(event) => setProtect(event.target.checked)} className="h-4 w-4 accent-accent" />
+                <input type="checkbox" checked={protect} onChange={(event) => setProtect(event.target.checked)} className="h-4 w-4" />
                 {ts("yourData.download.protect")}
             </label>
             {protect && (

@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
-import { X } from "lucide-react";
 import { Kbd } from "@/components/ui/kbd";
 import { useTranslation } from "@/lib/i18n";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { Dialog, DialogClose } from "@/components/ui/dialog";
 
 /**
  * A single shortcut line. `keys` is a space-separated spec: every token becomes
@@ -77,7 +75,7 @@ function KeySpec({ spec }: { spec: string }) {
         <span className="flex shrink-0 flex-wrap items-center gap-1">
             {spec.split(" ").map((token, index) =>
                 token === "/" ? (
-                    <span key={index} className="px-0.5 text-[10px] text-faint">
+                    <span key={index} className="px-0.5 text-xs text-faint">
                         /
                     </span>
                 ) : (
@@ -99,22 +97,6 @@ export function ShortcutsOverlay({ open, onClose }: { open: boolean; onClose: ()
     // so this never disagrees with the server-rendered (empty) output.
     const isMac = detectIsMac();
 
-    useEffect(() => {
-        if (!open) return;
-        const handleKey = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                event.preventDefault();
-                event.stopPropagation();
-                onClose();
-            }
-        };
-        // Capture phase so Esc closes this sheet without also leaving focus mode.
-        document.addEventListener("keydown", handleKey, true);
-        return () => document.removeEventListener("keydown", handleKey, true);
-    }, [open, onClose]);
-
-    const dialogRef = useDialogFocus<HTMLDivElement>(open); // Escape is already handled by this dialog.
-
     if (!open) return null;
 
     const resolve = (row: ShortcutRow) => {
@@ -123,31 +105,13 @@ export function ShortcutsOverlay({ open, onClose }: { open: boolean; onClose: ()
     };
 
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 print:hidden">
-            <div
-                className="absolute inset-0 bg-surface-2/80 backdrop-blur-md animate-in fade-in duration-300"
-                onClick={onClose}
-            />
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="shortcuts-overlay-title"
-                className="relative glass-panel flex max-h-[85vh] w-full max-w-3xl flex-col rounded-2xl shadow-2xl animate-in zoom-in-95 fade-in slide-in-from-bottom-4 duration-300"
-            >
-                <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label={t("shortcuts.close")}
-                    className="absolute right-4 top-4 text-faint transition-all duration-200 hover:rotate-90 hover:text-strong"
-                >
-                    <X className="h-5 w-5" />
-                </button>
+        <Dialog onClose={onClose} aria-labelledby="shortcuts-overlay-title" className="flex max-h-[85vh] max-w-3xl flex-col">
+                <DialogClose onClick={onClose} label={t("shortcuts.close")} />
 
                 <div className="shrink-0 px-8 pt-8">
                     <h2
                         id="shortcuts-overlay-title"
-                        className="text-xl font-bold tracking-tight text-strong"
+                        className="text-xl font-semibold tracking-tight text-strong"
                     >
                         {t("shortcuts.title")}
                     </h2>
@@ -158,7 +122,7 @@ export function ShortcutsOverlay({ open, onClose }: { open: boolean; onClose: ()
                     <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
                         {GROUPS.map((group) => (
                             <div key={group.titleKey}>
-                                <h3 className="text-xs font-semibold uppercase tracking-[0.24em] text-dim">
+                                <h3 className="text-xs font-semibold text-dim">
                                     {t(group.titleKey)}
                                 </h3>
                                 <ul className="mt-3 space-y-2.5">
@@ -178,7 +142,6 @@ export function ShortcutsOverlay({ open, onClose }: { open: boolean; onClose: ()
                         ))}
                     </div>
                 </div>
-            </div>
-        </div>
+        </Dialog>
     );
 }
