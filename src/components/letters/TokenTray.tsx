@@ -17,7 +17,7 @@ export function TokenTray({ values, onInsert, disabled = false, standalone = fal
     const { t } = useTranslation();
     return (
         <div className="space-y-2" data-testid="letter-token-tray">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-faint">{t("letters.tokens.title")}</p>
+            <p className="text-xs font-medium text-faint">{t("letters.tokens.title")}</p>
             <p className="text-xs text-mid">{t(standalone ? "letters.tokens.standaloneHint" : "letters.tokens.hint")}</p>
             <ul className="flex flex-wrap gap-2">
                 {LETTER_TOKENS.filter((token) => !standalone || token === "name").map((token) => {

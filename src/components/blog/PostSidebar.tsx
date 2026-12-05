@@ -16,7 +16,7 @@ export function PostSidebar({ post }: { post: Pick<BlogPostMeta, "toc" | "adSlot
                 <PostTableOfContents items={post.toc} />
                 {post.adSlots.includes("sidebar-square") ? (
                     <section className="rounded-2xl bg-surface-4 p-5">
-                        <p className="text-[0.7rem] font-medium uppercase tracking-[0.24em] text-faint">
+                        <p className="text-xs font-medium text-faint">
                             {translateBlog(locale, "sidebar.sponsoredSpace")}
                         </p>
                         <div className="mt-4">

@@ -22,10 +22,10 @@ export function PrivacySection() {
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(500px,1.15fr)] lg:items-center lg:gap-20">
           <div>
-            <p className="font-[family-name:var(--font-geist-mono)] text-[11px] uppercase tracking-[0.2em] text-success">
+            <p className="font-[family-name:var(--font-geist-mono)] text-xs text-success">
               {t("landing.safety.kicker")}
             </p>
-            <h2 className="mt-5 text-4xl font-black leading-[0.98] tracking-[-0.045em] text-strong sm:text-5xl lg:text-6xl">
+            <h2 className="display-heading mt-5 text-balance text-4xl text-strong sm:text-5xl">
               {t("landing.safety.title1")}
               <span className="mt-1 block text-accent">{t("landing.safety.title2")}</span>
             </h2>
@@ -45,7 +45,7 @@ export function PrivacySection() {
 
           <div className="relative overflow-hidden rounded-[1.1rem] border border-edge-strong bg-surface-0 p-5 shadow-[0_24px_70px_rgba(0,0,0,0.22)] sm:p-7">
             <div className="flex items-center justify-between border-b border-edge pb-4">
-              <span className="font-[family-name:var(--font-geist-mono)] text-[11px] uppercase tracking-[0.16em] text-faint">
+              <span className="font-[family-name:var(--font-geist-mono)] text-[11px] text-faint">
                 {t("landing.safety.routeLabel")}
               </span>
               <span className="inline-flex items-center gap-2 text-xs text-success">
@@ -63,7 +63,7 @@ export function PrivacySection() {
             </div>
 
             <div
-              className="grid grid-cols-4 border-l border-t border-edge bg-surface-1 font-[family-name:var(--font-geist-mono)] text-[10px] uppercase tracking-wider text-faint"
+              className="grid grid-cols-4 border-l border-t border-edge bg-surface-1 font-[family-name:var(--font-geist-mono)] text-[10px] text-faint"
               data-testid="landing-export-formats"
             >
               {getExportFormatBadges().map((format) => (
@@ -113,7 +113,7 @@ function FlowNode({
     <div className={`border p-4 ${accent ? "border-accent bg-accent/10" : "border-edge bg-surface-2"}`}>
       <Icon className={`h-5 w-5 ${accent ? "text-accent" : "text-mid"}`} aria-hidden="true" />
       <p className="mt-5 text-sm font-semibold text-strong">{label}</p>
-      <p className={`mt-1 font-[family-name:var(--font-geist-mono)] text-[10px] uppercase tracking-wider ${accent ? "text-mid" : "text-faint"}`}>
+      <p className={`mt-1 font-[family-name:var(--font-geist-mono)] text-[10px] ${accent ? "text-mid" : "text-faint"}`}>
         {detail}
       </p>
     </div>

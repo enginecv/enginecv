@@ -2,11 +2,13 @@
 
 import { Loader2, X } from "lucide-react";
 import { useState } from "react";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { OptionSelect } from "@/components/ui/select";
 import { useTranslation } from "@/lib/i18n";
 import { parseTrackerBackup, type BackupProblem, type TrackerBackup } from "@/lib/jobs/backup";
 import { RestoreConflictError, previewRestore, restoreTrackerBackup, type CollisionChoice, type RestorePreview } from "@/lib/jobs/restore";
 import { BUTTON_CLASS, FIELD_CLASS, PRIMARY_BUTTON_CLASS, applicationTitle } from "./shared";
+import { Dialog } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 const MAX_BACKUP_BYTES = 200 * 1024 * 1024;
 
@@ -16,7 +18,6 @@ const MAX_BACKUP_BYTES = 200 * 1024 * 1024;
  */
 export function RestoreDialog({ onClose, onAnnounce }: { onClose: () => void; onAnnounce: (message: string) => void }) {
     const { t } = useTranslation();
-    const ref = useDialogFocus<HTMLDivElement>(true, onClose);
     const [state, setState] = useState<
         | { step: "pick" }
         | { step: "reading" }
@@ -72,60 +73,62 @@ export function RestoreDialog({ onClose, onAnnounce }: { onClose: () => void; on
     };
 
     return (
-        <div className="fixed inset-0 z-[220] flex items-end justify-center sm:items-center sm:p-4">
-            <div className="absolute inset-0 bg-surface-2/80 backdrop-blur-md" onClick={onClose} />
-            <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="restore-title" className="glass-panel relative flex max-h-[100dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl shadow-2xl sm:max-h-[90dvh] sm:rounded-2xl" data-testid="restore-dialog">
-                <div className="flex items-start justify-between gap-3 px-5 pt-5">
-                    <div>
-                        <h2 id="restore-title" className="text-lg font-bold text-strong">{t("jobs.backup.restore")}</h2>
-                        <p className="mt-1 text-sm text-mid">{t("jobs.restore.hint")}</p>
-                    </div>
-                    <button type="button" onClick={onClose} aria-label={t("dashboard.cancel")} className="rounded-lg p-2 text-faint hover:text-strong"><X className="h-4 w-4" aria-hidden="true" /></button>
+        <Dialog onClose={onClose} placement="sheet" layer={220} aria-labelledby="restore-title" data-testid="restore-dialog" className="flex max-h-[100dvh] max-w-xl flex-col overflow-hidden sm:max-h-[90dvh]">
+            <div className="flex items-start justify-between gap-3 px-5 pt-5">
+                <div>
+                    <h2 id="restore-title" className="text-lg font-semibold text-strong">{t("jobs.backup.restore")}</h2>
+                    <p className="mt-1 text-sm text-mid">{t("jobs.restore.hint")}</p>
                 </div>
-                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
-                    {(state.step === "pick" || state.step === "problems") && (
-                        <div>
-                            <label htmlFor="restore-file" className="mb-1 block text-xs font-semibold text-mid">{t("jobs.restore.file")}</label>
-                            <input id="restore-file" type="file" accept="application/json,.json" onChange={(event) => void read(event.target.files?.[0])} className={`${FIELD_CLASS} py-2`} data-autofocus data-testid="restore-file" />
-                        </div>
-                    )}
-                    {(state.step === "reading" || state.step === "writing") && <p className="flex items-center gap-2 text-sm text-mid"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{t(state.step === "reading" ? "jobs.restore.reading" : "jobs.restore.writing")}</p>}
-                    {state.step === "problems" && (
-                        <div role="alert" className="rounded-xl border border-danger/40 bg-danger-tint p-3 text-sm text-strong" data-testid="restore-problems">
-                            <p className="font-medium">{t("jobs.restore.rejected")}</p>
-                            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs">{state.problems.slice(0, 8).map((problem, index) => <li key={index} className="break-words">{problemText(problem)}</li>)}</ul>
-                        </div>
-                    )}
-                    {state.step === "preview" && (
-                        <div className="space-y-3 text-sm" data-testid="restore-preview">
-                            <ul className="space-y-1 text-mid">
-                                <li>{t("jobs.restore.added", { count: state.preview.added.length })}</li>
-                                <li>{t("jobs.restore.identical", { count: state.preview.identical.length })}</li>
-                                <li>{t("jobs.restore.collisions", { count: state.preview.collisions.length })}</li>
-                                {state.preview.blockedPackets.length > 0 && <li className="text-warning">{t("jobs.restore.blockedPackets", { count: state.preview.blockedPackets.length })}</li>}
-                            </ul>
-                            {state.preview.collisions.length > 0 && (
-                                <fieldset className="space-y-2">
-                                    <legend className="text-xs font-semibold text-mid">{t("jobs.restore.choose")}</legend>
-                                    {state.preview.collisions.map(({ local, incoming }) => (
-                                        <div key={incoming.id} className="flex flex-col gap-2 rounded-xl border border-edge bg-surface-3 p-3 sm:flex-row sm:items-center" data-testid="restore-collision">
-                                            <span className="min-w-0 flex-1 break-words text-strong">{applicationTitle(local)}</span>
-                                            <select aria-label={t("jobs.restore.chooseFor", { job: applicationTitle(local) })} value={choices[incoming.id] ?? "skip"} onChange={(event) => setChoices({ ...choices, [incoming.id]: event.target.value as CollisionChoice })} className={`${FIELD_CLASS} sm:w-56`} data-testid="restore-choice">
-                                                {(["skip", "keep-local", "replace"] as const).map((choice) => <option key={choice} value={choice}>{t(`jobs.restore.choice.${choice}`)}</option>)}
-                                            </select>
-                                        </div>
-                                    ))}
-                                </fieldset>
-                            )}
-                            {error && <p role="alert" className="text-sm text-danger" data-testid="restore-error">{error}</p>}
-                        </div>
-                    )}
-                </div>
-                <div className="flex justify-end gap-2 border-t border-edge px-5 py-4">
-                    <button type="button" onClick={onClose} className={BUTTON_CLASS}>{t("dashboard.cancel")}</button>
-                    {state.step === "preview" && <button type="button" onClick={() => void apply()} className={PRIMARY_BUTTON_CLASS} data-testid="restore-apply">{t("jobs.restore.apply")}</button>}
-                </div>
+                <Button type="button" onClick={onClose} aria-label={t("dashboard.cancel")} variant="ghost" size="icon-sm"><X className="h-4 w-4" aria-hidden="true" /></Button>
             </div>
-        </div>
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
+                {(state.step === "pick" || state.step === "problems") && (
+                    <div>
+                        <label htmlFor="restore-file" className="mb-1 block text-xs font-semibold text-mid">{t("jobs.restore.file")}</label>
+                        <input id="restore-file" type="file" accept="application/json,.json" onChange={(event) => void read(event.target.files?.[0])} className={`${FIELD_CLASS} py-2`} data-autofocus data-testid="restore-file" />
+                    </div>
+                )}
+                {(state.step === "reading" || state.step === "writing") && <p className="flex items-center gap-2 text-sm text-mid"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />{t(state.step === "reading" ? "jobs.restore.reading" : "jobs.restore.writing")}</p>}
+                {state.step === "problems" && (
+                    <div role="alert" className="rounded-xl border border-danger/40 bg-danger-tint p-3 text-sm text-strong" data-testid="restore-problems">
+                        <p className="font-medium">{t("jobs.restore.rejected")}</p>
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-xs">{state.problems.slice(0, 8).map((problem, index) => <li key={index} className="break-words">{problemText(problem)}</li>)}</ul>
+                    </div>
+                )}
+                {state.step === "preview" && (
+                    <div className="space-y-3 text-sm" data-testid="restore-preview">
+                        <ul className="space-y-1 text-mid">
+                            <li>{t("jobs.restore.added", { count: state.preview.added.length })}</li>
+                            <li>{t("jobs.restore.identical", { count: state.preview.identical.length })}</li>
+                            <li>{t("jobs.restore.collisions", { count: state.preview.collisions.length })}</li>
+                            {state.preview.blockedPackets.length > 0 && <li className="text-warning">{t("jobs.restore.blockedPackets", { count: state.preview.blockedPackets.length })}</li>}
+                        </ul>
+                        {state.preview.collisions.length > 0 && (
+                            <fieldset className="space-y-2">
+                                <legend className="text-xs font-semibold text-mid">{t("jobs.restore.choose")}</legend>
+                                {state.preview.collisions.map(({ local, incoming }) => (
+                                    <div key={incoming.id} className="flex flex-col gap-2 rounded-xl border border-edge bg-surface-3 p-3 sm:flex-row sm:items-center" data-testid="restore-collision">
+                                        <span className="min-w-0 flex-1 break-words text-strong">{applicationTitle(local)}</span>
+                                        <OptionSelect
+                                                aria-label={t("jobs.restore.chooseFor", { job: applicationTitle(local) })}
+                                                value={choices[incoming.id] ?? "skip"}
+                                                options={(["skip", "keep-local", "replace"] as const).map((choice) => ({ value: choice, label: t(`jobs.restore.choice.${choice}`) }))}
+                                                onChange={(value) => setChoices({ ...choices, [incoming.id]: value as CollisionChoice })}
+                                                className="sm:w-56"
+                                                data-testid="restore-choice"
+                                            />
+                                    </div>
+                                ))}
+                            </fieldset>
+                        )}
+                        {error && <p role="alert" className="text-sm text-danger" data-testid="restore-error">{error}</p>}
+                    </div>
+                )}
+            </div>
+            <div className="flex justify-end gap-2 border-t border-edge px-5 py-4">
+                <button type="button" onClick={onClose} className={BUTTON_CLASS}>{t("dashboard.cancel")}</button>
+                {state.step === "preview" && <button type="button" onClick={() => void apply()} className={PRIMARY_BUTTON_CLASS} data-testid="restore-apply">{t("jobs.restore.apply")}</button>}
+            </div>
+        </Dialog>
     );
 }

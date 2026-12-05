@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { IntentPrefetchLink } from "@/components/ui/IntentPrefetchLink";
+import { buttonVariants } from "@/components/ui/button";
 import { AppEntryLink } from "@/components/ui/AppEntryLink";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "@/lib/i18n";
@@ -106,7 +107,7 @@ export function Navbar() {
           
           <AppEntryLink
             href="/dashboard"
-            className="px-4 py-2 bg-accent hover:bg-accent-soft text-surface-2 text-sm font-medium rounded-lg transition-all hover:shadow-lg hover:shadow-accent/25"
+            className={buttonVariants()}
           >
             {t("nav.startBuilding")}
           </AppEntryLink>
@@ -175,7 +176,7 @@ export function Navbar() {
           <div className="pt-4 border-t border-edge space-y-3">
             <AppEntryLink
               href="/dashboard"
-              className="block w-full text-center px-4 py-2.5 bg-accent text-surface-2 text-sm font-medium rounded-lg"
+              className={buttonVariants({ size: "lg", className: "w-full" })}
             >
               {t("nav.startBuilding")}
             </AppEntryLink>

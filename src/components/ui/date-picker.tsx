@@ -15,6 +15,7 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
+import { Label } from "@/components/ui/label";
 
 const DATE_FORMAT = "yyyy-MM-dd";
 const MONTH_FORMAT = "yyyy-MM";
@@ -42,6 +43,12 @@ export interface DatePickerProps {
     disabled?: boolean;
     testId?: string;
     language?: string;
+    /** Ties the field to a label outside it. */
+    id?: string;
+    /** Takes complete dates only, for data that needs a real day. CV dates may stay partial. */
+    fullDate?: boolean;
+    /** Latest day that can be chosen (YYYY-MM-DD). */
+    max?: string;
 }
 
 function getPrecisionFormat(precision: DatePrecision) {
@@ -132,6 +139,9 @@ function DatePickerBase({
     showToday = false,
     testId,
     language,
+    id,
+    fullDate = false,
+    max,
     captionLayout,
     startMonth,
     endMonth,
@@ -146,7 +156,8 @@ function DatePickerBase({
     disabled?: boolean | React.ComponentProps<typeof Calendar>["disabled"];
 }) {
     const locked = disabled === true;
-    const dayMatcher = typeof disabled === "boolean" ? undefined : disabled;
+    const latest = max ? parseDateValue(max) : undefined;
+    const dayMatcher = typeof disabled === "boolean" || disabled === undefined ? latest && { after: latest } : disabled;
     const { t, locale } = useTranslation();
     language ??= locale;
     const presentLabel = getCvLanguageLabels(language).present;
@@ -170,13 +181,24 @@ function DatePickerBase({
         if (parsedFromValue) setMonth(parsedFromValue);
     }, [displayedValue, parsedFromValue]);
 
-    const commitText = (raw: string) => {
+    /** The typed text as a value, or null while it is not one this field accepts. */
+    const readText = (raw: string) => {
         const normalized = normalizeInput(raw, precision, allowPresent, presentLabel);
+        if (!normalized) return normalized;
+        if (fullDate && inputPrecision(normalized) !== "day") return null;
+        if (max && normalized > max) return null;
+        return normalized;
+    };
+
+    const commitText = (raw: string) => {
+        const normalized = readText(raw);
         if (normalized !== null) {
             onChange(normalized);
             setText(displayValueForPrecision(normalized, precision, presentLabel));
             const parsed = parseDateValue(normalized);
             if (parsed) setMonth(parsed);
+        } else if (fullDate) {
+            setText(displayedValue);
         }
     };
 
@@ -191,9 +213,9 @@ function DatePickerBase({
     return (
         <div className={cn("space-y-1.5", className)}>
             {label && (
-                <label className="text-[11px] font-medium text-faint uppercase tracking-wider block">
+                <Label className="block">
                     {label}
-                </label>
+                </Label>
             )}
             <div className="relative">
                 <Input
@@ -201,7 +223,7 @@ function DatePickerBase({
                     placeholder={resolvedPlaceholder}
                     onChange={(e) => {
                         setText(e.target.value);
-                        const normalized = normalizeInput(e.target.value, precision, allowPresent, presentLabel);
+                        const normalized = readText(e.target.value);
                         if (normalized !== null) {
                             onChange(normalized);
                             const parsed = parseDateValue(normalized);
@@ -223,7 +245,8 @@ function DatePickerBase({
                     disabled={locked}
                     data-testid={testId}
                     inputMode={allowPresent ? "text" : "numeric"}
-                    aria-label={label ? `${label} (${hint})` : hint}
+                    id={id}
+                    aria-label={label ? `${label} (${hint})` : id ? undefined : hint}
                 />
                 <Popover open={open} onOpenChange={setOpen}>
                     <PopoverTrigger asChild>
@@ -238,7 +261,7 @@ function DatePickerBase({
                             <Icon className="w-4 h-4" />
                         </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="z-[200] w-auto p-0 pointer-events-auto" align="end">
+                    <PopoverContent className="w-auto p-0 pointer-events-auto" align="end">
                         {precision === "day" ? (
                             <Calendar
                                 mode="single"
@@ -274,19 +297,21 @@ function DatePickerBase({
                     </PopoverContent>
                 </Popover>
             </div>
-            <p className="text-[10px] text-faint leading-none">
-                {t("datePicker.typeHint", { format: resolvedPlaceholder })}
-            </p>
+            {!fullDate && (
+                <p className="text-xs text-faint leading-none">
+                    {t("datePicker.typeHint", { format: resolvedPlaceholder })}
+                </p>
+            )}
             {showToday && precision === "day" ? (
-                <button
+                <Button
                     type="button"
                     disabled={locked}
                     data-testid={testId ? `${testId}-today` : undefined}
                     onClick={() => handlePickerSelect(new Date())}
-                    className="rounded-md border border-edge px-2 py-1 text-[11px] text-faint transition-colors hover:border-faint hover:text-strong disabled:opacity-50"
+                    variant="secondary" size="xs"
                 >
                     {t("datePicker.today")}
-                </button>
+                </Button>
             ) : null}
             {allowPresent ? (
                 <button
@@ -298,7 +323,7 @@ function DatePickerBase({
                         setText(next ? presentLabel : "");
                     }}
                     className={cn(
-                        "rounded-md border px-2 py-1 text-[11px] transition-colors",
+                        "rounded-md border px-2 py-1 text-xs transition-colors",
                         value === "Present"
                             ? "border-accent bg-accent/10 text-accent"
                             : "border-edge text-faint hover:border-faint hover:text-strong",
@@ -356,25 +381,25 @@ function MonthYearPicker({
     return (
         <div className="w-72 p-3 text-strong">
             <div className="mb-3 flex items-center justify-between gap-2">
-                <button
+                <Button
                     type="button"
                     onClick={() => setViewYear((year) => year - (precision === "year" ? 12 : 1))}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-dim transition-colors hover:bg-surface-4 hover:text-strong"
+                    variant="ghost" size="icon-sm"
                     aria-label={t(precision === "year" ? "datePicker.previousYears" : "datePicker.previousYear")}
                 >
                     <ChevronLeft className="h-4 w-4" />
-                </button>
+                </Button>
                 <div className="text-sm font-medium">
                     {precision === "year" ? `${yearGridStart}-${yearGridStart + 11}` : viewYear}
                 </div>
-                <button
+                <Button
                     type="button"
                     onClick={() => setViewYear((year) => year + (precision === "year" ? 12 : 1))}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md text-dim transition-colors hover:bg-surface-4 hover:text-strong"
+                    variant="ghost" size="icon-sm"
                     aria-label={t(precision === "year" ? "datePicker.nextYears" : "datePicker.nextYear")}
                 >
                     <ChevronRight className="h-4 w-4" />
-                </button>
+                </Button>
             </div>
 
             {precision === "month" ? (
@@ -388,7 +413,7 @@ function MonthYearPicker({
                                 disabled={!canUseMonth(monthIndex)}
                                 onClick={() => onSelect(new Date(viewYear, monthIndex, 1))}
                                 className={cn(
-                                    "h-10 rounded-md text-sm transition-colors hover:bg-surface-4 disabled:pointer-events-none disabled:text-edge",
+                                    "h-10 rounded-md text-sm transition-colors hover:bg-edge/60 disabled:pointer-events-none disabled:text-edge",
                                     selected ? "bg-accent font-medium text-surface-1 hover:bg-accent-soft" : "text-strong"
                                 )}
                                 aria-label={`${label} ${viewYear}`}
@@ -409,7 +434,7 @@ function MonthYearPicker({
                                 disabled={!canUseYear(year)}
                                 onClick={() => onSelect(new Date(year, 0, 1))}
                                 className={cn(
-                                    "h-10 rounded-md text-sm transition-colors hover:bg-surface-4 disabled:pointer-events-none disabled:text-edge",
+                                    "h-10 rounded-md text-sm transition-colors hover:bg-edge/60 disabled:pointer-events-none disabled:text-edge",
                                     selected ? "bg-accent font-medium text-surface-1 hover:bg-accent-soft" : "text-strong"
                                 )}
                             >

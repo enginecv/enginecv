@@ -14,6 +14,9 @@ import { useResumeStore } from "@/lib/store";
 import { createId } from "@/lib/id";
 import type { Provider } from "@/lib/llm";
 import { useTranslation } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const LOCAL_MODELS = [
     { id: "Xenova/TinyLlama-1.1B-Chat-v1.0", name: "TinyLlama 1.1B", size: "700 MB", icon: Box },
@@ -526,32 +529,32 @@ ${response}`;
 
             {showSettings && (
                 <div className="p-6 bg-surface-1 border-b border-edge shrink-0 space-y-5">
-                    <div className="text-[11px] text-faint leading-relaxed">{t("aiChat.configureEndpoints")}</div>
+                    <div className="text-xs text-faint leading-relaxed">{t("aiChat.configureEndpoints")}</div>
 
                     {provider !== "local" && provider !== "chrome-ai" && (
                         <div>
-                            <label className="block text-[10px] font-bold text-faint uppercase tracking-wider mb-2">{t("aiChat.customModel")}</label>
+                            <Label className="block mb-2">{t("aiChat.customModel")}</Label>
                             <input
                                 type="text"
                                 value={model}
                                 onChange={(e) => setModel(e.target.value)}
                                 placeholder={provider === "ollama" ? t("aiChat.ollamaPlaceholder") : t("aiChat.leaveBlankDefault")}
-                                className="w-full bg-surface-2 border border-edge rounded-xl px-4 py-2.5 text-sm text-strong focus:outline-none focus:border-faint transition-colors placeholder:text-faint/50"
+                                className={fieldClass()}
                             />
                         </div>
                     )}
 
                     {provider !== "local" && provider !== "ollama" && provider !== "chrome-ai" && (
                         <div>
-                            <label className="block text-[10px] font-bold text-faint uppercase tracking-wider mb-2">{t("aiChat.apiKey")}</label>
+                            <Label className="block mb-2">{t("aiChat.apiKey")}</Label>
                             <input
                                 type="password"
                                 placeholder={t("aiChat.enterApiKey", { provider })}
-                                className="w-full bg-surface-2 border border-edge rounded-xl px-4 py-2.5 text-sm text-strong focus:outline-none focus:border-faint transition-colors placeholder:text-faint/50"
+                                className={fieldClass()}
                                 value={apiKey}
                                 onChange={(e) => setApiKey(e.target.value)}
                             />
-                            <p className="text-[10px] text-faint/70 mt-2">{t("aiChat.storedLocally")}</p>
+                            <p className="text-xs text-faint/70 mt-2">{t("aiChat.storedLocally")}</p>
                         </div>
                     )}
                 </div>
@@ -581,16 +584,16 @@ ${response}`;
                             </div>
                         </div>
                         {msg.role === "user" && checkpointByMessageId.get(msg.id) && (
-                            <button
+                            <Button
                                 type="button"
                             onClick={() => {
                                 const checkpointId = checkpointByMessageId.get(msg.id);
                                 if (checkpointId) revertToAICheckpoint(checkpointId);
                             }}
-                            className="mt-2 text-[11px] px-2.5 py-1 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
+                            variant="secondary" size="xs" className="mt-2"
                         >
                                 {t("aiChat.revertToThisPoint")}
-                        </button>
+                        </Button>
                         )}
                     </div>
                 ))}
@@ -601,9 +604,9 @@ ${response}`;
                                 <Bot className="w-4 h-4" />
                             </div>
                             <div className="p-4 rounded-2xl bg-surface-1 border border-edge rounded-bl-sm flex items-center space-x-1.5 h-[44px]">
-                                <div className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce [animation-delay:-0.3s]"></div>
-                                <div className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce [animation-delay:-0.15s]"></div>
-                                <div className="w-1.5 h-1.5 bg-faint rounded-full animate-bounce"></div>
+                                <div className="w-1.5 h-1.5 bg-faint rounded-full animate-pulse [animation-delay:-0.3s]"></div>
+                                <div className="w-1.5 h-1.5 bg-faint rounded-full animate-pulse [animation-delay:-0.15s]"></div>
+                                <div className="w-1.5 h-1.5 bg-faint rounded-full animate-pulse"></div>
                             </div>
                         </div>
                     </div>
@@ -614,7 +617,7 @@ ${response}`;
 
             {/* Worker error banner */}
             {workerError && (
-                <div className="px-6 py-3 bg-surface-1 border-t border-red-500/30 text-xs text-danger flex items-center">
+                <div className="px-6 py-3 bg-surface-1 border-t border-danger/30 text-xs text-danger flex items-center">
                     <AlertTriangle className="w-3.5 h-3.5 mr-2 shrink-0" />
                     <span className="truncate">{t("aiChat.localModelError", { message: workerError })}</span>
                 </div>
@@ -663,37 +666,37 @@ ${response}`;
                                 </div>
                                 <ol className="space-y-3 text-sm text-dim ml-1 mb-5">
                                     <li className="flex items-start space-x-2.5">
-                                        <span className="shrink-0 w-5 h-5 rounded-full bg-edge text-strong/70 flex items-center justify-center text-[10px] font-bold mt-0.5">1</span>
+                                        <span className="shrink-0 w-5 h-5 rounded-full bg-edge text-strong/70 flex items-center justify-center text-xs font-semibold mt-0.5">1</span>
                                         <span>{t("aiChat.setupPaste")} {renderCopyableUrl("chrome://flags/#prompt-api-for-gemini-nano")} {t("aiChat.setupIntoAddressBarAndSetTo")} <span className="text-strong/70">Enabled</span></span>
                                     </li>
                                     <li className="flex items-start space-x-2.5">
-                                        <span className="shrink-0 w-5 h-5 rounded-full bg-edge text-strong/70 flex items-center justify-center text-[10px] font-bold mt-0.5">2</span>
+                                        <span className="shrink-0 w-5 h-5 rounded-full bg-edge text-strong/70 flex items-center justify-center text-xs font-semibold mt-0.5">2</span>
                                         <span>{t("aiChat.setupPaste")} {renderCopyableUrl("chrome://flags/#optimization-guide-on-device-model")} {t("aiChat.setupIntoAddressBarAndSetTo")} <span className="text-strong/70">Enabled BypassPerfRequirement</span></span>
                                     </li>
                                     <li className="flex items-start space-x-2.5">
-                                        <span className="shrink-0 w-5 h-5 rounded-full bg-edge text-strong/70 flex items-center justify-center text-[10px] font-bold mt-0.5">3</span>
+                                        <span className="shrink-0 w-5 h-5 rounded-full bg-edge text-strong/70 flex items-center justify-center text-xs font-semibold mt-0.5">3</span>
                                         <span>{t("aiChat.setupStep3")}</span>
                                     </li>
                                     <li className="flex items-start space-x-2.5">
-                                        <span className="shrink-0 w-5 h-5 rounded-full bg-edge text-strong/70 flex items-center justify-center text-[10px] font-bold mt-0.5">4</span>
+                                        <span className="shrink-0 w-5 h-5 rounded-full bg-edge text-strong/70 flex items-center justify-center text-xs font-semibold mt-0.5">4</span>
                                         <span>{t("aiChat.setupPaste")} {renderCopyableUrl("chrome://components")} {t("aiChat.setupIntoAddressBarFind")} <span className="text-strong/70">Optimization Guide On Device Model</span>, {t("aiChat.setupAndClick")} <span className="text-strong/70">Check for update</span></span>
                                     </li>
                                     <li className="flex items-start space-x-2.5">
-                                        <span className="shrink-0 w-5 h-5 rounded-full bg-edge text-strong/70 flex items-center justify-center text-[10px] font-bold mt-0.5">5</span>
+                                        <span className="shrink-0 w-5 h-5 rounded-full bg-edge text-strong/70 flex items-center justify-center text-xs font-semibold mt-0.5">5</span>
                                         <span>{t("aiChat.setupStep5")}</span>
                                     </li>
                                 </ol>
-                                <button
+                                <Button
                                     onClick={() => {
                                         setChromeAIStatus("checking");
                                         // Re-trigger the detection effect
                                         setProvider("local");
                                         setTimeout(() => setProvider("chrome-ai"), 50);
                                     }}
-                                    className="self-center bg-accent text-surface-2 text-sm font-medium px-5 py-2.5 rounded-xl hover:bg-accent-soft transition-colors cursor-pointer"
+                                    className="self-center"
                                 >
                                     {t("aiChat.recheckAvailability")}
-                                </button>
+                                </Button>
                             </>
                         )}
                     </div>
@@ -702,17 +705,16 @@ ${response}`;
                         <p className="text-xs text-faint mb-4 text-center leading-relaxed">
                             {t("aiChat.localModelNeedsDownload", { name: LOCAL_MODELS.find(m => m.id === localModel)?.name ?? "", size: LOCAL_MODELS.find(m => m.id === localModel)?.size ?? "" })}
                         </p>
-                        <button
+                        <Button
                             onClick={() => loadModel(localModel)}
                             disabled={downloadingModel === localModel}
-                            className="bg-accent text-surface-2 text-sm font-medium px-5 py-2.5 rounded-xl hover:bg-accent-soft transition-colors disabled:opacity-50 flex items-center cursor-pointer shadow-lg"
                         >
                             {downloadingModel === localModel ? (
                                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {t("aiChat.downloadingGeneric")}</>
                             ) : (
                                 t("aiChat.downloadLocalModel")
                             )}
-                        </button>
+                        </Button>
                     </div>
                 ) : (
                     <form onSubmit={handleSubmit} className="relative">
@@ -726,7 +728,7 @@ ${response}`;
                                 }
                             }}
                             placeholder={t("aiChat.inputPlaceholder")}
-                            className="w-full bg-surface-1 border border-edge rounded-[0.875rem] pl-5 pr-14 py-3.5 text-sm focus:outline-none focus:border-faint transition-colors placeholder:text-faint/50 text-strong resize-none"
+                            className={fieldClass("pl-5 pr-14 resize-none")}
                             rows={2}
                         />
                         <button
@@ -742,23 +744,23 @@ ${response}`;
                 <div className="mt-3 flex items-center justify-end gap-2 relative px-2">
                     <div className="flex items-center gap-2">
                         <div className="relative">
-                            <button
+                            <Button
                                 type="button"
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     setIsMenuOpen(false);
                                     setIsModeMenuOpen(!isModeMenuOpen);
                                 }}
-                                className="text-[10px] bg-surface-1 px-2.5 py-1.5 rounded-lg border border-edge text-faint hover:text-strong flex items-center transition-colors cursor-pointer font-medium"
+                                variant="secondary" size="sm"
                             >
                                 {CHAT_MODES.find((m) => m.id === aiChatMode) ? t(CHAT_MODES.find((m) => m.id === aiChatMode)!.labelKey) : t("aiChat.modeAuto")}
                                 <ChevronUp className="w-3.5 h-3.5 ml-1.5" />
-                            </button>
+                            </Button>
 
                             {isModeMenuOpen && (
                                 <div className="absolute right-0 bottom-full mb-2 w-52 bg-surface-1 border border-edge rounded-2xl shadow-2xl overflow-hidden z-20 text-left p-1">
                                     <div className="p-2">
-                                        <div className="text-[10px] font-bold text-faint uppercase tracking-wider mb-2 px-2 pt-1">{t("aiChat.chatMode")}</div>
+                                        <div className="text-xs font-semibold text-faint mb-2 px-2 pt-1">{t("aiChat.chatMode")}</div>
                                         {CHAT_MODES.map((m) => (
                                             <div
                                                 key={m.id}
@@ -780,14 +782,14 @@ ${response}`;
                             )}
                         </div>
                         <div className="relative">
-                        <button
+                        <Button
                             type="button"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 setIsModeMenuOpen(false);
                                 setIsMenuOpen(!isMenuOpen);
                             }}
-                            className="text-[10px] bg-surface-1 px-2.5 py-1.5 rounded-lg border border-edge text-faint hover:text-strong flex items-center transition-colors cursor-pointer font-medium"
+                            variant="secondary" size="sm"
                         >
                             {provider === "local" ? (
                                 <>
@@ -809,12 +811,12 @@ ${response}`;
                                 </>
                             )}
                             <ChevronUp className="w-3.5 h-3.5 ml-1.5" />
-                        </button>
+                        </Button>
 
                         {isMenuOpen && (
                             <div className="absolute right-0 bottom-full mb-2 w-64 bg-surface-1 border border-edge rounded-2xl shadow-2xl overflow-hidden z-20 text-left p-1">
                                 <div className="p-2 border-b border-edge">
-                                    <div className="text-[10px] font-bold text-faint uppercase tracking-wider mb-2 px-2 mt-1">{t("aiChat.browserAiLocal")}</div>
+                                    <div className="text-xs font-semibold text-faint mb-2 px-2 mt-1">{t("aiChat.browserAiLocal")}</div>
                                     {LOCAL_MODELS.map(m => (
                                         <div
                                             key={m.id}
@@ -831,7 +833,7 @@ ${response}`;
                                                     <m.icon className={`w-[14px] h-[14px] mr-2.5 ${provider === "local" && localModel === m.id ? "text-accent" : "text-faint group-hover:text-strong"}`} />
                                                     <span className={`text-xs font-medium ${provider === "local" && localModel === m.id ? "text-accent" : "text-strong/80 group-hover:text-strong"}`}>{m.name}</span>
                                                 </div>
-                                                <span className="text-[10px] text-faint ml-[26px] mt-0.5">{m.size}</span>
+                                                <span className="text-xs text-faint ml-[26px] mt-0.5">{m.size}</span>
                                             </div>
                                             {readyModels[m.id] ? (
                                                 <Check className="w-4 h-4 text-danger-soft" />
@@ -856,7 +858,7 @@ ${response}`;
                                     ))}
                                 </div>
                                 <div className="p-2">
-                                    <div className="text-[10px] font-bold text-faint uppercase tracking-wider mb-2 px-2 pt-1">{t("aiChat.cloudApis")}</div>
+                                    <div className="text-xs font-semibold text-faint mb-2 px-2 pt-1">{t("aiChat.cloudApis")}</div>
                                     {CLOUD_PROVIDERS.map(p => (
                                         <div
                                             key={p.id}

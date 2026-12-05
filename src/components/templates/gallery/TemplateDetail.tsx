@@ -9,6 +9,7 @@ import { useTemplateResume } from "@/components/templates/useTemplateResume";
 import { useTranslation } from "@/lib/i18n";
 import { localizedPath } from "@/lib/i18n/locales";
 import { GALLERY_PATH, galleryTemplatePath, type GalleryTemplate } from "@/lib/templates/gallery";
+import { Button } from "@/components/ui/button";
 
 export function TemplateDetail({ entry, related }: { entry: GalleryTemplate; related: GalleryTemplate[] }) {
     const { t, locale } = useTranslation();
@@ -41,15 +42,15 @@ export function TemplateDetail({ entry, related }: { entry: GalleryTemplate; rel
                     <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("gallery.detailTitle", { name })}</h1>
                     <p className="mt-3 text-base leading-7 text-mid">{t(`gallery.summary.${entry.slug}`)}</p>
 
-                    <button
+                    <Button
                         type="button"
                         data-testid="gallery-use-template"
                         disabled={pending}
                         onClick={() => void templateAction.useTemplate(entry.template.id)}
-                        className="mt-6 inline-flex h-11 items-center rounded-xl bg-accent px-5 text-sm font-semibold text-surface-2 transition-colors hover:bg-accent-soft disabled:cursor-wait disabled:opacity-80"
+                        size="lg" className="mt-6"
                     >
                         {pending ? t("templates.use.creating") : t("templates.use.action")}
-                    </button>
+                    </Button>
                     {templateAction.error && (
                         <p role="alert" className="mt-3 text-sm text-danger-soft">{templateAction.error}</p>
                     )}

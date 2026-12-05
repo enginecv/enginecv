@@ -35,6 +35,8 @@ import {
     type DragStartEvent,
     type SortableItemState,
 } from "@/components/ui/sortable";
+import { Button } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
 
 // Loaded on demand: only used when adding projects from GitHub.
 const ImportDataDialog = dynamic(
@@ -143,18 +145,18 @@ function SectionDesignButton({ section }: { section: string }) {
     const { t } = useTranslation();
     const requestSectionDesign = useResumeStore((state) => state.requestSectionDesign);
     return (
-        <button
+        <Button
             type="button"
             onClick={() => requestSectionDesign(section)}
             data-testid="section-design-link"
             aria-label={t("editor.customizeSection")}
             title={t("editor.customizeSection")}
-            className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs px-3 py-1.5 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
+            variant="secondary" size="sm" className="shrink-0"
         >
             <Palette className="h-3.5 w-3.5" />
             {/* A phone keeps only the icon, so the header stays on one line. */}
             <span className="hidden sm:inline">{t("editor.customizeSection")}</span>
-        </button>
+        </Button>
     );
 }
 
@@ -440,7 +442,7 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                         </div>
                     </div>
                     <div data-edit-target="photo" className="flex flex-col items-center justify-start space-y-2">
-                        <label className="text-[11px] font-medium text-faint uppercase tracking-wider w-full text-center">{t("editor.photo")}</label>
+                        <Label className="w-full text-center">{t("editor.photo")}</Label>
                         <div
                             className="h-28 w-28 shrink-0 rounded-[0.875rem] bg-surface-1 border-2 border-dashed border-edge flex flex-col items-center justify-center text-faint cursor-pointer hover:border-dim transition-colors overflow-hidden group relative"
                             onClick={() => {
@@ -466,26 +468,26 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                             )}
                         </div>
                         <div className="flex flex-wrap items-center justify-center gap-2">
-                            <button
+                            <Button
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}
-                                className="h-9 px-3 rounded-xl border border-edge text-[11px] font-medium text-faint hover:text-strong hover:border-faint transition-colors"
+                                variant="secondary"
                             >
                                 {t("editor.upload")}
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="button"
                                 onClick={handleEditPhoto}
                                 disabled={!resume.basics.photo}
-                                className="h-9 px-3 rounded-xl border border-edge text-[11px] font-medium text-faint hover:text-strong hover:border-faint disabled:opacity-40 disabled:hover:text-faint disabled:hover:border-edge transition-colors"
+                                variant="secondary"
                             >
                                 {t("editor.edit")}
-                            </button>
+                            </Button>
                             <button
                                 type="button"
                                 onClick={handleRemovePhoto}
                                 disabled={!resume.basics.photo}
-                                className="h-9 px-3 rounded-xl border border-edge text-[11px] font-medium text-danger hover:border-danger/60 disabled:opacity-40 disabled:hover:border-edge transition-colors"
+                                className="h-9 px-3 rounded-xl border border-edge text-xs font-medium text-danger hover:border-danger/60 disabled:opacity-40 disabled:hover:border-edge transition-colors"
                             >
                                 {t("editor.remove")}
                             </button>
@@ -535,27 +537,27 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                                             <span className="text-sm text-strong/90 truncate">{entry.label}</span>
                                         </div>
                                         <div className="flex items-center gap-1">
-                                            <button
+                                            <Button
                                                 type="button"
                                                 onClick={() => moveDetailOrder(entry.key, "up")}
                                                 disabled={index === 0}
-                                                className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
+                                                variant="secondary" size="icon-xs"
                                             >
                                                 <ChevronUp className="w-3.5 h-3.5" />
-                                            </button>
-                                            <button
+                                            </Button>
+                                            <Button
                                                 type="button"
                                                 onClick={() => moveDetailOrder(entry.key, "down")}
                                                 disabled={index === detailEditorEntries.length - 1}
-                                                className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
+                                                variant="secondary" size="icon-xs"
                                             >
                                                 <ChevronDown className="w-3.5 h-3.5" />
-                                            </button>
+                                            </Button>
                                             {(() => {
                                                 const isRequired = entry.type === "field" && (entry.id === "email" || entry.id === "phone" || entry.id === "location");
                                                 if (isRequired) return null;
                                                 return (
-                                                    <button
+                                                    <Button
                                                         type="button"
                                                         aria-label={t("editor.removeField", { name: entry.label })}
                                                         onClick={() => {
@@ -567,10 +569,10 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                                                             setShowOptional(prev => ({ ...prev, [entry.id]: false }));
                                                             removeFromOrder(getFieldOrderKey(entry.id));
                                                         }}
-                                                        className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-danger hover:border-danger/60 transition-colors flex items-center justify-center"
+                                                        variant="secondary" size="icon-xs" className="hover:text-danger hover:border-danger/60"
                                                     >
                                                         <Trash2 className="w-3.5 h-3.5" />
-                                                    </button>
+                                                    </Button>
                                                 );
                                             })()}
                                         </div>
@@ -780,15 +782,15 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                                 if (isVisible) return null;
                                 const Icon = PERSONAL_DETAIL_ICON_MAP[detail.id];
                                 return (
-                                    <button
+                                    <Button
                                         key={detail.id}
                                         onClick={() => toggleOptional(detail.id)}
-                                        className="flex items-center gap-2 px-3.5 py-2 bg-surface-1 border border-edge rounded-xl text-sm hover:bg-edge transition-colors text-faint hover:text-strong"
+                                        variant="secondary"
                                     >
                                         <Plus className="w-3 h-3" />
                                         {Icon && <Icon className="w-3 h-3" />}
                                         {t(detail.labelKey)}
-                                    </button>
+                                    </Button>
                                 );
                             })}
                         </div>
@@ -804,21 +806,21 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                                 value={socialSearch}
                                 onChange={(e) => setSocialSearch(e.target.value)}
                                 placeholder={t("editor.search")}
-                                className="w-full bg-surface-1 border border-edge rounded-lg pl-9 pr-4 py-2 text-sm focus:outline-none focus:border-faint transition-colors placeholder:text-faint/50 text-strong"
+                                className={fieldClass("pl-9 pr-4")}
                             />
                         </div>
                         <div className="flex flex-wrap gap-2 pt-2">
                             {availableNetworks.map(network => {
                                 return (
-                                    <button
+                                    <Button
                                         key={network}
                                         onClick={() => addCustomLink(network)}
-                                        className="flex items-center gap-2 px-3.5 py-2 bg-surface-1 border border-edge rounded-xl text-sm hover:bg-edge transition-colors text-faint hover:text-strong"
+                                        variant="secondary"
                                     >
                                         <Plus className="w-3 h-3" />
                                         <SocialBrandIcon name={network} className="w-3 h-3" />
                                         {network === "Website" ? t("social.website") : network === "Portfolio Site" ? t("social.portfolio") : network}
-                                    </button>
+                                    </Button>
                                 );
                             })}
                         </div>
@@ -827,7 +829,7 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
 
                 <div data-edit-target="summary" className="space-y-2 pt-6 border-t border-edge">
                     <div className="flex items-center justify-between">
-                        <label id={summaryLabelId} className="text-[11px] font-medium text-faint uppercase tracking-wider">{t("editor.summary")}</label>
+                        <Label id={summaryLabelId}>{t("editor.summary")}</Label>
                         {AI_ENABLED && (
                             <button
                                 onClick={handleGenerateSummary}
@@ -865,22 +867,22 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                                     >
                                         <Check className="h-4 w-4" />
                                     </button>
-                                    <button
+                                    <Button
                                         onClick={cancelEditingMeta}
-                                        className="rounded-lg border border-edge bg-surface-3 p-2 text-faint transition-colors hover:border-faint hover:text-strong"
+                                        variant="secondary" size="icon-sm"
                                         title={t("dashboard.cancel")}
                                     >
                                         <X className="h-4 w-4" />
-                                    </button>
+                                    </Button>
                                 </>
                             ) : (
-                                <button
+                                <Button
                                     onClick={startEditingMeta}
-                                    className="rounded-lg border border-edge bg-surface-3 p-2 text-faint transition-colors hover:border-faint hover:text-strong"
+                                    variant="secondary" size="icon-sm"
                                     title={t("editor.editMeta")}
                                 >
                                     <Edit2 className="h-4 w-4" />
-                                </button>
+                                </Button>
                             )}
                         </div>
                     </div>
@@ -907,7 +909,7 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                             {metaError && <p role="alert" className="text-xs text-danger" data-testid="meta-title-error">{metaError}</p>}
 
                             <div className="space-y-2">
-                                <label className="text-[11px] font-medium text-faint uppercase tracking-wider">{t("editor.metaDescription")}</label>
+                                <Label>{t("editor.metaDescription")}</Label>
                                 <textarea
                                     value={draftMetaDescription}
                                     onChange={(e) => setDraftMetaDescription(e.target.value)}
@@ -922,7 +924,7 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                                         }
                                     }}
                                     rows={4}
-                                    className="w-full resize-none rounded-xl border border-edge-strong bg-surface-3 px-4 py-3 text-sm leading-relaxed text-strong focus:outline-none focus:border-faint transition-colors placeholder:text-faint/50"
+                                    className={fieldClass("resize-none leading-relaxed")}
                                     placeholder={t("editor.metaDescriptionPlaceholder")}
                                     data-testid="meta-description-input"
                                 />
@@ -931,7 +933,7 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                     ) : (
                         <>
                             <div className="space-y-2">
-                                <label className="text-[11px] font-medium text-faint uppercase tracking-wider">{t("editor.metaTitle")}</label>
+                                <Label>{t("editor.metaTitle")}</Label>
                                 <p className="text-base font-medium text-strong">
                                     {resume.meta.title || (
                                         <span className="text-faint">{t("editor.metaTitlePlaceholder")}</span>
@@ -940,7 +942,7 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-[11px] font-medium text-faint uppercase tracking-wider">{t("editor.metaDescription")}</label>
+                                <Label>{t("editor.metaDescription")}</Label>
                                 <p className="min-h-[112px] whitespace-pre-wrap text-sm leading-relaxed text-strong">
                                     {resume.meta.description || (
                                         <span className="text-faint">{t("editor.metaDescriptionPlaceholder")}</span>
@@ -1006,33 +1008,33 @@ function DeclarationForm() {
                                 onDoubleClick={() => setCollapsed((prev) => ({ ...prev, [entryKey]: !prev[entryKey] }))}
                                 title={t("editor.doubleClickCollapse")}
                             >
-                                <span className="text-xs text-faint font-medium uppercase tracking-wider">
+                                <span className="text-xs text-faint font-medium">
                                     {t("editor.entryNumber", { number: index + 1 })}
                                 </span>
                                 <div className="flex items-center gap-1">
-                                    <button
+                                    <Button
                                         type="button"
                                         onClick={() => move(index, "up")}
                                         disabled={index === 0}
-                                        className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
+                                        variant="secondary" size="icon-xs"
                                     >
                                         <ChevronUp className="w-3.5 h-3.5" />
-                                    </button>
-                                    <button
+                                    </Button>
+                                    <Button
                                         type="button"
                                         onClick={() => move(index, "down")}
                                         disabled={index === items.length - 1}
-                                        className="w-7 h-7 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-35 disabled:hover:text-faint disabled:hover:border-edge transition-colors flex items-center justify-center"
+                                        variant="secondary" size="icon-xs"
                                     >
                                         <ChevronDown className="w-3.5 h-3.5" />
-                                    </button>
+                                    </Button>
                                 </div>
                             </div>
 
                             {!collapsed[entryKey] && (
                                 <div className="bg-surface-1 border border-edge rounded-2xl p-6 space-y-5 text-strong shadow-sm">
                                     <div className="flex items-center justify-between">
-                                        <h3 className="text-lg font-bold tracking-tight text-strong/90">{t("editor.editEntry")}</h3>
+                                        <h3 className="text-lg font-semibold tracking-tight text-strong/90">{t("editor.editEntry")}</h3>
                                         <div className="flex items-center gap-2">
                                             <button
                                                 type="button"
@@ -1045,29 +1047,29 @@ function DeclarationForm() {
                                             >
                                                 {item.hidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                             </button>
-                                            <button
+                                            <Button
                                                 type="button"
                                                 onClick={() => remove(index)}
-                                                className="w-8 h-8 rounded-lg bg-surface-4 border border-edge text-faint hover:text-danger transition-colors flex items-center justify-center shadow-sm"
+                                                variant="secondary" size="icon-sm" className="hover:text-danger"
                                             >
                                                 <Trash2 className="w-4 h-4" />
-                                            </button>
+                                            </Button>
                                         </div>
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-[11px] font-medium text-faint uppercase tracking-wider">{t("editor.declarationText")}</label>
+                                        <Label>{t("editor.declarationText")}</Label>
                                         <textarea
                                             value={item.text || ""}
                                             onChange={(e) => updateItem(index, { text: e.target.value })}
                                             rows={3}
-                                            className="w-full bg-surface-4 border border-edge rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-faint transition-colors placeholder:text-faint/50 text-strong resize-none leading-relaxed"
+                                            className={fieldClass("resize-none leading-relaxed")}
                                             placeholder={t("editor.declarationTextPlaceholder")}
                                         />
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-[11px] font-medium text-faint uppercase tracking-wider">{t("editor.declarationSignature")}</label>
+                                        <Label>{t("editor.declarationSignature")}</Label>
                                         <div className="rounded-xl border border-edge bg-surface-4 p-4 flex items-center justify-center min-h-[96px]">
                                             {item.signature ? (
                                                 <img src={item.signature} alt={t("editor.declarationSignature")} className="max-h-24 max-w-full object-contain" style={{ background: "#ffffff" }} />
@@ -1075,14 +1077,14 @@ function DeclarationForm() {
                                                 <span className="text-sm text-faint">{t("editor.declarationNoSignature")}</span>
                                             )}
                                         </div>
-                                        <button
+                                        <Button
                                             type="button"
                                             onClick={() => setSignatureIndex(index)}
-                                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-edge text-sm font-medium text-faint hover:text-strong hover:border-faint transition-colors"
+                                            variant="secondary"
                                         >
                                             <PenIcon className="w-4 h-4" />
                                             {item.signature ? t("editor.edit") : t("editor.declarationAddSignature")}
-                                        </button>
+                                        </Button>
                                     </div>
 
                                     <Input
@@ -1143,6 +1145,7 @@ function DeclarationForm() {
 
 import { Mail, Phone, MapPin, Edit2 } from "lucide-react";
 import { CustomizeSidebar } from "./CustomizeSidebar";
+import { Label } from "@/components/ui/label";
 
 type ContentSectionDef = ContentSectionDefinition & {
     title: string;
@@ -1373,9 +1376,9 @@ function SectionEditForm({
             <div className="space-y-4">
             <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                    <label className="text-[11px] font-medium text-faint uppercase tracking-wider">
+                    <Label>
                         {t("editor.languageProficiencyLevel")}
-                    </label>
+                    </Label>
                     {!isNative && (
                         <div
                             role="group"
@@ -1392,10 +1395,10 @@ function SectionEditForm({
                                     aria-pressed={detailed === option.value}
                                     data-testid={option.value ? "language-level-mode-detailed" : "language-level-mode-simple"}
                                     onClick={() => setDetailed(option.value)}
-                                    className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                                    className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                                         detailed === option.value
                                             ? "bg-accent text-surface-2"
-                                            : "text-faint hover:bg-surface-4 hover:text-strong"
+                                            : "text-faint hover:bg-edge/60 hover:text-strong"
                                     }`}
                                 >
                                     {option.label}
@@ -1413,7 +1416,7 @@ function SectionEditForm({
                                     type="button"
                                     data-testid="language-use-cefr-layout"
                                     onClick={() => updateSectionDisplay({ languageLayout: "cefr" })}
-                                    className="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 text-[11px] font-medium text-accent transition-colors hover:border-accent/50 hover:bg-accent/15"
+                                    className="rounded-lg border border-accent/30 bg-accent/10 px-2.5 py-1.5 text-xs font-medium text-accent transition-colors hover:border-accent/50 hover:bg-accent/15"
                                 >
                                     {t("editor.languageUseCefrLayout")}
                                 </button>
@@ -1458,9 +1461,9 @@ function SectionEditForm({
             ) : (
             <div className="space-y-4">
                 <div className="space-y-2">
-                    <label className="text-[11px] font-medium text-faint uppercase tracking-wider">
+                    <Label>
                         {t("editor.languageAssessment")}
-                    </label>
+                    </Label>
                     <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-edge bg-surface-1 p-1">
                         {[
                             { value: "none", label: t("editor.languageNoAssessment") },
@@ -1480,7 +1483,7 @@ function SectionEditForm({
                                     className={`rounded-lg px-2 py-2 text-xs font-medium transition-colors ${
                                         active
                                             ? "bg-accent text-surface-2"
-                                            : "text-faint hover:bg-surface-4 hover:text-strong"
+                                            : "text-faint hover:bg-edge/60 hover:text-strong"
                                     }`}
                                 >
                                     {option.label}
@@ -1530,9 +1533,9 @@ function SectionEditForm({
         return (
             <div className="space-y-4">
                 <div className="space-y-2">
-                    <label className="text-[11px] font-medium text-faint uppercase tracking-wider">
+                    <Label>
                         {t("editor.skillLevel")}
-                    </label>
+                    </Label>
                     <div className="flex flex-wrap gap-2">
                         <button
                             type="button"
@@ -1572,9 +1575,9 @@ function SectionEditForm({
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                        <label className="text-[11px] font-medium text-faint uppercase tracking-wider">
+                        <Label>
                             {t("editor.skillIcon")}
-                        </label>
+                        </Label>
                         <CustomIconSelect
                             linkName={item.name || ""}
                             value={item.icon || "auto"}
@@ -1582,9 +1585,9 @@ function SectionEditForm({
                         />
                     </div>
                     <div className="space-y-2">
-                        <label className="text-[11px] font-medium text-faint uppercase tracking-wider">
+                        <Label>
                             {t("editor.skillDisplay")}
-                        </label>
+                        </Label>
                         <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-edge bg-surface-1 p-1">
                             {displayOptions.map((option) => {
                                 const active = (item.display || "both") === option.value;
@@ -1596,7 +1599,7 @@ function SectionEditForm({
                                         className={`h-8 rounded-lg text-xs font-semibold transition-colors ${
                                             active
                                                 ? "bg-accent text-surface-2"
-                                                : "text-bright hover:bg-surface-4 hover:text-strong"
+                                                : "text-bright hover:bg-edge/60 hover:text-strong"
                                         }`}
                                     >
                                         {option.label}
@@ -1731,7 +1734,7 @@ function SectionEditForm({
                                     </span>
                                 ) : null}
                             </span>
-                            {preview.dates ? <span className="shrink-0 text-[11px] tabular-nums text-faint">{preview.dates}</span> : null}
+                            {preview.dates ? <span className="shrink-0 text-xs tabular-nums text-faint">{preview.dates}</span> : null}
                         </div>
                         {!collapsed && (
                             <EntryForm
@@ -1777,28 +1780,28 @@ function SectionEditForm({
             {showToolbar && (
                 <div className="flex flex-wrap items-center justify-end gap-2">
                     {onAddFromGithub && (
-                        <button
+                        <Button
                             type="button"
                             onClick={onAddFromGithub}
                             data-testid="projects-add-from-github"
                             title={t("githubProjects.actionTitle")}
-                            className="h-8 px-2.5 rounded-lg border border-edge text-[11px] text-faint hover:text-strong hover:border-faint transition-colors flex items-center gap-1.5"
+                            variant="secondary" size="sm"
                         >
                             <Github className="w-3.5 h-3.5" />
                             {t("githubProjects.action")}
-                        </button>
+                        </Button>
                     )}
                     {entryList?.sortFn && (
-                        <button
+                        <Button
                             type="button"
                             onClick={entryList.sortFn}
                             data-testid={`${baseId}-sort-entries`}
                             title={entryList.sortTitle || t("editor.sortEntriesByDateTitle")}
-                            className="h-8 px-2.5 rounded-lg border border-edge text-[11px] text-faint hover:text-strong hover:border-faint transition-colors flex items-center gap-1.5"
+                            variant="secondary" size="sm"
                         >
                             <ArrowUpDown className="w-3.5 h-3.5" />
                             {entryList.sortLabel || t("editor.sortByDate")}
-                        </button>
+                        </Button>
                     )}
                 </div>
             )}
@@ -2172,9 +2175,9 @@ function SectionEditForm({
                     <div className="space-y-4">
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div className="space-y-2">
-                                <label className="text-[11px] font-medium text-faint uppercase tracking-wider">
+                                <Label>
                                     {t("editor.projectIcon")}
-                                </label>
+                                </Label>
                                 <CustomIconSelect
                                     linkName={item.name || ""}
                                     value={item.icon || ""}
@@ -2184,9 +2187,9 @@ function SectionEditForm({
                             </div>
                             {isGithubProject(item) && (
                                 <div className="space-y-2">
-                                    <label className="text-[11px] font-medium text-faint uppercase tracking-wider">
+                                    <Label>
                                         {t("editor.repoVisibility")}
-                                    </label>
+                                    </Label>
                                     <div role="radiogroup" aria-label={t("editor.repoVisibility")} className="grid grid-cols-3 gap-1.5 rounded-xl border border-edge bg-surface-1 p-1">
                                         {([
                                             { value: "", label: t("editor.repoVisibilityUnset") },
@@ -2400,14 +2403,14 @@ function SectionEditForm({
             return (
                 <div className="space-y-4">
                     <div className="flex flex-wrap items-center gap-3">
-                        <button
+                        <Button
                             type="button"
                             onClick={handleImportSkillsFromSections}
-                            className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium border border-edge text-bright hover:text-strong hover:border-faint transition-colors"
+                            variant="secondary"
                         >
                             <Plus className="w-4 h-4" />
                             {t("editor.importSkills")}
-                        </button>
+                        </Button>
                         {skillImportMessage && (
                             <span className="text-xs text-accent">{skillImportMessage}</span>
                         )}
@@ -2493,15 +2496,15 @@ function SectionEditForm({
                                         {group.hidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                                     </button>
                                     {!isUngrouped && (
-                                        <button
+                                        <Button
                                             type="button"
                                             onClick={() => deleteGroup(group.id)}
                                             aria-label={t("editor.deleteGroup")}
                                             data-testid="skill-group-delete"
-                                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-edge text-faint transition-colors hover:border-danger/60 hover:text-danger"
+                                            variant="secondary" size="icon-xs" className="hover:border-danger/60 hover:text-danger"
                                         >
                                             <Trash2 className="h-3.5 w-3.5" />
-                                        </button>
+                                        </Button>
                                     )}
                                 </div>
                                 {!collapsed && (
@@ -2580,7 +2583,7 @@ function SectionEditForm({
                         data-testid="custom-section-title"
                     />
                     <div>
-                        <label className="text-[11px] font-medium text-faint uppercase tracking-wider">{t("editor.customLayoutLabel")}</label>
+                        <Label>{t("editor.customLayoutLabel")}</Label>
                         <div className="mt-2 flex bg-surface-1 p-1 rounded-xl border border-edge">
                             {layoutOptions.map((opt) => (
                                 <button
@@ -2600,14 +2603,14 @@ function SectionEditForm({
 
                     {layout === "text" && (
                         <div className="space-y-2">
-                            <label className="text-[11px] font-medium text-faint uppercase tracking-wider">{t("editor.customTextLabel")}</label>
+                            <Label>{t("editor.customTextLabel")}</Label>
                             <textarea
                                 value={customSection.text}
                                 onChange={(e) => patchCustom({ text: e.target.value })}
                                 placeholder={t("editor.customTextPlaceholder")}
                                 data-testid="custom-section-text"
                                 rows={8}
-                                className="w-full rounded-xl border border-edge bg-surface-1 p-3 text-sm text-strong outline-none placeholder:text-faint/60 focus:border-faint resize-y"
+                                className={fieldClass("resize-y")}
                             />
                         </div>
                     )}
@@ -2655,13 +2658,13 @@ function SectionEditForm({
                     </div>
                     <div className="flex items-center gap-2">
                         <SectionDesignButton section={sectionKey} />
-                        <button
+                        <Button
                             type="button"
                             onClick={onRemove}
-                            className="shrink-0 whitespace-nowrap text-xs px-3 py-1.5 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
+                            variant="secondary" size="sm" className="shrink-0"
                         >
                             {t("editor.removeSection")}
-                        </button>
+                        </Button>
                     </div>
                 </div>
                 <div className="flex items-center justify-between gap-3 mt-4">
@@ -2684,7 +2687,7 @@ function SectionEditForm({
                 />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                        <label className="text-[11px] font-medium text-faint uppercase tracking-wider">{t("editor.sectionIcon")}</label>
+                        <Label>{t("editor.sectionIcon")}</Label>
                         <CustomIconSelect
                             linkName={def.title}
                             value={sectionIconKey}
@@ -2692,7 +2695,7 @@ function SectionEditForm({
                         />
                     </div>
                     <div className="space-y-2">
-                        <label className="text-[11px] font-medium text-faint uppercase tracking-wider">{t("editor.showIcon")}</label>
+                        <Label>{t("editor.showIcon")}</Label>
                         <button
                             type="button"
                             onClick={() => updateSectionDisplay({ showIcon: !showSectionIcon })}
@@ -2707,7 +2710,7 @@ function SectionEditForm({
                 </div>
                 {baseId === "languages" && (
                     <div className="space-y-2">
-                        <label className="text-[11px] font-medium text-faint uppercase tracking-wider">{t("editor.languagePreviewStyle")}</label>
+                        <Label>{t("editor.languagePreviewStyle")}</Label>
                         <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-edge bg-surface-1 p-1">
                             {[
                                 { value: "list" as const, label: t("editor.languagePreviewList") },
@@ -2723,7 +2726,7 @@ function SectionEditForm({
                                         className={`rounded-lg px-2 py-2 text-xs font-medium transition-colors ${
                                             active
                                                 ? "bg-accent text-surface-2"
-                                                : "text-faint hover:bg-surface-4 hover:text-strong"
+                                                : "text-faint hover:bg-edge/60 hover:text-strong"
                                         }`}
                                     >
                                         {option.label}
@@ -2780,42 +2783,42 @@ function ProposalReviewPanel({
             <div className="flex items-center justify-between gap-3">
                 <p className="text-sm text-strong/90">{title} ({proposals.length})</p>
                 <div className="flex items-center gap-2">
-                    <button
+                    <Button
                         type="button"
                         onClick={onDeclineAll}
-                        className="px-2.5 py-1.5 rounded-lg text-xs border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
+                        variant="secondary" size="sm"
                     >
                         {t("editor.declineAll")}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
                         onClick={onAcceptAll}
-                        className="px-2.5 py-1.5 rounded-lg text-xs bg-accent text-surface-2 hover:bg-accent-soft transition-colors"
+                        size="sm"
                     >
                         {t("editor.acceptAll")}
-                    </button>
+                    </Button>
                 </div>
             </div>
             <div className="space-y-2 max-h-52 overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                 {proposals.map((p) => (
                     <div key={p.id} className="border border-edge rounded-xl p-2.5">
                         <div className="text-xs text-info mb-2">{p.path}</div>
-                        <div className="text-[11px] text-strong/80 break-words">{JSON.stringify(p.next)}</div>
+                        <div className="text-xs text-strong/80 break-words">{JSON.stringify(p.next)}</div>
                         <div className="flex items-center justify-end gap-2 mt-2">
-                            <button
+                            <Button
                                 type="button"
                                 onClick={() => onDecline(p.id)}
-                                className="px-2 py-1 rounded-md text-[11px] border border-edge text-faint hover:text-strong hover:border-faint transition-colors"
+                                variant="secondary" size="xs"
                             >
                                 {t("editor.decline")}
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="button"
                                 onClick={() => onAccept(p.id)}
-                                className="px-2 py-1 rounded-md text-[11px] bg-accent text-surface-2 hover:bg-accent-soft transition-colors"
+                                size="xs"
                             >
                                 {t("editor.accept")}
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 ))}
@@ -3130,7 +3133,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                 data-state={isActive ? "active" : "inactive"}
                 aria-pressed={isActive}
                 className={variant === "rail"
-                    ? `inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl border px-1.5 text-[11px] font-medium transition-all duration-200 ${isActive ? "border-faint bg-edge text-strong shadow-sm" : "border-edge bg-surface-4 text-faint hover:border-faint hover:text-strong"}`
+                    ? `inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl border px-1.5 text-xs font-medium transition-all duration-200 ${isActive ? "border-faint bg-edge text-strong shadow-sm" : "border-edge bg-surface-4 text-faint hover:border-faint hover:text-strong"}`
                     : `min-w-0 rounded-xl py-2 text-sm font-medium transition-all duration-200 ${isActive ? "bg-edge text-strong shadow-sm" : "text-faint hover:text-strong"}`
                 }
             >
@@ -3157,7 +3160,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                 type="button"
                 onClick={() => requestJsonEditorLeave(() => onMobilePreview?.())}
                 aria-pressed={false}
-                className="inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl border border-edge bg-surface-4 px-1.5 text-[11px] font-medium text-faint transition-all duration-200 hover:border-faint hover:text-strong"
+                className="inline-flex h-10 min-w-0 items-center justify-center gap-1 rounded-xl border border-edge bg-surface-4 px-1.5 text-xs font-medium text-faint transition-all duration-200 hover:border-faint hover:text-strong"
             >
                 <Eye className="h-3.5 w-3.5 shrink-0" />
                 <span className="min-w-0 truncate max-[374px]:hidden">{t("editor.preview")}</span>
@@ -3702,7 +3705,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
 
                     <div className="mx-1 mt-2 flex min-h-11 items-center gap-2.5 rounded-md px-2.5 py-2">
                         <Globe className="h-4 w-4 shrink-0 text-faint" />
-                        <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-dim">
+                        <span className="shrink-0 text-xs font-semibold text-dim">
                             {t("editor.cvLanguage")}
                         </span>
                         <UiSelect
@@ -3733,7 +3736,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                                 ))}
                             </SelectContent>
                         </UiSelect>
-                        <button
+                        <Button
                             type="button"
                             onClick={() => {
                                 requestCustomizePanel("languageRegion");
@@ -3741,32 +3744,32 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                             }}
                             aria-label={t("editor.languageRegionSettings")}
                             title={t("editor.languageRegionSettings")}
-                            className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-[11px] text-faint hover:bg-surface-4 hover:text-strong"
+                            variant="ghost" size="xs" className="ml-auto shrink-0"
                         >
                             {dateFormat}
                             <ChevronRight className="h-3.5 w-3.5" />
-                        </button>
+                        </Button>
                     </div>
 
                     <button
                         type="button"
                         data-testid="content-overlay-elements"
                         onClick={() => requestCustomizePanel("designOverlays")}
-                        className="mx-1 mt-2 flex min-h-11 shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-left outline-none transition-colors hover:bg-surface-4 focus-visible:bg-surface-4 focus-visible:ring-1 focus-visible:ring-accent"
+                        className="mx-1 mt-2 flex min-h-11 shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-left outline-none transition-colors hover:bg-edge/60 focus-visible:bg-edge/60 focus-visible:ring-1 focus-visible:ring-accent"
                     >
                         <Palette className="h-4 w-4 shrink-0 text-faint" />
                         <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm text-bright">{t("editor.overlayElements")}</span>
                             <span className="block truncate text-xs text-faint">{t("editor.overlayElementsDescription")}</span>
                         </span>
-                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-edge px-1.5 text-[11px] font-medium tabular-nums text-mid">
+                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-edge px-1.5 text-xs font-medium tabular-nums text-mid">
                             {resume.settings.design?.elements?.length ?? 0}
                         </span>
                         <ChevronRight className="h-3.5 w-3.5 shrink-0 text-dim" />
                     </button>
 
                     {(showBasics || visibleSectionKeys.length > 0) && (
-                        <div className="px-3 pb-1 pt-3 text-[10px] font-semibold uppercase text-dim">
+                        <div className="px-3 pb-1 pt-3 text-xs font-semibold text-dim">
                             {t("palette.group.onResume")}
                         </div>
                     )}
@@ -3776,7 +3779,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                             type="button"
                             data-testid="sidebar-basics-card"
                             onClick={() => openSection("basics")}
-                            className="mx-1 flex min-h-11 shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-bright outline-none transition-colors hover:bg-surface-4 focus-visible:bg-surface-4 focus-visible:ring-1 focus-visible:ring-accent"
+                            className="mx-1 flex min-h-11 shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-bright outline-none transition-colors hover:bg-edge/60 focus-visible:bg-edge/60 focus-visible:ring-1 focus-visible:ring-accent"
                         >
                             <basicsDefinition.icon className="h-4 w-4 shrink-0 text-faint" />
                             <span className="min-w-0 flex-1 truncate">{t(basicsDefinition.labelKey)}</span>
@@ -3808,7 +3811,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                                 <div
                                     key={sectionKey}
                                     data-testid={`section-card-${sectionKey}`}
-                                    className={`mx-1 cursor-pointer rounded-md text-strong transition-colors hover:bg-surface-4 ${isSectionHiddenState ? "opacity-60" : ""}`}
+                                    className={`mx-1 cursor-pointer rounded-md text-strong transition-colors hover:bg-edge/60 ${isSectionHiddenState ? "opacity-60" : ""}`}
                                     onClick={openEditor}
                                 >
                                     <div className="flex min-h-11 items-center gap-2.5 px-2.5 py-2">
@@ -3819,7 +3822,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                                                 <span className="flex shrink-0 items-center gap-1">
                                                     <span
                                                         data-testid={`section-count-${sectionKey}`}
-                                                        className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-edge px-1.5 text-[11px] font-medium tabular-nums text-mid"
+                                                        className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-edge px-1.5 text-xs font-medium tabular-nums text-mid"
                                                     >
                                                         {rawEntries.length}
                                                     </span>
@@ -3827,7 +3830,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                                                         <span
                                                             data-testid={`section-hidden-count-${sectionKey}`}
                                                             title={t("editor.hiddenCount", { count: hiddenEntryCount })}
-                                                            className="inline-flex items-center gap-0.5 text-[11px] text-faint"
+                                                            className="inline-flex items-center gap-0.5 text-xs text-faint"
                                                         >
                                                             <EyeOff className="h-3 w-3" />
                                                             {hiddenEntryCount}
@@ -3863,31 +3866,31 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                                                 {isSectionHiddenState ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                                             </button>
                                             {!entryCfg && (
-                                                <button
+                                                <Button
                                                     type="button"
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         requestSectionRemoval(sectionKey);
                                                     }}
-                                                    className="flex h-7 w-7 items-center justify-center rounded-md text-faint transition-colors hover:bg-edge hover:text-danger"
+                                                    variant="ghost" size="icon-xs" className="hover:text-danger"
                                                     title={t("editor.deleteSectionAction", { label })}
                                                 >
                                                         <Trash2 className="h-3.5 w-3.5" />
-                                                </button>
+                                                </Button>
                                             )}
                                             {/* Section metadata editor. */}
-                                            <button
+                                            <Button
                                                 type="button"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     openEditor();
                                                 }}
                                                 data-testid={`section-edit-${sectionKey}`}
-                                                className="flex h-7 w-7 items-center justify-center rounded-md text-faint transition-colors hover:bg-edge hover:text-strong"
+                                                variant="ghost" size="icon-xs"
                                                 title={t("editor.editSectionAction", { label })}
                                             >
                                                 <Edit2 className="h-3.5 w-3.5" />
-                                            </button>
+                                            </Button>
                                         </div>
                                     </div>
 
@@ -3898,7 +3901,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
 
                     {availableContentDefs.length > 0 && (
                         <div className="shrink-0 pt-2">
-                            <div className="px-3 pb-1 pt-2 text-[10px] font-semibold uppercase text-dim">
+                            <div className="px-3 pb-1 pt-2 text-xs font-semibold text-dim">
                                 {t("palette.group.available")}
                             </div>
                             {availableContentDefs.map((def) => (
@@ -3907,7 +3910,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                                     type="button"
                                     onClick={() => addContentSection(def.id)}
                                     data-testid={`add-content-${def.id}`}
-                                    className="mx-1 flex min-h-11 w-[calc(100%-0.5rem)] items-center gap-2.5 rounded-md px-2.5 py-2 text-left outline-none transition-colors hover:bg-surface-4 focus-visible:bg-surface-4 focus-visible:ring-1 focus-visible:ring-accent"
+                                    className="mx-1 flex min-h-11 w-[calc(100%-0.5rem)] items-center gap-2.5 rounded-md px-2.5 py-2 text-left outline-none transition-colors hover:bg-edge/60 focus-visible:bg-edge/60 focus-visible:ring-1 focus-visible:ring-accent"
                                 >
                                     <def.icon className="h-4 w-4 shrink-0 text-faint" />
                                     <span className="min-w-0 flex-1 truncate text-sm text-mid">
@@ -3934,7 +3937,7 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                             type="button"
                             onClick={() => setImportDataOpen(true)}
                             data-testid="import-data-content"
-                            className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left outline-none transition-colors hover:bg-surface-4 focus-visible:bg-surface-4 focus-visible:ring-1 focus-visible:ring-accent"
+                            className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left outline-none transition-colors hover:bg-edge/60 focus-visible:bg-edge/60 focus-visible:ring-1 focus-visible:ring-accent"
                         >
                             <FileText className="h-4 w-4 shrink-0 text-faint" />
                             <span className="min-w-0 flex-1">

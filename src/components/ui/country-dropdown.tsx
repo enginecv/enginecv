@@ -21,6 +21,8 @@ import {
 } from "@/components/ui/command";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useTranslation } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 type Cca2 = string;
 
@@ -225,11 +227,11 @@ export function CountryDisplayToggle({
     };
     return (
         <div className={cn("space-y-1.5", className)}>
-            <span className="text-[10px] uppercase tracking-wider text-faint">
+            <span className="text-xs text-faint">
                 {label ?? t("country.showInPreview")}
             </span>
             <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] text-dim w-12 shrink-0">{t("country.flag")}</span>
+                <span className="text-xs text-dim w-12 shrink-0">{t("country.flag")}</span>
                 <ToggleGroup
                     type="single"
                     value={flag ? "on" : "off"}
@@ -241,7 +243,7 @@ export function CountryDisplayToggle({
                 </ToggleGroup>
             </div>
             <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] text-dim w-12 shrink-0">{t("country.name")}</span>
+                <span className="text-xs text-dim w-12 shrink-0">{t("country.name")}</span>
                 <ToggleGroup
                     type="single"
                     value={name}
@@ -341,15 +343,15 @@ export function CountryDropdown({
     return (
         <div className={cn("space-y-2", className)}>
             {label && (
-                <label className="text-[11px] font-medium text-faint uppercase tracking-wider block">
+                <Label className="block">
                     {label}
-                </label>
+                </Label>
             )}
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
-                    <button
+                    <Button
                         type="button"
-                        className="flex w-full items-center gap-2 rounded-xl border border-edge bg-surface-1 py-2 px-3 text-sm text-strong hover:border-faint focus:outline-none focus:border-faint transition-colors min-h-[42px]"
+                        variant="secondary" className="w-full min-h-[42px]"
                     >
                         <div className="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
                             {selected.length === 0 ? (
@@ -391,7 +393,7 @@ export function CountryDropdown({
                             )}
                         </div>
                         <ChevronDown className="h-4 w-4 text-faint shrink-0" />
-                    </button>
+                    </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-[22rem] p-0" align="start">
                     <Command>

@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 export function DiagramFrame({ caption, testId, children }: { caption: string; testId: string; children: ReactNode }) {
     return (
         <figure className="my-2 rounded-2xl border border-edge bg-surface-1 p-4 sm:p-6" data-testid={testId}>
-            <figcaption className="mb-4 font-[family-name:var(--font-geist-mono)] text-[11px] uppercase tracking-[0.16em] text-faint">
+            <figcaption className="mb-4 font-[family-name:var(--font-geist-mono)] text-xs text-faint">
                 {caption}
             </figcaption>
             {children}
@@ -43,7 +43,7 @@ export function Zone({
                 <span className="text-accent" aria-hidden="true">{icon}</span>
                 <span className="min-w-0 flex-1">{title}</span>
                 {tag && (
-                    <span className="shrink-0 rounded-full border border-edge px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-mid">
+                    <span className="shrink-0 rounded-full border border-edge px-2 py-0.5 text-xs font-medium text-mid">
                         {tag}
                     </span>
                 )}
@@ -60,7 +60,7 @@ export function Item({ icon, children, code }: { icon: ReactNode; children: Reac
             <span className="mt-1 shrink-0" aria-hidden="true">{icon}</span>
             <span className="min-w-0">
                 {children}
-                {code && <code className="mt-0.5 block break-words font-[family-name:var(--font-geist-mono)] text-[11px] text-mid">{code}</code>}
+                {code && <code className="mt-0.5 block break-words font-[family-name:var(--font-geist-mono)] text-xs text-mid">{code}</code>}
             </span>
         </li>
     );
@@ -84,7 +84,7 @@ export function Connector({ label, both = false }: { label?: string; both?: bool
                     </>
                 )}
             </svg>
-            {label && <span className="max-w-[7rem] text-center text-[10px] font-medium uppercase leading-tight tracking-wide">{label}</span>}
+            {label && <span className="max-w-[7rem] text-center text-xs font-medium leading-tight">{label}</span>}
         </div>
     );
 }

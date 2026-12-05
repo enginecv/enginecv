@@ -22,10 +22,10 @@ import { PasswordField } from "@/components/ui/PasswordField";
 import { recordSuccessfulExport, useExportSupportPromptStore } from "@/lib/preferences/export-support";
 import { markPrintTipSeen } from "@/lib/preferences/onboarding";
 import { PrintPathTip } from "@/components/editor/PrintPathTip";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { ExportDialogFrame, ExportNotice, ExportToggleRow } from "@/components/editor/export-dialog-parts";
 import { GithubReadmeDialog } from "@/components/editor/GithubReadmeDialog";
 import dynamic from "next/dynamic";
+import { Button } from "@/components/ui/button";
 
 // Loaded with the export dialog, not the editor: it pulls in the authoring module.
 const CopyForAiPanel = dynamic(() => import("@/components/editor/CopyForAiPanel").then((module) => module.CopyForAiPanel), { ssr: false });
@@ -129,25 +129,12 @@ export function ExportDialog({ open, onClose, resume, paperSize, onNeedPreview }
         () => (selectedFormat === "jsonresume" ? resumeToJsonResume(resume, { includePhoto: jsonResumeIncludePhoto }).report : null),
         [selectedFormat, resume, jsonResumeIncludePhoto],
     );
-    // The README dialog replaces this one; it owns focus and Escape while shown.
-    const formatsOpen = open && !readmeOpen;
 
     const exportMessages = {
         secureEncryptedExportUnavailable: t("export.secureEncryptedExportUnavailable"),
         printDialogUnavailable: t("export.printDialogUnavailable"),
         encryptionKeyRequired: t("export.encryptionKeyRequired"),
     };
-
-    useEffect(() => {
-        if (!formatsOpen) return;
-
-        const handleEsc = (event: KeyboardEvent) => {
-            if (event.key === "Escape") onClose();
-        };
-
-        document.addEventListener("keydown", handleEsc);
-        return () => document.removeEventListener("keydown", handleEsc);
-    }, [formatsOpen, onClose]);
 
     useEffect(() => {
         if (!open) return;
@@ -189,8 +176,6 @@ export function ExportDialog({ open, onClose, resume, paperSize, onNeedPreview }
             mobileViewportQuery?.removeEventListener("change", updateMobilePdfSupport);
         };
     }, [open]);
-
-    const dialogRef = useDialogFocus<HTMLDivElement>(formatsOpen); // Escape is already handled by this dialog.
 
     if (!open) return null;
 
@@ -427,13 +412,13 @@ export function ExportDialog({ open, onClose, resume, paperSize, onNeedPreview }
     );
 
     const renderCopyOptions = (format: CopyableFormat) => (
-        <button
+        <Button
             type="button"
             onClick={() => void handleCopy(format)}
             disabled={exporting || copyStatus === "copying"}
             data-testid="export-copy-clipboard"
             aria-live="polite"
-            className="ml-2 flex h-8 items-center gap-2 rounded-lg border border-edge px-2.5 text-xs text-mid transition-colors hover:bg-surface-4 hover:text-strong disabled:cursor-wait disabled:opacity-50"
+            variant="secondary" size="sm" className="ml-2"
         >
             {copyStatus === "copied" ? (
                 <Check className="h-3.5 w-3.5 text-accent" />
@@ -445,7 +430,7 @@ export function ExportDialog({ open, onClose, resume, paperSize, onNeedPreview }
             {copyStatus === "copied"
                 ? t("export.copied")
                 : t("export.copyFormat", { format: selectedFormatConfig.label })}
-        </button>
+        </Button>
     );
 
     const renderDefaultOptions = () => (
@@ -459,7 +444,6 @@ export function ExportDialog({ open, onClose, resume, paperSize, onNeedPreview }
 
     return (
         <ExportDialogFrame
-            dialogRef={dialogRef}
             onClose={onClose}
             formatCards={formatCards}
             selectedFormat={selectedFormat}
@@ -519,7 +503,7 @@ export function ExportDialog({ open, onClose, resume, paperSize, onNeedPreview }
             )}
 
             {exportError && (
-                <p className="mt-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-xs text-danger-soft">
+                <p className="mt-3 rounded-lg border border-danger/20 bg-danger/5 px-3 py-2 text-xs text-danger-soft">
                     {exportError}
                 </p>
             )}

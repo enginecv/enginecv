@@ -4,6 +4,7 @@ import { Archive, GitFork, Star } from "lucide-react";
 import { useMemo } from "react";
 import { useTranslation } from "@/lib/i18n";
 import { type NormalizedRepository } from "@/lib/import/provider";
+import { Button } from "@/components/ui/button";
 
 interface RepoPickerProps {
     repos: NormalizedRepository[];
@@ -52,20 +53,20 @@ export function RepoPicker({
                     {selectedNames.size}/{orderedRepos.length}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                    <button
+                    <Button
                         type="button"
                         onClick={onSelectAll}
-                        className="rounded-lg border border-edge px-3 py-1.5 text-xs font-medium text-bright transition-colors hover:border-faint hover:text-strong"
+                        variant="secondary" size="sm"
                     >
                         {t("githubImport.selectAll")}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
                         onClick={onClearAll}
-                        className="rounded-lg border border-edge px-3 py-1.5 text-xs font-medium text-bright transition-colors hover:border-faint hover:text-strong"
+                        variant="secondary" size="sm"
                     >
                         {t("githubImport.clearAll")}
-                    </button>
+                    </Button>
                 </div>
             </div>
 
@@ -92,7 +93,7 @@ export function RepoPicker({
                                 type="checkbox"
                                 checked={checked}
                                 onChange={() => onToggle(repo.name)}
-                                className="mt-1 h-4 w-4 accent-accent"
+                                className="mt-1 h-4 w-4"
                             />
                             <span className="min-w-0 flex-1">
                                 <span className="flex min-w-0 flex-wrap items-center gap-2">
@@ -100,13 +101,13 @@ export function RepoPicker({
                                         {repo.name}
                                     </span>
                                     {repo.isFork && (
-                                        <span className="inline-flex items-center gap-1 rounded-full border border-info-line bg-info-tint px-2 py-0.5 text-[11px] text-info-soft">
+                                        <span className="inline-flex items-center gap-1 rounded-full border border-info-line bg-info-tint px-2 py-0.5 text-xs text-info-soft">
                                             <GitFork className="h-3 w-3" />
                                             {t("githubImport.forkBadge")}
                                         </span>
                                     )}
                                     {repo.isArchived && (
-                                        <span className="inline-flex items-center gap-1 rounded-full border border-warning-tint2 bg-warning-tint px-2 py-0.5 text-[11px] text-warning">
+                                        <span className="inline-flex items-center gap-1 rounded-full border border-warning-tint2 bg-warning-tint px-2 py-0.5 text-xs text-warning">
                                             <Archive className="h-3 w-3" />
                                             {t("githubImport.archivedBadge")}
                                         </span>

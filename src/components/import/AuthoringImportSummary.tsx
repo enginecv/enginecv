@@ -108,7 +108,7 @@ export function AuthoringImportSummary({ result, parseNotices }: AuthoringImport
                                 if (group.length === 0) return null;
                                 return (
                                     <div key={kind} data-testid={`paste-from-ai-notice-group-${kind}`}>
-                                        <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-faint">
+                                        <h4 className="flex items-center gap-1.5 text-xs font-semibold text-faint">
                                             {KIND_ICONS[kind]}
                                             {t(`authoring.noticeKind.${kind}`)}
                                         </h4>
@@ -117,7 +117,7 @@ export function AuthoringImportSummary({ result, parseNotices }: AuthoringImport
                                                 <li key={`${notice.code}-${notice.path}-${index}`} className="text-sm text-mid" data-testid="paste-from-ai-notice">
                                                     <span className="break-words">{t(`authoring.notice.${notice.code}`, notice.params)}</span>
                                                     {notice.path !== DOCUMENT_PATH && (
-                                                        <code className="ml-1.5 break-all rounded bg-surface-3 px-1 py-0.5 text-[11px] text-faint">{notice.path}</code>
+                                                        <code className="ml-1.5 break-all rounded bg-surface-3 px-1 py-0.5 text-xs text-faint">{notice.path}</code>
                                                     )}
                                                 </li>
                                             ))}

@@ -94,12 +94,27 @@ test.describe("build a CV and export it", () => {
         await buildCvFromScratch(page);
 
         // The print window gets the preview's pages.
+        // Headless Chromium can dismiss native printing and close the popup
+        // before Playwright inspects it. Record the actual print invocation.
+        await page.evaluate(() => {
+            const open = window.open.bind(window);
+            window.open = (...args) => {
+                const popup = open(...args);
+                if (popup) {
+                    popup.print = () => {
+                        popup.document.body.dataset.printInvoked = "true";
+                    };
+                }
+                return popup;
+            };
+        });
         await page.getByTestId("export-menu-button").first().click();
         await page.getByTestId("export-format-pdf").click();
         const popupPromise = context.waitForEvent("page");
         await page.getByTestId("export-confirm-button").click();
         const popup = await popupPromise;
         await popup.waitForLoadState();
+        await expect(popup.locator("body")).toHaveAttribute("data-print-invoked", "true");
         await expect(popup.locator(".resume-page").first()).toContainText("Smoke Role");
         await popup.close();
 

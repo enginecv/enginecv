@@ -8,6 +8,8 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { DASHBOARD_PAGE_SIZES, type DashboardPageSize, type DashboardSort } from "@/lib/dashboard-list";
 import { useTranslation } from "@/lib/i18n";
 import { TOOLBAR_BUTTON_CLASS } from "./layout";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface ChoiceMenuProps<T extends string> {
     value: T;
@@ -47,7 +49,7 @@ export function ChoiceMenu<T extends string>({ value, options, label, onChange, 
                 </button>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-52 p-1.5">
-                <p className="px-2 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-faint">{title}</p>
+                <p className="px-2 pb-1.5 pt-1 text-xs font-semibold text-faint">{title}</p>
                 {options.map((option) => {
                     const isActive = option === value;
                     return (
@@ -61,7 +63,7 @@ export function ChoiceMenu<T extends string>({ value, options, label, onChange, 
                             }}
                             data-testid={`${testId}-${option}`}
                             className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors ${
-                                isActive ? "bg-surface-4 text-strong" : "text-mid hover:bg-surface-4/70 hover:text-strong"
+                                isActive ? "bg-edge/60 text-strong" : "text-mid hover:bg-edge/60 hover:text-strong"
                             }`}
                         >
                             {isActive ? (
@@ -209,7 +211,7 @@ export function Pager({ page, pageCount, onChange, testId }: PagerProps) {
     const { t } = useTranslation();
     if (pageCount <= 1) return null;
 
-    const button = "flex h-9 w-9 items-center justify-center rounded-lg border border-edge text-faint transition-colors hover:border-faint hover:text-strong disabled:opacity-35 disabled:hover:border-edge disabled:hover:text-faint";
+    const button = cn(buttonVariants({ variant: "secondary", size: "icon" }), "flex");
 
     return (
         <nav aria-label={t("dashboard.pagination")} data-testid={testId} className="mt-8 flex items-center justify-center gap-3">

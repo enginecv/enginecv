@@ -20,7 +20,7 @@ export function BlogLayout({ children, title, description }: BlogLayoutProps) {
                 <div className="mx-auto max-w-6xl">
                     {title || description ? (
                         <header className="max-w-3xl border-b border-edge pb-10">
-                            <p className="text-sm font-medium uppercase tracking-[0.24em] text-faint">
+                            <p className="text-sm font-medium text-faint">
                                 EngineCV {t("footer.blog")}
                             </p>
                             {title ? (

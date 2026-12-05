@@ -4,6 +4,8 @@ import { Copy, Link2, Lock, Send, Unlock } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import type { LetterDocument } from "@/lib/letters/schema";
 import { PaneSection } from "./fields";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /**
  * Where the letter stands: a draft follows its CV; a sent or frozen letter keeps what
@@ -23,12 +25,12 @@ export function StatusPane({ letter, busy, canDuplicate, onMarkSent, onUnfreeze,
     const { t } = useTranslation();
     const frozenOn = letter.frozen ? new Date(letter.frozen.at).toLocaleDateString() : "";
     const draft = letter.status === "draft";
-    const button = "flex items-center gap-2 rounded-xl border border-edge bg-surface-1 px-3 py-2 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong disabled:opacity-50";
+    const button = cn(buttonVariants({ variant: "secondary" }), "flex");
 
     return (
         <PaneSection title={t("letters.section.status")} testId="letter-status-pane">
             <div className="flex flex-wrap items-center gap-2">
-                <span className={`rounded-md px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${draft ? "bg-surface-1 text-mid" : "bg-accent/15 text-accent"}`} data-testid="letter-status-chip">
+                <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${draft ? "bg-surface-1 text-mid" : "bg-accent/15 text-accent"}`} data-testid="letter-status-chip">
                     {t(`letters.status.${letter.status}`)}
                 </span>
                 <p className="text-xs text-mid" data-testid="letter-status-text">

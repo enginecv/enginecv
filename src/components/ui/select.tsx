@@ -5,6 +5,7 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown, ChevronUp } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { fieldClass } from "./input";
 
 const Select = SelectPrimitive.Root;
 const SelectGroup = SelectPrimitive.Group;
@@ -17,7 +18,7 @@ const SelectTrigger = React.forwardRef<
     <SelectPrimitive.Trigger
         ref={ref}
         className={cn(
-            "inline-flex h-7 items-center justify-between gap-1.5 rounded-md border border-surface-5 bg-surface-3 px-2.5 py-1 text-sm text-strong hover:border-edge focus:outline-none focus:border-faint transition-colors data-[placeholder]:text-faint [&>span]:line-clamp-1",
+            "inline-flex h-8 items-center justify-between gap-1.5 rounded-lg border border-edge bg-surface-1 px-2.5 py-1 text-sm text-strong hover:border-edge-strong focus:outline-none focus:border-accent/60 transition-colors data-[placeholder]:text-faint [&>span]:line-clamp-1",
             className
         )}
         {...props}
@@ -67,7 +68,7 @@ const SelectContent = React.forwardRef<
             ref={ref}
             position={position}
             className={cn(
-                "relative z-[60] max-h-[var(--radix-select-content-available-height)] min-w-[8rem] overflow-hidden rounded-md border border-edge bg-surface-1 text-strong shadow-xl",
+                "relative z-[250] max-h-[var(--radix-select-content-available-height)] min-w-[8rem] overflow-hidden rounded-xl border border-edge bg-surface-4 text-strong shadow-xl",
                 position === "popper" &&
                     "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
                 className
@@ -97,7 +98,7 @@ const SelectItem = React.forwardRef<
     <SelectPrimitive.Item
         ref={ref}
         className={cn(
-            "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm py-1.5 pl-7 pr-2 text-sm outline-none hover:bg-surface-4 focus:bg-surface-4 data-[state=checked]:text-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
+            "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-sm py-1.5 pl-7 pr-2 text-sm outline-none hover:bg-edge/60 focus:bg-edge/60 data-[state=checked]:text-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
             className
         )}
         {...props}
@@ -112,7 +113,37 @@ const SelectItem = React.forwardRef<
 ));
 SelectItem.displayName = SelectPrimitive.Item.displayName;
 
+interface OptionSelectProps {
+    value: string;
+    options: readonly { value: string; label: string }[];
+    onChange: (value: string) => void;
+    /** Shown while nothing is chosen (value ""). */
+    placeholder?: string;
+    id?: string;
+    disabled?: boolean;
+    className?: string;
+    "aria-label"?: string;
+    "data-testid"?: string;
+}
+
+/** A dropdown of plain text options, sized like a text field. */
+function OptionSelect({ value, options, onChange, placeholder, disabled, className, ...trigger }: OptionSelectProps) {
+    return (
+        <Select value={value} onValueChange={onChange} disabled={disabled}>
+            <SelectTrigger {...trigger} data-value={value} className={fieldClass(cn("inline-flex h-auto text-left", className))}>
+                <SelectValue placeholder={placeholder} />
+            </SelectTrigger>
+            <SelectContent>
+                {options.map((option) => (
+                    <SelectItem key={option.value} value={option.value} data-value={option.value}>{option.label}</SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+    );
+}
+
 export {
+    OptionSelect,
     Select,
     SelectGroup,
     SelectValue,

@@ -8,8 +8,8 @@ export const en: Translations = {
   "nav.faq": "FAQ",
   "nav.blog": "Blog",
   "nav.contact": "Contact",
-  "nav.openApp": "Open App",
-  "nav.startBuilding": "Start Building",
+  "nav.openApp": "Open app",
+  "nav.startBuilding": "Start building",
   "nav.pricing": "Pricing",
 
   // Pricing Page
@@ -139,7 +139,7 @@ export const en: Translations = {
   "landing.faq.q5": "Can an AI agent edit my resume?",
   "landing.faq.a5": "Yes, on your own computer. In Chrome or Edge you can connect a workspace folder; a local agent such as Claude Code or Codex edits the files in it and EngineCV follows, checking every change and keeping a restore point. EngineCV uploads nothing, but the agent may send the files to its own model provider, so use one you trust.",
 
-  "landing.cta.title": "Start Building Your CV Today",
+  "landing.cta.title": "Start building your CV today",
   "landing.cta.noSignup": "No account required. Start locally and export whenever you want.",
   "landing.freeTools.kicker": "Free tools",
   "landing.freeTools.title": "Start from what you already have",
@@ -162,8 +162,8 @@ export const en: Translations = {
   "landing.safety.deviceDetail": "This device",
   "landing.safety.exportNode": "You export",
   "landing.safety.exportDetail": "Only when you choose",
-  "landing.safety.title1": "Your Resume Stays",
-  "landing.safety.title2": "On This Device",
+  "landing.safety.title1": "Your resume stays",
+  "landing.safety.title2": "on this device",
   "landing.safety.description": "EngineCV does not upload your resume to our servers. Your browser saves it on this device. You decide when it leaves by downloading or sharing an export.",
   "landing.safety.noServerCopy": "No account means no server copy",
   "landing.safety.noResumeAnalytics": "Page analytics are cookieless and never include your resume",
@@ -196,16 +196,17 @@ export const en: Translations = {
 
   // Hero
   "hero.noPrefix": "No",
-  "hero.noTermAccount": "Account",
-  "hero.noTermPaywall": "Paywall",
-  "hero.noTermNonsense": "Nonsense",
-  "hero.headline": "The résumé builder that doesn't hold your CV hostage.",
-  "hero.startBuilding": "Build My Resume — Free",
-  "hero.viewTemplates": "Explore Templates",
+  "hero.noTermAccount": "account",
+  "hero.noTermPaywall": "paywall",
+  "hero.noTermNonsense": "nonsense",
+  "hero.headline": "The résumé builder that doesn't hold your CV hostage",
+  "hero.headlineAccent": "hostage",
+  "hero.startBuilding": "Build my resume, free",
+  "hero.viewTemplates": "Explore templates",
   "landing.hero.localNote": "No account needed. Your resume stays on your device.",
 
   // How It Works
-  "howItWorks.title": "How It Works",
+  "howItWorks.title": "How it works",
   "howItWorks.step": "Step",
 
   // Features Grid
@@ -219,11 +220,11 @@ export const en: Translations = {
   // Privacy Section
 
   // FAQ
-  "faq.title": "Frequently Asked Questions",
+  "faq.title": "Frequently asked questions",
   "faq.subtitle": "Got questions? We've got answers.",
 
   // Final CTA
-  "cta.button": "Start Building Your Resume",
+  "cta.button": "Start building your resume",
 
   // Footer
   "footer.features": "Features",

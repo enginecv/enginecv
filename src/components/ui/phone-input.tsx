@@ -30,6 +30,8 @@ import {
 } from "@/components/ui/command";
 
 import "react-phone-number-input/style.css";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 export interface PhoneInputProps {
     label?: string;
@@ -72,9 +74,9 @@ export function PhoneInput({
     return (
         <div className={cn("space-y-2", className)}>
             {label && (
-                <label className="text-[11px] font-medium text-faint uppercase tracking-wider block">
+                <Label className="block">
                     {label}
-                </label>
+                </Label>
             )}
             <RPNInput
                 className="flex w-full"
@@ -153,9 +155,9 @@ export function MultiPhoneInput({
     return (
         <div className={cn("space-y-2", className)}>
             {label && (
-                <label className="text-[11px] font-medium text-faint uppercase tracking-wider block">
+                <Label className="block">
                     {label}
-                </label>
+                </Label>
             )}
             <div className="space-y-2">
                 {phones.map((phone, index) => (
@@ -168,26 +170,26 @@ export function MultiPhoneInput({
                             />
                         </div>
                         {phones.length > 1 && (
-                            <button
+                            <Button
                                 type="button"
                                 onClick={() => removeEntry(index)}
                                 aria-label={t("input.removePhone")}
-                                className="text-faint hover:text-danger transition-colors p-1.5 rounded-md hover:bg-surface-4 shrink-0 mt-1"
+                                variant="ghost" size="icon-xs" className="hover:text-danger mt-1"
                             >
                                 <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            </Button>
                         )}
                     </div>
                 ))}
             </div>
-            <button
+            <Button
                 type="button"
                 onClick={addEntry}
-                className="inline-flex items-center gap-1.5 text-xs text-dim hover:text-strong transition-colors px-2 py-1 rounded-md hover:bg-surface-4"
+                variant="ghost" size="xs"
             >
                 <Plus className="w-3.5 h-3.5" />
                 {addLabel}
-            </button>
+            </Button>
         </div>
     );
 }

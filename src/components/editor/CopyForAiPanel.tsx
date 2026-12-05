@@ -6,6 +6,8 @@ import { copyTextToClipboard } from "@/lib/export-clipboard";
 import { useTranslation } from "@/lib/i18n";
 import { AgentHelp } from "./AgentHelp";
 import type { Resume } from "@/lib/schema";
+import { Button } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
 
 type AuthoringModule = typeof import("@/lib/agent/authoring");
 
@@ -73,18 +75,18 @@ export function CopyForAiPanel({ resume }: { resume: Resume }) {
                     <span className="block text-sm font-medium text-strong">{t("authoring.copyForAi.title")}</span>
                     <span className="block text-xs leading-relaxed text-faint">{t("authoring.copyForAi.desc")}</span>
                 </span>
-                <button
+                <Button
                     type="button"
                     onClick={() => void copy()}
                     disabled={status === "copying"}
                     data-testid="export-copy-for-ai-button"
-                    className="flex h-8 shrink-0 items-center gap-2 rounded-lg border border-edge px-2.5 text-xs text-mid transition-colors hover:bg-surface-4 hover:text-strong disabled:cursor-wait disabled:opacity-50"
+                    variant="secondary" size="sm" className="shrink-0"
                 >
                     {status === "copied" ? <Check className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                         : status === "copying" ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                         : <ClipboardCopy className="h-3.5 w-3.5" aria-hidden="true" />}
                     {status === "copied" ? t("authoring.copyForAi.done") : t("authoring.copyForAi.button")}
-                </button>
+                </Button>
             </div>
 
             <label htmlFor={checkboxId} className="mt-2 flex cursor-pointer items-start gap-2 pl-7 text-xs text-mid">
@@ -97,7 +99,7 @@ export function CopyForAiPanel({ resume }: { resume: Resume }) {
                         setStatus("idle");
                     }}
                     data-testid="export-copy-for-ai-personal"
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-accent"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
                 />
                 <span>
                     <span className="block text-strong">{t("authoring.copyForAi.personal")}</span>
@@ -135,7 +137,7 @@ export function CopyForAiPanel({ resume }: { resume: Resume }) {
                         rows={6}
                         aria-label={t("authoring.copyForAi.title")}
                         onFocus={(event) => event.currentTarget.select()}
-                        className="w-full resize-y rounded-lg border border-edge bg-surface-2 px-2.5 py-2 font-mono text-[11px] leading-5 text-mid focus:outline-none"
+                        className={fieldClass("resize-y font-mono leading-5 text-xs")}
                     />
                 </div>
             )}

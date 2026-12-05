@@ -5,6 +5,8 @@ import { X, Plus, Save } from "lucide-react";
 
 import type { TemplateMeta } from "@/lib/templates/template-schema";
 import { useTranslation } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
 
 const SUGGESTED_TAGS = ["Simple", "Modern", "Creative", "Clean", "Compact", "Classic"];
 
@@ -76,14 +78,14 @@ export function SaveAsTemplateDialog({ open, onClose, onSave, initialName }: Sav
             <div className="w-full max-w-md max-h-[88dvh] overflow-y-auto rounded-2xl border border-edge bg-surface-2 p-5 text-strong shadow-2xl sm:p-6">
                 <div className="flex items-center justify-between mb-4">
                     <h2 className="text-lg font-semibold">{t("saveTemplate.title")}</h2>
-                    <button
+                    <Button
                         type="button"
                         onClick={onClose}
-                        className="w-8 h-8 rounded-lg border border-edge text-faint hover:text-strong hover:border-faint transition-colors flex items-center justify-center"
+                        variant="secondary" size="icon-sm"
                         aria-label={t("common.close")}
                     >
                         <X className="w-4 h-4" />
-                    </button>
+                    </Button>
                 </div>
 
                 <p className="text-xs text-bright mb-5">
@@ -97,7 +99,7 @@ export function SaveAsTemplateDialog({ open, onClose, onSave, initialName }: Sav
                             type="text"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            className="w-full bg-surface-4 border border-edge rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-faint placeholder:text-faint"
+                            className={fieldClass()}
                         />
                     </div>
 
@@ -107,7 +109,7 @@ export function SaveAsTemplateDialog({ open, onClose, onSave, initialName }: Sav
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             rows={2}
-                            className="w-full bg-surface-4 border border-edge rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-faint placeholder:text-faint resize-none"
+                            className={fieldClass("resize-none")}
                             placeholder={t("saveTemplate.notesPlaceholder")}
                         />
                     </div>
@@ -144,17 +146,17 @@ export function SaveAsTemplateDialog({ open, onClose, onSave, initialName }: Sav
                                     }
                                 }}
                                 placeholder={t("editor.customTagsPlaceholder")}
-                                className="flex-1 bg-surface-4 border border-edge rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-faint placeholder:text-faint"
+                                className={fieldClass("flex-1")}
                             />
-                            <button
+                            <Button
                                 type="button"
                                 onClick={() => addTag(tagDraft)}
                                 disabled={!tagDraft.trim()}
-                                className="w-9 h-9 rounded-lg bg-surface-4 border border-edge text-faint hover:text-strong hover:border-faint disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+                                variant="secondary" size="icon"
                                 aria-label={t("saveTemplate.addTag")}
                             >
                                 <Plus className="w-4 h-4" />
-                            </button>
+                            </Button>
                         </div>
                         <div className="flex flex-wrap gap-1.5 mt-2">
                             {SUGGESTED_TAGS.filter((suggested) => !tags.includes(suggested)).map((tag) => (
@@ -162,7 +164,7 @@ export function SaveAsTemplateDialog({ open, onClose, onSave, initialName }: Sav
                                     type="button"
                                     key={tag}
                                     onClick={() => addTag(tag)}
-                                    className="px-2 py-1 rounded-md text-[11px] border border-dashed border-edge text-faint hover:text-strong hover:border-faint transition-colors"
+                                    className="px-2 py-1 rounded-md text-xs border border-dashed border-edge text-faint hover:text-strong hover:border-faint transition-colors"
                                 >
                                     + {tag}
                                 </button>
@@ -172,21 +174,20 @@ export function SaveAsTemplateDialog({ open, onClose, onSave, initialName }: Sav
                 </div>
 
                 <div className="flex justify-end gap-2 mt-6">
-                    <button
+                    <Button
                         type="button"
                         onClick={onClose}
-                        className="px-4 py-2 rounded-xl text-sm font-medium border border-edge text-bright hover:text-strong hover:border-faint transition-colors"
+                        variant="secondary"
                     >
                         {t("dashboard.cancel")}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
                         onClick={handleSave}
                         disabled={saving}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-accent text-surface-2 hover:bg-accent-soft transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <Save className="w-4 h-4" /> {t("saveTemplate.save")}
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

@@ -3,6 +3,7 @@
 import { CheckCircle2, TriangleAlert } from "lucide-react";
 import type { StorageTranslate } from "@/lib/storage-registry/messages";
 import type { DeletionResult } from "@/lib/storage-registry/wipe";
+import { Button } from "@/components/ui/button";
 
 export function DeletionResultView({ result, ts, onRetry }: { result: DeletionResult; ts: StorageTranslate; onRetry: () => void }) {
     const complete = result.status === "complete";
@@ -43,19 +44,18 @@ export function DeletionResultView({ result, ts, onRetry }: { result: DeletionRe
 
             <div className="flex flex-wrap gap-3">
                 {!complete && (
-                    <button type="button" onClick={onRetry} className="rounded-xl border border-edge px-4 py-2 text-sm font-medium text-strong hover:border-faint">
+                    <Button type="button" onClick={onRetry} variant="secondary">
                         {ts("yourData.result.retry")}
-                    </button>
+                    </Button>
                 )}
-                <button
+                <Button
                     type="button"
                     // A full navigation, so the app starts again as on a first visit.
                     onClick={() => window.location.assign("/")}
-                    className="rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-surface-1 hover:bg-accent-soft"
                     data-autofocus
                 >
                     {ts("yourData.result.continue")}
-                </button>
+                </Button>
             </div>
         </div>
     );

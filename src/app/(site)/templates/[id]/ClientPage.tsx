@@ -13,6 +13,8 @@ import { CustomizeSidebar } from "@/components/editor/CustomizeSidebar";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { useTranslation } from "@/lib/i18n";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
 
 export default function TemplateEditorPage({ params }: { params: Promise<{ id: string }> }) {
     const { t, locale } = useTranslation();
@@ -91,7 +93,7 @@ export default function TemplateEditorPage({ params }: { params: Promise<{ id: s
                 <p className="text-sm text-bright">{t("templateEditor.notFound")}</p>
                 <Link
                     href="/dashboard"
-                    className="px-4 py-2 rounded-xl text-sm font-medium bg-accent text-surface-2 hover:bg-accent-soft transition-colors"
+                    className={buttonVariants()}
                 >
                     {t("palette.backToDashboard")}
                 </Link>
@@ -128,24 +130,24 @@ export default function TemplateEditorPage({ params }: { params: Promise<{ id: s
                             className="text-sm font-medium text-strong/90 bg-transparent border-none outline-none placeholder:text-strong/50 w-56 truncate p-0 focus:ring-0 disabled:cursor-not-allowed"
                         />
                         {isTemplateReadOnly ? (
-                            <span className="text-[11px] text-info flex items-center gap-1">
+                            <span className="text-xs text-info flex items-center gap-1">
                                 <Lock className="w-3 h-3" /> {t("templateEditor.readOnly")}
                             </span>
                         ) : isSaving ? (
-                            <span className="text-[11px] text-info flex items-center">
+                            <span className="text-xs text-info flex items-center">
                                 <Loader2 className="w-3 h-3 mr-1 animate-spin" /> {t("dashboard.saving")}
                             </span>
                         ) : isDirty ? (
-                            <span className="text-[11px] text-accent">{t("dashboard.unsaved")}</span>
+                            <span className="text-xs text-accent">{t("dashboard.unsaved")}</span>
                         ) : lastSavedAt ? (
-                            <span className="text-[11px] text-faint">
+                            <span className="text-xs text-faint">
                                 {t("dashboard.savedAt", { time: new Date(lastSavedAt).toLocaleTimeString(locale, {
                                     hour: "2-digit",
                                     minute: "2-digit",
                                 }) })}
                             </span>
                         ) : (
-                            <span className="text-[11px] text-faint">{t("templateEditor.title")}</span>
+                            <span className="text-xs text-faint">{t("templateEditor.title")}</span>
                         )}
                     </div>
                 </div>
@@ -154,22 +156,21 @@ export default function TemplateEditorPage({ params }: { params: Promise<{ id: s
                     <ThemeToggle />
                     <LanguageSwitcher compact />
                     {!isTemplateReadOnly && (
-                        <button
+                        <Button
                             type="button"
                             onClick={() => saveTemplateToDb()}
-                            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium bg-accent text-surface-2 hover:bg-accent-soft transition-colors"
                         >
                             <Save className="w-4 h-4" /> {t("editor.save")}
-                        </button>
+                        </Button>
                     )}
                     {!isTemplateReadOnly && (
-                        <button
+                        <Button
                             type="button"
                             onClick={handleDelete}
-                            className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium border border-edge text-bright hover:text-danger hover:border-danger/60 transition-colors"
+                            variant="secondary" className="hover:text-danger hover:border-danger/60"
                         >
                             <Trash2 className="w-4 h-4" /> {t("editor.delete")}
-                        </button>
+                        </Button>
                     )}
                 </div>
             </header>
@@ -181,7 +182,7 @@ export default function TemplateEditorPage({ params }: { params: Promise<{ id: s
                     placeholder={t("templateEditor.description")}
                     disabled={isTemplateReadOnly}
                     onChange={(e) => setTemplateMeta({ description: e.target.value })}
-                    className="w-full max-w-2xl text-xs text-bright bg-transparent border border-edge rounded-lg px-3 py-2 placeholder:text-faint focus:outline-none focus:border-faint disabled:cursor-not-allowed"
+                    className={fieldClass("min-h-8 px-2.5 py-1 max-w-2xl text-xs")}
                 />
             </div>
 

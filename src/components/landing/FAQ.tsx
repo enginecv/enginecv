@@ -31,7 +31,7 @@ export function FAQ({ items, title, subtitle, id = "faq" }: FAQProps) {
     <section id={id} className="py-24 px-6">
       <div className="max-w-3xl mx-auto">
         <FadeIn>
-          <h2 className="text-3xl sm:text-4xl font-bold text-strong text-center mb-4">
+          <h2 className="display-heading mb-4 text-center text-3xl text-strong sm:text-4xl">
             {displayTitle}
           </h2>
           {displaySubtitle && (

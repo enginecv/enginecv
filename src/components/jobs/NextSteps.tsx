@@ -2,6 +2,7 @@
 
 import { CalendarDays, CalendarPlus, Check, Pencil, Plus, RotateCcw, Trash2, UserRound, X } from "lucide-react";
 import { useMemo, useState } from "react";
+import { DatePicker } from "@/components/ui/date-picker";
 import { useTranslation } from "@/lib/i18n";
 import { dateOnlyFormatter } from "@/lib/jobs/dates";
 import {
@@ -15,8 +16,10 @@ import { downloadCalendar } from "./calendar-download";
 import { InterviewDialog } from "./InterviewDialog";
 import { BUTTON_CLASS, FIELD_CLASS, LABEL_CLASS, runCommand, useCommandError } from "./shared";
 import { useToday } from "./useToday";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-const ICON_BUTTON = "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-faint hover:bg-surface-4 hover:text-strong";
+const ICON_BUTTON = cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "flex");
 const DUE_CLASS = { overdue: "text-danger", today: "text-warning", upcoming: "text-mid", undated: "text-faint" } as const;
 
 type Run = (operation: Parameters<typeof runCommand>[1], message?: string) => Promise<boolean>;
@@ -86,7 +89,7 @@ function TaskForm({ run }: { run: Run }) {
             </div>
             <div>
                 <label htmlFor="task-due" className={LABEL_CLASS}>{t("jobs.task.dueOn")}</label>
-                <input id="task-due" type="date" value={dueOn} onChange={(event) => setDueOn(event.target.value)} className={FIELD_CLASS} data-testid="task-due" />
+                <DatePicker id="task-due" fullDate value={dueOn} onChange={setDueOn} testId="task-due" />
             </div>
             <button type="submit" disabled={!title.trim()} className={BUTTON_CLASS} data-testid="task-add"><Plus className="h-4 w-4" aria-hidden="true" />{t("jobs.task.add")}</button>
         </form>

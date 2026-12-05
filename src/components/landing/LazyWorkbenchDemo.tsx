@@ -9,7 +9,7 @@ function DemoPlaceholder() {
         <div
             data-testid="landing-demo-placeholder"
             aria-hidden="true"
-            className="h-[776px] min-w-0 rounded-xl border border-edge-strong bg-surface-1 sm:h-[670px] lg:h-[720px]"
+            className="h-[448px] min-w-0 sm:h-[712px] lg:h-[788px] xl:h-[752px]"
         />
     );
 }

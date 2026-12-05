@@ -13,6 +13,8 @@ import { useTranslation } from "@/lib/i18n";
 import { SourceReadError, readAuthoringText, readSourceFile, type ReadSourceHelpers } from "@/lib/import/read-source";
 import { IMPORT_SOURCES, type SourceId } from "@/lib/import/sources";
 import type { StagedBatch } from "@/lib/import/staging/types";
+import { Button } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
 
 const LINKEDIN_ERRORS: Record<string, string> = {
     "too-large": "linkedinImport.errorTooLarge",
@@ -180,20 +182,20 @@ export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, ini
                     event.target.value = "";
                 }}
             />
-            <button
+            <Button
                 type="button"
                 disabled={busy}
                 onClick={() => inputRef.current?.click()}
-                className="min-h-11 rounded-md border border-edge px-4 text-sm text-bright outline-none transition-colors hover:bg-surface-4 focus-visible:ring-1 focus-visible:ring-accent disabled:opacity-50"
+                variant="secondary" size="lg"
             >
                 {t("importHub.chooseFile")}
-            </button>
-            <p className="font-[family-name:var(--font-geist-mono)] text-[11px] text-faint">{accept.split(",").join("  ")}</p>
+            </Button>
+            <p className="font-[family-name:var(--font-geist-mono)] text-xs text-faint">{accept.split(",").join("  ")}</p>
         </div>
     );
 
     const errorBox = error && (
-        <p role="alert" data-testid="import-hub-error" className="rounded-md border border-red-500/30 bg-red-500/10 p-3 text-sm text-danger-soft">
+        <p role="alert" data-testid="import-hub-error" className="rounded-md border border-danger/30 bg-danger/10 p-3 text-sm text-danger-soft">
             {error}
         </p>
     );
@@ -269,7 +271,7 @@ export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, ini
                                     rows={4}
                                     aria-label={t("authoring.copyInstructions")}
                                     onFocus={(event) => event.currentTarget.select()}
-                                    className="w-full rounded-md border border-edge bg-surface-1 p-2 text-xs text-bright"
+                                    className={fieldClass("text-xs")}
                                 />
                             </div>
                         )}
@@ -280,18 +282,18 @@ export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, ini
                             value={pasted}
                             onChange={(event) => setPasted(event.target.value)}
                             rows={10}
-                            className="w-full rounded-md border border-edge bg-surface-1 p-2 text-sm text-bright outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                            className={fieldClass()}
                         />
                         {errorBox}
-                        <button
+                        <Button
                             type="button"
                             disabled={!pasted.trim()}
                             onClick={() => void addPasted()}
                             data-testid="paste-from-ai-add"
-                            className="min-h-11 rounded-md border border-edge px-4 text-sm text-bright outline-none transition-colors hover:bg-surface-4 focus-visible:ring-1 focus-visible:ring-accent disabled:opacity-50"
+                            variant="secondary" size="lg"
                         >
                             {t("importHub.paste.add")}
-                        </button>
+                        </Button>
                     </section>
                 );
             case "github":
@@ -354,7 +356,7 @@ export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, ini
                                 data-testid={`import-hub-source-${source.id}`}
                                 onClick={() => setActive(source.id)}
                                 onKeyDown={(event) => moveTab(event, index)}
-                                className={`flex shrink-0 items-start gap-3 rounded-xl border p-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent md:w-full ${selected ? "border-accent bg-accent/5" : "border-transparent hover:bg-surface-4"}`}
+                                className={`flex shrink-0 items-start gap-3 rounded-xl border p-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent md:w-full ${selected ? "border-accent bg-accent/5" : "border-transparent hover:bg-edge/60"}`}
                             >
                                 <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${selected ? "text-accent" : "text-faint"}`} aria-hidden="true" />
                                 <span className="min-w-0 flex-1">
@@ -362,7 +364,7 @@ export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, ini
                                     {selected && <span className="hidden text-xs leading-5 text-mid md:block">{t(source.descriptionKey)}</span>}
                                 </span>
                                 {staged > 0 && (
-                                    <span className="mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-surface-2" aria-hidden="true">
+                                    <span className="mt-0.5 inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-semibold text-surface-2" aria-hidden="true">
                                         {staged}
                                     </span>
                                 )}
@@ -386,7 +388,7 @@ export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, ini
                 </div>
             </div>
 
-            <div className="space-y-1 border-t border-edge pt-3 text-[11px] leading-4 text-faint">
+            <div className="space-y-1 border-t border-edge pt-3 text-xs leading-4 text-faint">
                 <p data-testid="linkedin-trademark-disclaimer">{t("linkedinImport.trademarkDisclaimer")}</p>
                 <p data-testid="europass-trademark-disclaimer">{t("europassImport.trademarkDisclaimer")}</p>
             </div>

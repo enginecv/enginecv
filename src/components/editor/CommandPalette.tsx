@@ -99,7 +99,7 @@ function ActionItem({
             <span className="min-w-0 flex-1">
                 <span className="block truncate">{action.label}</span>
                 {path?.length ? (
-                    <span className="block truncate text-[11px] text-dim">
+                    <span className="block truncate text-xs text-dim">
                         {path.join(" › ")}
                     </span>
                 ) : null}
@@ -112,7 +112,7 @@ function ActionItem({
             )}
             {action.shortcut && <Kbd className="shrink-0">{action.shortcut}</Kbd>}
             {action.status ? (
-                <span className="shrink-0 text-[11px] text-dim">{action.status}</span>
+                <span className="shrink-0 text-xs text-dim">{action.status}</span>
             ) : null}
             {TrailingIcon ? (
                 <TrailingIcon className="h-3.5 w-3.5 shrink-0 text-faint" />
@@ -309,7 +309,7 @@ function PaletteBody({
                             <button
                                 type="button"
                                 onClick={goBack}
-                                className="inline-flex min-w-0 items-center gap-1 rounded px-1 py-0.5 transition-colors hover:bg-surface-4 hover:text-strong focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                                className="inline-flex min-w-0 items-center gap-1 rounded px-1 py-0.5 transition-colors hover:bg-edge/60 hover:text-strong focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                             >
                                 <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
                                 <span className="truncate">{t("palette.commands")}</span>
@@ -380,7 +380,7 @@ function PaletteBody({
                     </CommandList>
                 </Command>
 
-                <div className={`flex items-center gap-3 border-t border-edge px-3 pt-2 text-[11px] text-faint ${
+                <div className={`flex items-center gap-3 border-t border-edge px-3 pt-2 text-xs text-faint ${
                     variant === "sheet" ? "pb-[max(0.5rem,env(safe-area-inset-bottom))]" : "pb-2"
                 }`}>
                     <span className="flex items-center gap-1">

@@ -1,22 +1,18 @@
-"use client";
-
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+/** The look of every text field, for inputs and textareas that cannot use `Input` itself. */
+function fieldClass(className?: string) {
+    return cn(
+        "min-h-10 w-full rounded-lg border border-edge bg-surface-1 px-3 py-2 text-sm text-strong transition-colors placeholder:text-faint hover:border-edge-strong focus:border-accent/60 focus:outline-none disabled:opacity-60",
+        className,
+    );
+}
+
 const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
-    ({ className, type, ...props }, ref) => (
-        <input
-            ref={ref}
-            type={type}
-            className={cn(
-                "flex h-11 w-full rounded-xl border border-edge bg-surface-1 py-2.5 px-4 text-sm text-strong ring-offset-surface-1 placeholder:text-faint/50 focus:outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/20 transition-all duration-200 disabled:opacity-50",
-                className
-            )}
-            {...props}
-        />
-    )
+    ({ className, ...props }, ref) => <input ref={ref} className={fieldClass(className)} {...props} />
 );
 Input.displayName = "Input";
 
-export { Input };
+export { Input, fieldClass };

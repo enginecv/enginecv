@@ -13,7 +13,6 @@ import { useTrackerUsageNote } from "@/components/jobs/useTrackerUsage";
 import { retireBeforeDelete } from "@/lib/workspace/controller";
 import type { RetireChoice } from "@/lib/workspace/lifecycle";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { db } from "@/lib/db";
 import { useTranslation } from "@/lib/i18n";
 import type { LetterDocument } from "@/lib/letters/schema";
@@ -25,6 +24,8 @@ import { LiveResumeThumbnail } from "./LiveResumeThumbnail";
 import { DensityToggle, Pager } from "./ListControls";
 import { NavSearch } from "./NavSearch";
 import { DASHBOARD_CONTENT_CLASS, DASHBOARD_NAV_CLASS, DASHBOARD_TOOLBAR_CLASS, TOOLBAR_PRIMARY_CLASS } from "./layout";
+import { Dialog } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 const UNDO_WINDOW_MS = 8000;
 type Density = "large" | "normal" | "compact";
@@ -55,26 +56,22 @@ interface LetterGroup {
 
 function CvPickerDialog({ cvs, onPick, onClose, busy, error }: { cvs: CvOption[]; onPick: (cvId: string | null) => void; onClose: () => void; busy: boolean; error: boolean }) {
     const { t } = useTranslation();
-    const ref = useDialogFocus<HTMLDivElement>(true, onClose);
     const [cvId, setCvId] = useState(cvs[0]?.id ?? NO_CV);
     const choices = useMemo<CvOption[]>(() => [...cvs, { id: NO_CV, label: t("dashboard.letters.pickNoCv"), detail: t("dashboard.letters.pickNoCvHint") }], [cvs, t]);
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-surface-2/80 backdrop-blur-md" onClick={onClose} />
-            <div ref={ref} role="dialog" aria-modal="true" aria-label={t("dashboard.letters.pickCv")} className="glass-panel relative w-full max-w-2xl rounded-2xl p-6 shadow-2xl" data-testid="letters-cv-picker">
-                <h2 className="text-lg font-bold text-strong">{t("dashboard.letters.pickCv")}</h2>
-                <p className="mt-2 text-sm text-mid">{t("dashboard.letters.pickCvHint")}</p>
-                <CvChoiceGrid choices={choices} value={cvId} onChange={setCvId} name="letters-cv" testIdPrefix="letters-cv" />
-                {error && <p role="alert" className="mt-3 text-sm text-danger" data-testid="letters-cv-picker-error">{t("dashboard.letters.createError")}</p>}
-                <div className="mt-5 flex justify-end gap-2">
-                    <button type="button" onClick={onClose} className="rounded-xl border border-edge bg-surface-4 px-4 py-2 text-sm font-bold text-mid hover:border-faint hover:text-strong">{t("dashboard.cancel")}</button>
-                    <button type="button" disabled={busy || !cvId} onClick={() => onPick(cvId === NO_CV ? null : cvId)} data-testid="letters-cv-create" className="flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-sm font-bold text-surface-2 hover:bg-accent-soft disabled:opacity-60">
-                        {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                        {t("dashboard.letters.create")}
-                    </button>
-                </div>
+        <Dialog onClose={onClose} aria-label={t("dashboard.letters.pickCv")} data-testid="letters-cv-picker" className="max-w-2xl p-6">
+            <h2 className="text-lg font-semibold text-strong">{t("dashboard.letters.pickCv")}</h2>
+            <p className="mt-2 text-sm text-mid">{t("dashboard.letters.pickCvHint")}</p>
+            <CvChoiceGrid choices={choices} value={cvId} onChange={setCvId} name="letters-cv" testIdPrefix="letters-cv" />
+            {error && <p role="alert" className="mt-3 text-sm text-danger" data-testid="letters-cv-picker-error">{t("dashboard.letters.createError")}</p>}
+            <div className="mt-5 flex justify-end gap-2">
+                <Button type="button" onClick={onClose} variant="secondary">{t("dashboard.cancel")}</Button>
+                <Button type="button" disabled={busy || !cvId} onClick={() => onPick(cvId === NO_CV ? null : cvId)} data-testid="letters-cv-create">
+                    {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                    {t("dashboard.letters.create")}
+                </Button>
             </div>
-        </div>
+        </Dialog>
     );
 }
 
@@ -274,7 +271,7 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
             {activeFocus && (
                 <div className="flex items-center gap-2 text-sm text-mid" data-testid="letters-filter">
                     <span>{t("dashboard.letters.filteredBy", { cv: focusedGroup?.title ?? cvs.find((cv) => cv.id === activeFocus)?.label ?? "" })}</span>
-                    <button type="button" onClick={clearFocus} data-testid="letters-filter-clear" className="rounded-lg border border-edge bg-surface-4 px-2 py-1 text-xs font-medium text-strong transition-colors hover:border-faint">{t("dashboard.letters.clearFilter")}</button>
+                    <Button type="button" onClick={clearFocus} data-testid="letters-filter-clear" variant="secondary" size="xs">{t("dashboard.letters.clearFilter")}</Button>
                 </div>
             )}
 
@@ -286,7 +283,7 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
                     <p className="text-sm font-medium text-strong">{t("dashboard.letters.empty")}</p>
                     <p className="max-w-md text-xs">{t(cvs.length === 0 ? "dashboard.letters.emptyHintNoCv" : "dashboard.letters.emptyHint")}</p>
                     {cvs.length === 0 && (
-                        <button type="button" onClick={onCreateCv} data-testid="letters-create-cv" className="mt-2 rounded-xl border border-edge bg-surface-4 px-4 py-2 text-sm font-bold text-strong hover:border-faint">{t("dashboard.letters.createCv")}</button>
+                        <Button type="button" onClick={onCreateCv} data-testid="letters-create-cv" variant="secondary" className="mt-2">{t("dashboard.letters.createCv")}</Button>
                     )}
                 </div>
             ) : shownGroups.length === 0 ? (
@@ -298,7 +295,7 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
                     <section key={groupKey(group)} data-testid={`letters-group-${groupKey(group)}`} aria-label={group.title} className="space-y-3">
                         <h3 className="flex items-center gap-2 text-sm font-semibold text-strong">
                             {group.title}
-                            <span className="rounded-md bg-surface-1 px-1.5 py-0.5 text-[11px] font-semibold text-mid" data-testid="letters-group-count">{group.letters.length}</span>
+                            <span className="rounded-md bg-surface-1 px-1.5 py-0.5 text-xs font-semibold text-mid" data-testid="letters-group-count">{group.letters.length}</span>
                         </h3>
                         <div className="flex items-start gap-5">
                             {group.resume && group.cvId && (
@@ -341,9 +338,9 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
                                     ))}
                                 </div>
                                 {!activeFocus && group.letters.length > COLLAPSED_LETTERS[density] && (
-                                    <button type="button" onClick={() => openGroup(group)} data-testid="letters-group-toggle" className="rounded-xl border border-edge bg-surface-4 px-3 py-2 text-sm font-medium text-strong transition-colors hover:border-faint">
+                                    <Button type="button" onClick={() => openGroup(group)} data-testid="letters-group-toggle" variant="secondary">
                                         {t("dashboard.letters.showAll", { count: group.letters.length })}
-                                    </button>
+                                    </Button>
                                 )}
                                 {focusData && group === focusedGroup && (
                                     <Pager page={focusData.page} pageCount={focusData.pageCount} onChange={setFocusPage} testId="letters-focus-pager" />
@@ -361,7 +358,7 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
             {undoRow && (
                 <div role="status" className="fixed bottom-6 left-1/2 z-[210] flex -translate-x-1/2 items-center gap-4 rounded-xl border border-edge bg-surface-4 px-4 py-3 shadow-2xl" data-testid="letter-undo">
                     <span className="text-sm text-strong">{t("dashboard.letters.deleted")}</span>
-                    <button type="button" onClick={() => void undoDelete()} data-testid="letter-undo-button" className="text-sm font-bold text-accent hover:underline">{t("dashboard.letters.undo")}</button>
+                    <button type="button" onClick={() => void undoDelete()} data-testid="letter-undo-button" className="text-sm font-semibold text-accent hover:underline">{t("dashboard.letters.undo")}</button>
                 </div>
             )}
 

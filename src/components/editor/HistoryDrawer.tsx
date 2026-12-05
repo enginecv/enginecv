@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Clock3, Copy, RotateCcw, X } from "lucide-react";
 import type { ResumeHistoryEntry } from "@/lib/db";
 import { useTranslation } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
 
 interface HistoryDrawerProps {
     open: boolean;
@@ -82,13 +83,13 @@ export function HistoryDrawer({
                         <h2 className="text-lg font-semibold text-strong">{t("history.title")}</h2>
                         <p className="text-xs text-faint mt-1">{t("history.subtitle")}</p>
                     </div>
-                    <button
+                    <Button
                         type="button"
                         onClick={onClose}
-                        className="w-9 h-9 rounded-xl border border-edge text-faint hover:text-strong hover:border-faint transition-colors flex items-center justify-center"
+                        variant="secondary" size="icon"
                     >
                         <X className="w-4 h-4" />
-                    </button>
+                    </Button>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-5 space-y-5">
@@ -105,7 +106,7 @@ export function HistoryDrawer({
                                 <div className="text-sm font-medium text-strong">{t("history.currentDraft")}</div>
                                 <div className="text-xs text-faint mt-1">{t("history.currentDraftDesc")}</div>
                             </div>
-                            <span className="px-2 py-1 rounded-full bg-edge text-[10px] uppercase tracking-wider text-bright">{t("history.live")}</span>
+                            <span className="px-2 py-1 rounded-full bg-edge text-xs text-bright">{t("history.live")}</span>
                         </div>
                     </button>
 
@@ -134,7 +135,7 @@ export function HistoryDrawer({
                                             </div>
                                             <p className="text-xs text-faint mt-2">{t(getTriggerLabelKey(entry.trigger))}</p>
                                         </div>
-                                        <span className="px-2 py-1 rounded-full bg-edge text-[10px] uppercase tracking-wider text-bright">
+                                        <span className="px-2 py-1 rounded-full bg-edge text-xs text-bright">
                                             {t(getTriggerLabelKey(entry.trigger))}
                                         </span>
                                     </div>
@@ -145,24 +146,24 @@ export function HistoryDrawer({
                 </div>
 
                 <div className="border-t border-edge p-5 space-y-3">
-                    <button
+                    <Button
                         type="button"
                         onClick={onRestoreSelected}
                         disabled={!canRestoreSelected}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium bg-accent hover:bg-accent-soft text-surface-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        size="lg" className="w-full"
                     >
                         <RotateCcw className="w-4 h-4" />
                         {t("history.restoreSelected")}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="button"
                         onClick={onDuplicateSelected}
                         disabled={!canDuplicateSelected}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-medium border border-edge text-strong hover:border-faint hover:bg-surface-1 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        variant="secondary" size="lg" className="w-full"
                     >
                         <Copy className="w-4 h-4" />
                         {t("history.duplicateAsNew")}
-                    </button>
+                    </Button>
                 </div>
             </aside>
         </div>,

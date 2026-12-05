@@ -180,7 +180,7 @@ export default function JsonEditorPanel() {
     }, [buffer.dirty]);
 
     const segmentGroup = "inline-flex h-7 items-center rounded-md border border-edge bg-surface-2/60 p-0.5";
-    const segment = (on: boolean) => `inline-flex h-full items-center gap-1 rounded px-1.5 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 disabled:opacity-40 ${on ? "bg-surface-1 text-strong shadow-sm" : "text-mid hover:text-strong"}`;
+    const segment = (on: boolean) => `inline-flex h-full items-center gap-1 rounded px-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-1 disabled:opacity-40 ${on ? "bg-surface-1 text-strong shadow-sm" : "text-mid hover:text-strong"}`;
     const toolClass = "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-mid transition-colors hover:bg-surface-2 hover:text-strong focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-40";
     return <section aria-label={t("jsonEditor.tab")} data-testid="json-editor-panel" className="flex flex-1 min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-edge bg-surface-1">
         <div role="toolbar" aria-label={t("jsonEditor.toolbar")} className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-edge p-1.5">
@@ -213,13 +213,13 @@ export default function JsonEditorPanel() {
         <div data-testid="json-editor-statusbar" className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-edge bg-surface-2/50 px-2 py-1 text-xs">
             <div className="flex min-w-0 items-center gap-2">
                 {preferences.vim && <VimIcon className="h-4 w-4 text-strong" />}
-                {preferences.vim && <div role="status" aria-label={t("jsonEditor.vimStatus", { mode: t(`jsonEditor.vimMode.${vimMode}`) })} className="min-w-0 font-mono text-[11px] font-medium tracking-wide text-strong">
+                {preferences.vim && <div role="status" aria-label={t("jsonEditor.vimStatus", { mode: t(`jsonEditor.vimMode.${vimMode}`) })} className="min-w-0 font-mono text-xs font-medium tracking-wide text-strong">
                     {vimError || !vimReady ? t(vimError ? "jsonEditor.vimError" : "jsonEditor.vimLoading") : <span data-vim-mode={vimMode} className={vimMode === "normal" ? "" : "text-accent"}>{t(`jsonEditor.vimMode.${vimMode}`).toLocaleUpperCase(locale)}</span>}
                     {vimError && <button type="button" onClick={() => setVimAttempt(value => value + 1)} className="ml-2 text-accent underline">{t("jsonEditor.retry")}</button>}
                 </div>}
             </div>
             <div className="flex shrink-0 items-center gap-2">
-            <span data-testid="json-editor-cursor" className="font-mono text-[11px] tabular-nums text-mid"><span aria-hidden="true">{t("jsonEditor.cursor", cursor)}</span><span className="sr-only">{t("jsonEditor.location", cursor)}</span></span>
+            <span data-testid="json-editor-cursor" className="font-mono text-xs tabular-nums text-mid"><span aria-hidden="true">{t("jsonEditor.cursor", cursor)}</span><span className="sr-only">{t("jsonEditor.location", cursor)}</span></span>
             <button type="button" aria-label={t("jsonEditor.problems", { count: buffer.validation.problems.length })} title={t("jsonEditor.problems", { count: buffer.validation.problems.length })} aria-expanded={showProblems} onClick={() => setShowProblems(value => !value)} className={`inline-flex h-7 items-center gap-1.5 rounded px-1 font-mono focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2 ${buffer.validation.problems.length ? "text-danger" : "text-mid hover:text-strong"}`}><CircleAlert size={13} aria-hidden="true" /><span>{buffer.validation.problems.length}</span></button>
             </div>
         </div>

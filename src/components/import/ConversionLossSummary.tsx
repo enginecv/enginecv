@@ -67,7 +67,7 @@ export function ConversionLossSummary({ report, defaultOpen = false, className =
                 <div className="mt-3 space-y-3">
                     {groups.map((group) => (
                         <div key={group.kind} data-testid={`conversion-group-${group.kind}`}>
-                            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-mid">
+                            <p className="flex items-center gap-1.5 text-xs font-semibold text-mid">
                                 {group.icon}
                                 {t(group.titleKey)}
                             </p>

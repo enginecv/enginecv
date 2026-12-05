@@ -2,7 +2,8 @@
 
 import { AlertTriangle, Loader2, X } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { OptionSelect } from "@/components/ui/select";
+import { DatePicker } from "@/components/ui/date-picker";
 import { useTranslation } from "@/lib/i18n";
 import { dateOnlyFormatter, localDateOnly } from "@/lib/jobs/dates";
 import { StaleApplicationError } from "@/lib/jobs/repository";
@@ -10,6 +11,8 @@ import { SUBMISSION_CHANNELS, dateOnlySchema, type ApplicationSubmission, type J
 import { CaptureError, captureSubmission, type CaptureProblem, type SlotChoice } from "@/lib/jobs/submissions";
 import type { CvChoice, LetterChoice } from "./useDocumentChoices";
 import { BUTTON_CLASS, FIELD_CLASS, LABEL_CLASS, PRIMARY_BUTTON_CLASS } from "./shared";
+import { Dialog } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 type SlotMode = SlotChoice["kind"];
 type Slot = "cv" | "letter";
@@ -38,22 +41,21 @@ function SlotPicker({ slot, mode, documentId, onMode, onDocument, choices, legen
                             onChange={() => onMode(option)}
                             disabled={option === "document" && choices.length === 0}
                             data-testid={`record-${slot}-${option}`}
-                            className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
+                            className="mt-0.5 h-4 w-4"
                         />
                         <span>{t(`jobs.record.mode.${option}`)}</span>
                     </label>
                 ))}
             </div>
             {mode === "document" && (
-                <select
+                <OptionSelect
                     aria-label={legend}
                     value={documentId}
-                    onChange={(event) => onDocument(event.target.value)}
+                    options={choices.map((choice) => ({ value: choice.id, label: choice.title }))}
+                    onChange={onDocument}
                     data-testid={`record-${slot}-select`}
-                    className={`${FIELD_CLASS} mt-2`}
-                >
-                    {choices.map((choice) => <option key={choice.id} value={choice.id}>{choice.title}</option>)}
-                </select>
+                    className="mt-2"
+                />
             )}
         </fieldset>
     );
@@ -72,7 +74,6 @@ export function RecordSubmissionDialog({ application, cvs, letters, onClose, onR
     onRecorded: (application: JobApplication) => void;
 }) {
     const { t, locale } = useTranslation();
-    const ref = useDialogFocus<HTMLDivElement>(true, onClose);
     const today = localDateOnly();
     const formatDay = useMemo(() => dateOnlyFormatter(locale), [locale]);
     const startDocument = (working: string | null, choices: { id: string }[]) => (working && choices.some((choice) => choice.id === working) ? working : choices[0]?.id ?? "");
@@ -125,59 +126,60 @@ export function RecordSubmissionDialog({ application, cvs, letters, onClose, onR
     const fallback = problem === "cv-missing" ? { cv: "unknown" as const } : problem === "letter-missing" || problem === "letter-unresolved" ? { letter: "unknown" as const } : null;
 
     return (
-        <div className="fixed inset-0 z-[220] flex items-end justify-center sm:items-center sm:p-4">
-            <div className="absolute inset-0 bg-surface-2/80 backdrop-blur-md" onClick={onClose} />
-            <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="record-title" className="glass-panel relative flex max-h-[100dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl shadow-2xl sm:max-h-[90dvh] sm:rounded-2xl" data-testid="record-dialog">
-                <form className="flex min-h-0 flex-1 flex-col" noValidate onSubmit={(event) => { event.preventDefault(); void submit(); }}>
-                    <div className="flex items-start justify-between gap-3 px-5 pt-5">
+        <Dialog onClose={onClose} placement="sheet" layer={220} aria-labelledby="record-title" data-testid="record-dialog" className="flex max-h-[100dvh] max-w-xl flex-col overflow-hidden sm:max-h-[90dvh]">
+            <form className="flex min-h-0 flex-1 flex-col" noValidate onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+                <div className="flex items-start justify-between gap-3 px-5 pt-5">
+                    <div>
+                        <h2 id="record-title" className="text-lg font-semibold text-strong">{t("jobs.record.title")}</h2>
+                        <p className="mt-1 text-sm text-mid">{t("jobs.record.hint")}</p>
+                    </div>
+                    <Button type="button" onClick={onClose} aria-label={t("dashboard.cancel")} variant="ghost" size="icon-sm"><X className="h-4 w-4" aria-hidden="true" /></Button>
+                </div>
+                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
+                    <div className="grid gap-3 sm:grid-cols-2">
                         <div>
-                            <h2 id="record-title" className="text-lg font-bold text-strong">{t("jobs.record.title")}</h2>
-                            <p className="mt-1 text-sm text-mid">{t("jobs.record.hint")}</p>
+                            <label htmlFor="record-sent-on" className={LABEL_CLASS}>{t("jobs.record.sentOn")}</label>
+                            <DatePicker id="record-sent-on" fullDate value={sentOn} max={today} onChange={setSentOn} testId="record-sent-on" />
                         </div>
-                        <button type="button" onClick={onClose} aria-label={t("dashboard.cancel")} className="rounded-lg p-2 text-faint hover:text-strong"><X className="h-4 w-4" aria-hidden="true" /></button>
-                    </div>
-                    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
-                        <div className="grid gap-3 sm:grid-cols-2">
-                            <div>
-                                <label htmlFor="record-sent-on" className={LABEL_CLASS}>{t("jobs.record.sentOn")}</label>
-                                <input id="record-sent-on" type="date" value={sentOn} max={today} onChange={(event) => setSentOn(event.target.value)} className={FIELD_CLASS} data-autofocus data-testid="record-sent-on" />
-                            </div>
-                            <div>
-                                <label htmlFor="record-channel" className={LABEL_CLASS}>{t("jobs.record.channel")}</label>
-                                <select id="record-channel" value={channel} onChange={(event) => setChannel(event.target.value as ApplicationSubmission["channel"])} className={FIELD_CLASS} data-testid="record-channel">
-                                    {SUBMISSION_CHANNELS.map((option) => <option key={option} value={option}>{t(`jobs.channel.${option}`)}</option>)}
-                                </select>
-                            </div>
-                            <div className="sm:col-span-2">
-                                <label htmlFor="record-reference" className={LABEL_CLASS}>{t("jobs.record.reference")}</label>
-                                <input id="record-reference" value={reference} onChange={(event) => setReference(event.target.value)} placeholder={t("jobs.record.referenceHint")} className={FIELD_CLASS} data-testid="record-reference" />
-                            </div>
+                        <div>
+                            <label htmlFor="record-channel" className={LABEL_CLASS}>{t("jobs.record.channel")}</label>
+                            <OptionSelect
+                                id="record-channel"
+                                value={channel}
+                                options={SUBMISSION_CHANNELS.map((option) => ({ value: option, label: t(`jobs.channel.${option}`) }))}
+                                onChange={(value) => setChannel(value as ApplicationSubmission["channel"])}
+                                data-testid="record-channel"
+                            />
                         </div>
-                        <SlotPicker slot="cv" legend={t("jobs.record.cv")} mode={cvMode} onMode={setCvMode} documentId={cvId} onDocument={setCvId} choices={cvs} />
-                        <SlotPicker slot="letter" legend={t("jobs.record.letter")} mode={letterMode} onMode={setLetterMode} documentId={letterId} onDocument={setLetterId} choices={letters} />
-                        {mismatch && (
-                            <p className="flex items-start gap-2 rounded-xl border border-warning-tint2 bg-warning-tint p-3 text-sm text-strong" data-testid="record-mismatch">
-                                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
-                                {t("jobs.record.mismatch", { cv: followedTitle })}
-                            </p>
-                        )}
-                        {historical && <p className="rounded-xl border border-edge bg-surface-3 p-3 text-sm text-mid" data-testid="record-historical">{t("jobs.record.historical", { date: formatDay(sentOn) })}</p>}
-                        {problem && (
-                            <div role="alert" className="rounded-xl border border-danger/40 bg-danger-tint p-3 text-sm text-strong" data-testid="record-error">
-                                <p>{t(`jobs.record.error.${problem}`)}</p>
-                                {fallback && <button type="button" className={`${BUTTON_CLASS} mt-3`} onClick={() => void submit(fallback)} data-testid="record-fallback">{t("jobs.record.recordWithout")}</button>}
-                            </div>
-                        )}
+                        <div className="sm:col-span-2">
+                            <label htmlFor="record-reference" className={LABEL_CLASS}>{t("jobs.record.reference")}</label>
+                            <input id="record-reference" value={reference} onChange={(event) => setReference(event.target.value)} placeholder={t("jobs.record.referenceHint")} className={FIELD_CLASS} data-testid="record-reference" />
+                        </div>
                     </div>
-                    <div className="flex justify-end gap-2 border-t border-edge px-5 py-4">
-                        <button type="button" onClick={onClose} className={BUTTON_CLASS}>{t("dashboard.cancel")}</button>
-                        <button type="submit" disabled={busy} className={PRIMARY_BUTTON_CLASS} data-testid="record-save">
-                            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                            {t("jobs.record.save")}
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                    <SlotPicker slot="cv" legend={t("jobs.record.cv")} mode={cvMode} onMode={setCvMode} documentId={cvId} onDocument={setCvId} choices={cvs} />
+                    <SlotPicker slot="letter" legend={t("jobs.record.letter")} mode={letterMode} onMode={setLetterMode} documentId={letterId} onDocument={setLetterId} choices={letters} />
+                    {mismatch && (
+                        <p className="flex items-start gap-2 rounded-xl border border-warning-tint2 bg-warning-tint p-3 text-sm text-strong" data-testid="record-mismatch">
+                            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
+                            {t("jobs.record.mismatch", { cv: followedTitle })}
+                        </p>
+                    )}
+                    {historical && <p className="rounded-xl border border-edge bg-surface-3 p-3 text-sm text-mid" data-testid="record-historical">{t("jobs.record.historical", { date: formatDay(sentOn) })}</p>}
+                    {problem && (
+                        <div role="alert" className="rounded-xl border border-danger/40 bg-danger-tint p-3 text-sm text-strong" data-testid="record-error">
+                            <p>{t(`jobs.record.error.${problem}`)}</p>
+                            {fallback && <button type="button" className={`${BUTTON_CLASS} mt-3`} onClick={() => void submit(fallback)} data-testid="record-fallback">{t("jobs.record.recordWithout")}</button>}
+                        </div>
+                    )}
+                </div>
+                <div className="flex justify-end gap-2 border-t border-edge px-5 py-4">
+                    <button type="button" onClick={onClose} className={BUTTON_CLASS}>{t("dashboard.cancel")}</button>
+                    <button type="submit" disabled={busy} className={PRIMARY_BUTTON_CLASS} data-testid="record-save">
+                        {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                        {t("jobs.record.save")}
+                    </button>
+                </div>
+            </form>
+        </Dialog>
     );
 }

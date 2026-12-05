@@ -14,6 +14,7 @@ import {
     type CefrSkill,
     type CefrSkillLevels,
 } from "@/lib/cefr";
+import { Button } from "@/components/ui/button";
 
 interface CefrSkillGridProps {
     value: CefrSkillLevels;
@@ -78,12 +79,12 @@ function SkillScale({
                                 onMouseEnter={() => onHover(option)}
                                 onFocus={() => onHover(option)}
                                 onBlur={() => onHover(null)}
-                                className={`h-7 rounded-md text-[11px] font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                                className={`h-7 rounded-md text-xs font-semibold tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                                     selected
                                         ? "bg-accent text-surface-2 shadow-sm"
                                         : reached
                                             ? "bg-accent/[0.07] text-accent/80 hover:bg-accent/15 hover:text-accent"
-                                            : "text-faint hover:bg-surface-4 hover:text-strong"
+                                            : "text-faint hover:bg-edge/60 hover:text-strong"
                                 }`}
                             >
                                 {option}
@@ -116,7 +117,7 @@ export function CefrSkillGrid({ value, onChange }: CefrSkillGridProps) {
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-edge bg-surface-1 px-3.5 py-2.5">
                 <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-medium uppercase tracking-wider text-faint">
+                        <span className="text-xs font-medium text-faint">
                             {t("editor.languageOverallLevel")}
                         </span>
                         <span
@@ -126,13 +127,13 @@ export function CefrSkillGrid({ value, onChange }: CefrSkillGridProps) {
                             {overall || "—"}
                         </span>
                         {overall && !hasUniformCefrLevels(value) && (
-                            <span className="text-[11px] text-faint">{t(`cefr.band.${cefrBand(overall)}`)}</span>
+                            <span className="text-xs text-faint">{t(`cefr.band.${cefrBand(overall)}`)}</span>
                         )}
                     </div>
-                    <p className="mt-0.5 text-[11px] leading-4 text-faint">{t("editor.languageOverallLevelHint")}</p>
+                    <p className="mt-0.5 text-xs leading-4 text-faint">{t("editor.languageOverallLevelHint")}</p>
                 </div>
                 {canFillAll && (
-                    <button
+                    <Button
                         type="button"
                         data-testid="cefr-fill-all"
                         onClick={() => onChange({
@@ -142,16 +143,16 @@ export function CefrSkillGrid({ value, onChange }: CefrSkillGridProps) {
                             spokenProduction: fillLevel,
                             writing: fillLevel,
                         })}
-                        className="rounded-lg border border-edge px-2.5 py-1.5 text-[11px] font-medium text-bright transition-colors hover:border-faint hover:text-strong"
+                        variant="secondary" size="sm"
                     >
                         {t("editor.cefrApplyToAll", { level: fillLevel })}
-                    </button>
+                    </Button>
                 )}
             </div>
 
             {CEFR_SKILL_GROUPS.map(({ group, skills }) => (
                 <section key={group} aria-labelledby={`cefr-group-${group}`} className="space-y-2.5">
-                    <h4 id={`cefr-group-${group}`} className="text-[11px] font-medium uppercase tracking-wider text-faint">
+                    <h4 id={`cefr-group-${group}`} className="text-xs font-medium text-faint">
                         {t(`cefr.group.${group}`)}
                     </h4>
                     {skills.map((skill) => {

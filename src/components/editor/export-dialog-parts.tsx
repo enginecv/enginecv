@@ -1,11 +1,13 @@
 "use client";
 
-import { AlertTriangle, Coffee, Download, Loader2, X, type LucideIcon } from "lucide-react";
-import type { ReactNode, RefObject } from "react";
+import { AlertTriangle, Coffee, Download, Loader2, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Dialog, DialogClose } from "@/components/ui/dialog";
 import { useTranslation } from "@/lib/i18n";
 import type { ResumeExportFormat } from "@/lib/export-formats";
 import { getKofiUrl } from "@/lib/support";
+import { Button } from "@/components/ui/button";
 
 /**
  * The pieces of the export dialog that are the same for a CV and a cover letter: the frame
@@ -58,7 +60,7 @@ export function ExportToggleRow({ checked, onToggle, icon: Icon, title, descript
 /** Inline amber notice, used for the encryption, mobile-PDF and letter warnings. */
 export function ExportNotice({ title, body, children, testId }: { title: string; body?: string; children?: ReactNode; testId?: string }) {
     return (
-        <div data-testid={testId} className="flex items-start gap-2.5 rounded-lg border border-yellow-500/20 bg-yellow-500/5 px-3 py-2.5">
+        <div data-testid={testId} className="flex items-start gap-2.5 rounded-lg border border-warning/20 bg-warning/5 px-3 py-2.5">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
             <div className="min-w-0">
                 <p className="text-xs font-medium text-strong">{title}</p>
@@ -70,7 +72,6 @@ export function ExportNotice({ title, body, children, testId }: { title: string;
 }
 
 export function ExportDialogFrame({
-    dialogRef,
     onClose,
     formatCards,
     selectedFormat,
@@ -83,7 +84,6 @@ export function ExportDialogFrame({
     top,
     children,
 }: {
-    dialogRef: RefObject<HTMLDivElement | null>;
     onClose: () => void;
     formatCards: ExportFormatCard[];
     selectedFormat: ResumeExportFormat;
@@ -101,20 +101,9 @@ export function ExportDialogFrame({
 }) {
     const { t } = useTranslation();
     return createPortal(
-        <div className="fixed inset-0 z-[200] flex items-start justify-center p-4 pt-[10vh]">
-            <div className="absolute inset-0 bg-surface-2/80 backdrop-blur-md animate-in fade-in duration-200" onClick={onClose} />
-
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="export-dialog-title"
-                className="relative flex max-h-[80vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-edge bg-surface-1 shadow-2xl animate-in zoom-in-95 fade-in slide-in-from-top-2 duration-200"
-            >
+        <Dialog onClose={onClose} placement="top" aria-labelledby="export-dialog-title" className="flex max-h-[80vh] max-w-lg flex-col overflow-hidden">
                 <div className="shrink-0 px-5 pt-5">
-                    <button type="button" onClick={onClose} aria-label={t("dashboard.cancel")} className="absolute right-4 top-4 text-faint transition-colors hover:text-strong">
-                        <X className="h-4 w-4" />
-                    </button>
+                    <DialogClose onClick={onClose} label={t("dashboard.cancel")} />
 
                     <h2 id="export-dialog-title" className="text-base font-semibold tracking-tight text-strong">{t("export.title")}</h2>
                     <p className="mt-1 text-xs leading-relaxed text-mid">{t("export.subtitle")}</p>
@@ -134,8 +123,8 @@ export function ExportDialogFrame({
                                     data-testid={`export-format-${format.id}`}
                                     disabled={exporting}
                                     aria-pressed={active}
-                                    className={`flex flex-col items-center gap-1 rounded-lg px-2 py-2 text-[11px] font-medium transition-colors disabled:cursor-wait disabled:opacity-50 ${
-                                        active ? "bg-surface-4 text-strong" : "text-faint hover:bg-surface-4/50 hover:text-bright"
+                                    className={`flex flex-col items-center gap-1 rounded-lg px-2 py-2 text-xs font-medium transition-colors disabled:cursor-wait disabled:opacity-50 ${
+                                        active ? "bg-surface-4 text-strong" : "text-faint hover:bg-edge/60 hover:text-bright"
                                     }`}
                                 >
                                     <format.icon className={`h-4 w-4 ${active ? "text-accent" : ""}`} />
@@ -163,15 +152,15 @@ export function ExportDialogFrame({
                         href={getKofiUrl("export-dialog")}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex h-8 items-center gap-2 self-start rounded-lg px-2.5 text-xs text-faint transition-colors hover:bg-surface-4 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        className="inline-flex h-8 items-center gap-2 self-start rounded-lg px-2.5 text-xs text-faint transition-colors hover:bg-edge/60 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                         <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
                         {t("landing.support.cta")}
                     </a>
                     <div className="flex items-center justify-end gap-2">
-                        <button type="button" onClick={onClose} className="flex h-8 items-center rounded-lg px-2.5 text-xs text-mid transition-colors hover:bg-surface-4 hover:text-strong">
+                        <Button type="button" onClick={onClose} variant="ghost" size="sm">
                             {t("dashboard.cancel")}
-                        </button>
+                        </Button>
                         <button
                             type="button"
                             onClick={onConfirm}
@@ -184,8 +173,7 @@ export function ExportDialogFrame({
                         </button>
                     </div>
                 </div>
-            </div>
-        </div>,
+        </Dialog>,
         document.body,
     );
 }

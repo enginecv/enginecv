@@ -27,7 +27,7 @@ export function BlogIndexContent({ posts, showEnglishLink }: { posts: BlogPostMe
     return (
         <div className="mt-12 max-w-4xl">
             <header className="max-w-3xl border-b border-edge pb-10">
-                <p className="text-sm font-medium uppercase tracking-[0.24em] text-faint">
+                <p className="text-sm font-medium text-faint">
                     {translateBlog(locale, "eyebrow")}
                 </p>
                 <h1 className="mt-4 text-4xl font-semibold tracking-tight text-strong sm:text-5xl">
@@ -60,7 +60,7 @@ export function BlogIndexContent({ posts, showEnglishLink }: { posts: BlogPostMe
                             {post.sponsored ? (
                                 <>
                                     <span aria-hidden="true">&bull;</span>
-                                    <span className="text-xs font-medium uppercase tracking-[0.18em] text-accent">
+                                    <span className="text-xs font-medium text-accent">
                                         {translateBlog(locale, "sponsored")}
                                     </span>
                                 </>
@@ -82,7 +82,7 @@ export function BlogIndexContent({ posts, showEnglishLink }: { posts: BlogPostMe
                                 {post.tags.map((tag) => (
                                     <li
                                         key={tag}
-                                        className="rounded-full border border-edge bg-surface-4 px-3 py-1 text-xs font-medium uppercase tracking-[0.14em] text-mid"
+                                        className="rounded-full border border-edge bg-surface-4 px-3 py-1 text-xs font-medium text-mid"
                                     >
                                         {tag}
                                     </li>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { db } from "@/lib/db";
 import { editorHrefFromJob } from "@/lib/dashboard-tab-url";
+import { OptionSelect } from "@/components/ui/select";
 import { useTranslation } from "@/lib/i18n";
 import { dateOnlyFormatter } from "@/lib/jobs/dates";
 import { addCalendarDays, addTask, updateDetails } from "@/lib/jobs/operations";
@@ -14,7 +15,7 @@ import { createLetterRecord, createStandaloneLetterRecord, parseCv } from "@/lib
 import { duplicateResume } from "@/lib/resume-operations";
 import { EvidenceDialog } from "./EvidenceDialog";
 import { RecordSubmissionDialog } from "./RecordSubmissionDialog";
-import { BUTTON_CLASS, FIELD_CLASS, PRIMARY_BUTTON_CLASS, runCommand, useCommandError } from "./shared";
+import { BUTTON_CLASS, PRIMARY_BUTTON_CLASS, runCommand, useCommandError } from "./shared";
 import { useDocumentChoices, type CvChoice, type LetterChoice } from "./useDocumentChoices";
 
 type Choice = CvChoice | LetterChoice;
@@ -51,7 +52,7 @@ function WorkingSlot({ kind, application, linked, choices, onLink, onUnlink, ext
 
     return (
         <div className="rounded-xl border border-edge bg-surface-2 p-3" data-testid={`working-${kind}`}>
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-faint">
+            <p className="flex items-center gap-2 text-xs font-semibold text-faint">
                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />{label}
             </p>
             {linked && !changing ? (
@@ -86,13 +87,14 @@ function WorkingSlot({ kind, application, linked, choices, onLink, onUnlink, ext
                 <div className="mt-2 space-y-2">
                     {options.length > 0 ? (
                         <div className="flex flex-col gap-2 sm:flex-row">
-                            <select aria-label={t(kind === "cv" ? "jobs.documents.pickCv" : "jobs.documents.pickLetter")} value={selectValue} onChange={(event) => setPicked(event.target.value)} className={`${FIELD_CLASS} sm:flex-1`} data-testid={`working-${kind}-select`}>
-                                {options.map((choice) => (
-                                    <option key={choice.id} value={choice.id}>
-                                        {choice.title}{choice.language ? ` (${choice.language.toUpperCase()})` : ""}
-                                    </option>
-                                ))}
-                            </select>
+                            <OptionSelect
+                                aria-label={t(kind === "cv" ? "jobs.documents.pickCv" : "jobs.documents.pickLetter")}
+                                value={selectValue}
+                                options={options.map((choice) => ({ value: choice.id, label: `${choice.title}${choice.language ? ` (${choice.language.toUpperCase()})` : ""}` }))}
+                                onChange={setPicked}
+                                className="sm:flex-1"
+                                data-testid={`working-${kind}-select`}
+                            />
                             <button type="button" className={PRIMARY_BUTTON_CLASS} disabled={!selectValue} onClick={() => { onLink(selectValue); setChanging(false); setPicked(""); }} data-testid={`working-${kind}-link`}>
                                 <Link2 className="h-4 w-4" aria-hidden="true" />{t("jobs.documents.link")}
                             </button>

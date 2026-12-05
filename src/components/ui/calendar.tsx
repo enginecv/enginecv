@@ -85,20 +85,20 @@ function Calendar({
                         : "absolute inset-x-0 top-0 h-7 justify-between px-1"
                 ),
                 button_previous:
-                    "h-7 w-7 cursor-pointer inline-flex items-center justify-center rounded-md bg-transparent text-dim hover:bg-surface-4 hover:text-strong transition-colors disabled:cursor-not-allowed disabled:opacity-30",
+                    "h-7 w-7 cursor-pointer inline-flex items-center justify-center rounded-md bg-transparent text-dim hover:bg-edge/60 hover:text-strong transition-colors disabled:cursor-not-allowed disabled:opacity-30",
                 button_next:
-                    "h-7 w-7 cursor-pointer inline-flex items-center justify-center rounded-md bg-transparent text-dim hover:bg-surface-4 hover:text-strong transition-colors disabled:cursor-not-allowed disabled:opacity-30",
+                    "h-7 w-7 cursor-pointer inline-flex items-center justify-center rounded-md bg-transparent text-dim hover:bg-edge/60 hover:text-strong transition-colors disabled:cursor-not-allowed disabled:opacity-30",
                 dropdowns: "flex items-center justify-center gap-2",
                 dropdown_root: "relative inline-flex",
                 month_grid: "w-full border-collapse",
                 weekdays: "flex w-full",
                 weekday:
-                    "text-faint w-9 h-8 inline-flex items-center justify-center text-[0.7rem] font-normal uppercase tracking-wider",
+                    "text-faint w-9 h-8 inline-flex items-center justify-center text-xs font-normal ",
                 week: "flex w-full mt-0.5",
                 day: "h-9 w-9 p-0 text-center text-sm relative focus-within:z-10",
                 day_button: cn(
                     "inline-flex items-center justify-center h-9 w-9 rounded-md text-sm font-normal text-strong",
-                    "cursor-pointer hover:bg-surface-4 focus:bg-surface-4 focus:outline-none",
+                    "cursor-pointer hover:bg-edge/60 focus:bg-edge/60 focus:outline-none",
                     "transition-colors"
                 ),
                 selected:

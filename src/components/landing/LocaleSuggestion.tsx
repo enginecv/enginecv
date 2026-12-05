@@ -7,6 +7,8 @@ import { useI18nStore } from "@/lib/i18n";
 import { isPrefixedLocale, localizedPath, type PrefixedLocale } from "@/lib/i18n/locales";
 import { useRouteLocale } from "@/lib/i18n/route-locale";
 import { useDictionary } from "@/lib/i18n/dictionaries";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 const DISMISS_KEY = "enginecv-locale-suggestion-dismissed";
 
@@ -78,18 +80,18 @@ export function LocaleSuggestion() {
             <Link
                 href={localizedPath("/", suggested)}
                 data-testid="locale-suggestion-link"
-                className="shrink-0 rounded-xl bg-accent px-3 py-1.5 font-medium text-surface-2 transition-colors hover:bg-accent-soft"
+                className={cn(buttonVariants({ size: "sm" }), "shrink-0")}
             >
                 {copy("localeSuggestion.action")}
             </Link>
-            <button
+            <Button
                 type="button"
                 onClick={dismiss}
                 aria-label={copy("localeSuggestion.dismiss")}
-                className="ml-auto flex h-8 w-8 shrink-0 items-center sm:ml-0 justify-center rounded-lg text-faint transition-colors hover:text-strong"
+                variant="ghost" size="icon-sm" className="ml-auto sm:ml-0"
             >
                 <X className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </Button>
         </div>
     );
 }

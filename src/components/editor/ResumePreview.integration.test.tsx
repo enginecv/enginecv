@@ -1377,6 +1377,10 @@ describe("ResumePreview", () => {
         expect(frame.style.borderTopColor).toBe("rgb(18, 52, 86)");
         expect(size.style.width).toBe("140px");
         expect(size.style.height).toBe("118px");
+        expect(frame.style.overflow).toBe("hidden");
+        expect(image.style.width).toBe("100%");
+        expect(image.style.height).toBe("100%");
+        expect(image.style.objectFit).toBe("cover");
         expect(image.style.filter).toContain("brightness(104%)");
         expect(image.style.filter).toContain("contrast(112%)");
         expect(image.style.filter).toContain("blur(0.6px)");

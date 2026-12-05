@@ -4,6 +4,7 @@ import { Search, X } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "@/lib/i18n";
 import { TOOLBAR_BUTTON_CLASS } from "./layout";
+import { Button } from "@/components/ui/button";
 
 /**
  * Toolbar search control. On md+ the toolbar has room for a persistent
@@ -117,7 +118,7 @@ export function NavSearch({
                                 placeholder={placeholder}
                                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-strong outline-none placeholder:text-faint"
                             />
-                            <button
+                            <Button
                                 type="button"
                                 onClick={() => {
                                     if (value) {
@@ -129,10 +130,10 @@ export function NavSearch({
                                 }}
                                 aria-label={value ? t("dashboard.clearSearch") : t("dashboard.closeSearch")}
                                 title={value ? t("dashboard.clearSearch") : t("dashboard.closeSearch")}
-                                className="flex h-10 w-10 shrink-0 items-center justify-center text-faint transition-colors hover:text-strong"
+                                variant="ghost" size="icon"
                             >
                                 <X className="h-4 w-4" aria-hidden="true" />
-                            </button>
+                            </Button>
                         </div>
                         {overlayContent}
                     </div>

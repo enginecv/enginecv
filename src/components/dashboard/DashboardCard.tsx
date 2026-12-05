@@ -6,6 +6,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useTranslation } from "@/lib/i18n";
 import { formatResumeTimestamp } from "@/lib/resume-utils";
 import { DocStateBadge } from "@/components/workspace/DocStateBadge";
+import { cn } from "@/lib/utils";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 export type DashboardCardAction = {
     label: string;
@@ -63,13 +65,13 @@ export function DashboardCard({
     return (
         <article
             data-testid={testId}
-            className="group flex h-full flex-col rounded-2xl border border-edge bg-surface-4/80 p-4 transition-all duration-300 hover:border-accent/30 hover:bg-surface-5 hover:shadow-2xl hover:shadow-accent/5"
+            className="group flex h-full flex-col rounded-2xl border border-edge bg-surface-4/80 p-4 transition-colors hover:border-edge-strong hover:bg-surface-5"
         >
             <button
                 type="button"
                 onClick={onOpen}
                 disabled={primaryLoading}
-                className={`block w-full text-left transition-transform duration-300 group-hover:scale-[1.01] ${DASHBOARD_PREVIEW_STAGE_CLASS}`}
+                className={`block w-full text-left ${DASHBOARD_PREVIEW_STAGE_CLASS}`}
                 aria-label={openLabel}
             >
                 {preview}
@@ -97,7 +99,7 @@ export function DashboardCard({
                                     onClick={onOpen}
                                     disabled={primaryLoading}
                                     data-testid={primaryActionTestId}
-                                    className={`inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl border border-edge text-bright transition-all duration-200 group-hover:border-accent/40 group-hover:bg-accent group-hover:text-surface-2 group-hover:shadow-lg group-hover:shadow-accent/20 disabled:cursor-wait disabled:opacity-70 ${primaryActionLabel ? "px-3" : "w-9"}`}
+                                    className={cn(buttonVariants({ variant: "secondary", size: primaryActionLabel ? "md" : "icon" }), "shrink-0 group-hover:border-accent group-hover:bg-accent group-hover:text-surface-2 disabled:cursor-wait")}
                                     aria-label={openLabel}
                                 >
                                     {primaryActionLabel && (
@@ -114,7 +116,7 @@ export function DashboardCard({
                                     {visibleTags.map((tag) => (
                                         <span
                                             key={tag}
-                                            className="rounded-lg border border-edge bg-surface-1/50 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-faint"
+                                            className="rounded-lg border border-edge bg-surface-1/50 px-2 py-0.5 text-xs font-medium text-faint"
                                         >
                                             {tag}
                                         </span>
@@ -137,7 +139,7 @@ export function DashboardCard({
                                                 onClick={action.onClick}
                                                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-edge text-faint transition-all duration-200 ${
                                                     isDanger
-                                                        ? "hover:border-red-500/40 hover:bg-red-500/10 hover:text-danger"
+                                                        ? "hover:border-danger/40 hover:bg-danger/10 hover:text-danger"
                                                         : "hover:border-faint hover:bg-edge hover:text-strong"
                                                 }`}
                                                 title={action.label}
@@ -151,15 +153,15 @@ export function DashboardCard({
                                 {infoContent && (
                                     <Tooltip>
                                         <TooltipTrigger asChild>
-                                            <button
+                                            <Button
                                                 type="button"
-                                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-edge text-faint transition-all duration-200 hover:border-faint hover:bg-edge hover:text-strong"
+                                                variant="secondary" size="icon-sm"
                                                 aria-label={infoLabel}
                                             >
                                                 <Info className="h-4 w-4" aria-hidden="true" />
-                                            </button>
+                                            </Button>
                                         </TooltipTrigger>
-                                        <TooltipContent side="top" align="end" className="glass-panel text-strong border-edge">
+                                        <TooltipContent side="top" align="end">
                                             {infoContent}
                                         </TooltipContent>
                                     </Tooltip>
@@ -171,7 +173,7 @@ export function DashboardCard({
                 {errorMessage && (
                     <p
                         role="alert"
-                        className="mt-3 rounded-lg border border-red-400/30 bg-red-400/10 px-3 py-2 text-xs text-danger-soft"
+                        className="mt-3 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger-soft"
                     >
                         {errorMessage}
                     </p>

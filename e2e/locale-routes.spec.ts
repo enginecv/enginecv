@@ -17,7 +17,7 @@ test.describe("locale routes", () => {
         const html = await (await request.get("/", { headers: { cookie: "enginecv-locale=de" } })).text();
 
         expect(html).toContain('<html lang="en"');
-        expect(html).toContain("Start Building");
+        expect(html).toContain("Start building");
     });
 
     test("an unknown locale prefix is a 404", async ({ request }) => {

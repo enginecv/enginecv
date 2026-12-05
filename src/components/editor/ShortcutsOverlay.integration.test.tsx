@@ -63,7 +63,7 @@ describe("ShortcutsOverlay", () => {
         fireEvent.keyDown(document, { key: "Escape" });
         expect(onClose).toHaveBeenCalledTimes(1);
 
-        fireEvent.click(container.querySelector(".backdrop-blur-md")!);
+        fireEvent.click(container.querySelector("[aria-hidden]")!);
         expect(onClose).toHaveBeenCalledTimes(2);
     });
 

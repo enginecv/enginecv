@@ -29,7 +29,7 @@ const ToggleGroupItem = React.forwardRef<
     <ToggleGroupPrimitive.Item
         ref={ref}
         className={cn(
-            "inline-flex items-center justify-center rounded-sm px-2.5 py-1 text-xs font-medium text-dim hover:text-strong hover:bg-surface-4 data-[state=on]:bg-edge data-[state=on]:text-strong focus:outline-none focus-visible:ring-1 focus-visible:ring-faint transition-colors disabled:opacity-50",
+            "inline-flex items-center justify-center rounded-sm px-2.5 py-1 text-xs font-medium text-dim hover:text-strong hover:bg-edge/60 data-[state=on]:bg-edge data-[state=on]:text-strong focus:outline-none focus-visible:ring-1 focus-visible:ring-faint transition-colors disabled:opacity-50",
             className
         )}
         {...props}

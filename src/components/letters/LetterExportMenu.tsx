@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { EXPORT_FORMAT_ICONS, isMobilePdfExportEnvironment } from "@/components/editor/ExportMenu";
 import { ExportDialogFrame, ExportNotice, ExportToggleRow, type ExportFormatCard } from "@/components/editor/export-dialog-parts";
 import { PrintPathTip } from "@/components/editor/PrintPathTip";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { buildSelfContainedHtmlDocument, hasPreviewPages, waitForPreviewPages } from "@/lib/export";
 import { ExportEmbedError } from "@/lib/export-embed";
 import { ClipboardDeniedError, copyTextToClipboard } from "@/lib/export-clipboard";
@@ -21,6 +20,7 @@ import { markPrintTipSeen } from "@/lib/preferences/onboarding";
 import { useClientPreferencesStore } from "@/lib/preferences/store";
 import { ExportModuleLoadError, type ResumeExportNotice } from "@/lib/resume-export";
 import { warningText } from "./warnings";
+import { Button } from "@/components/ui/button";
 
 type CopyableFormat = "txt" | "md" | "html" | "tex";
 const isCopyable = (format: ResumeExportFormat): format is CopyableFormat => format === "txt" || format === "md" || format === "html" || format === "tex";
@@ -57,7 +57,6 @@ export function LetterExportDialog({ open, onClose, letter, onNeedPreview }: {
     const [fallbackFonts, setFallbackFonts] = useState<string[]>([]);
     const [copyStatus, setCopyStatus] = useState<"idle" | "copying" | "copied">("idle");
     const [mobilePdfUnsupported, setMobilePdfUnsupported] = useState(false);
-    const dialogRef = useDialogFocus<HTMLDivElement>(open);
 
     const warnings = letter.warnings.filter((warning) => warning.code !== "cv-missing");
 
@@ -73,13 +72,8 @@ export function LetterExportDialog({ open, onClose, letter, onNeedPreview }: {
         if (!open) return;
         const { overflow } = document.body.style;
         document.body.style.overflow = "hidden";
-        const onKey = (event: KeyboardEvent) => {
-            if (event.key === "Escape") onClose();
-        };
-        document.addEventListener("keydown", onKey);
         return () => {
             document.body.style.overflow = overflow;
-            document.removeEventListener("keydown", onKey);
         };
     }, [open, onClose]);
 
@@ -189,10 +183,10 @@ export function LetterExportDialog({ open, onClose, letter, onNeedPreview }: {
         }
         if (isCopyable(selectedFormat)) {
             return (
-                <button type="button" onClick={() => void handleCopy(selectedFormat)} disabled={exporting || copyStatus === "copying"} data-testid="export-copy-clipboard" aria-live="polite" className="ml-2 flex h-8 items-center gap-2 rounded-lg border border-edge px-2.5 text-xs text-mid transition-colors hover:bg-surface-4 hover:text-strong disabled:cursor-wait disabled:opacity-50">
+                <Button type="button" onClick={() => void handleCopy(selectedFormat)} disabled={exporting || copyStatus === "copying"} data-testid="export-copy-clipboard" aria-live="polite" variant="secondary" size="sm" className="ml-2">
                     {copyStatus === "copied" ? <Check className="h-3.5 w-3.5 text-accent" /> : copyStatus === "copying" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Copy className="h-3.5 w-3.5" />}
                     {copyStatus === "copied" ? t("export.copied") : t("export.copyFormat", { format: selected.label })}
-                </button>
+                </Button>
             );
         }
         return <p className="px-2 text-xs leading-relaxed text-mid">{t("export.readyToDownload")}</p>;
@@ -200,7 +194,6 @@ export function LetterExportDialog({ open, onClose, letter, onNeedPreview }: {
 
     return (
         <ExportDialogFrame
-            dialogRef={dialogRef}
             onClose={onClose}
             formatCards={formatCards}
             selectedFormat={selectedFormat}
@@ -237,7 +230,7 @@ export function LetterExportDialog({ open, onClose, letter, onNeedPreview }: {
             )}
 
             {exportError && (
-                <p className="mt-3 rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-xs text-danger-soft" role="alert" data-testid="letter-export-error">{exportError}</p>
+                <p className="mt-3 rounded-lg border border-danger/20 bg-danger/5 px-3 py-2 text-xs text-danger-soft" role="alert" data-testid="letter-export-error">{exportError}</p>
             )}
         </ExportDialogFrame>
     );

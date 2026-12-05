@@ -2,27 +2,24 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState, type ReactNode } from "react";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
 import { db } from "@/lib/db";
 import { useTranslation } from "@/lib/i18n";
 import { excludeFromWorkspace, includeInWorkspace, useWorkspaceStore } from "@/lib/workspace/controller";
+import { Dialog } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 function IncludeDialog({ onChoose, onCancel }: { onChoose: (choice: "keep-app" | "use-file") => void; onCancel: () => void }) {
     const { t } = useTranslation();
-    const ref = useDialogFocus<HTMLDivElement>(true, onCancel);
     return (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-surface-2/80 backdrop-blur-md" onClick={onCancel} />
-            <div ref={ref} role="dialog" aria-modal="true" aria-label={t("workspace.include.title")} data-testid="workspace-include" className="glass-panel relative w-full max-w-md rounded-2xl p-6 shadow-2xl">
-                <h3 className="text-lg font-bold text-strong">{t("workspace.include.title")}</h3>
-                <p className="mt-2 text-sm text-mid">{t("workspace.include.body")}</p>
-                <div className="mt-5 flex flex-wrap justify-end gap-2">
-                    <button type="button" onClick={onCancel} className="rounded-xl border border-edge bg-surface-4 px-4 py-2 text-sm font-bold text-mid hover:border-faint hover:text-strong">{t("dashboard.cancel")}</button>
-                    <button type="button" onClick={() => onChoose("use-file")} data-testid="workspace-include-file" className="rounded-xl border border-edge bg-surface-4 px-4 py-2 text-sm font-bold text-strong hover:border-faint">{t("workspace.include.useFile")}</button>
-                    <button type="button" onClick={() => onChoose("keep-app")} data-testid="workspace-include-app" className="rounded-xl bg-accent px-4 py-2 text-sm font-bold text-surface-2 hover:bg-accent-soft">{t("workspace.include.keepApp")}</button>
-                </div>
+        <Dialog onClose={onCancel} aria-label={t("workspace.include.title")} data-testid="workspace-include" className="max-w-md p-6">
+            <h3 className="text-lg font-semibold text-strong">{t("workspace.include.title")}</h3>
+            <p className="mt-2 text-sm text-mid">{t("workspace.include.body")}</p>
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+                <Button type="button" onClick={onCancel} variant="secondary">{t("dashboard.cancel")}</Button>
+                <Button type="button" onClick={() => onChoose("use-file")} data-testid="workspace-include-file" variant="secondary">{t("workspace.include.useFile")}</Button>
+                <Button type="button" onClick={() => onChoose("keep-app")} data-testid="workspace-include-app">{t("workspace.include.keepApp")}</Button>
             </div>
-        </div>
+        </Dialog>
     );
 }
 

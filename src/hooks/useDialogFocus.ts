@@ -87,6 +87,8 @@ export function useDialogFocus<T extends HTMLElement = HTMLDivElement>(
 
         const onKeyDown = (event: KeyboardEvent) => {
             if (openDialogs[openDialogs.length - 1] !== container) return;
+            // A menu opened from the dialog is portaled outside it and handles its own keys.
+            if (event.target instanceof Element && event.target.closest("[data-radix-popper-content-wrapper]")) return;
 
             if (event.key === "Escape" && onEscapeRef.current) {
                 event.preventDefault();

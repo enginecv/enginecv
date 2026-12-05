@@ -14,6 +14,8 @@ import {
 } from "@/lib/tools/cefr-assessment";
 import { saveAssessmentToNewResume, saveAssessmentToResume } from "@/lib/tools/save-assessment";
 import type { ToolPanelProps } from "./ToolPanelSlot";
+import { Button } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
 
 // Suggested in the language field; any other name can be typed.
 const SUGGESTED_LANGUAGES = ["de", "en", "fr", "es", "it", "bs", "hr", "sr"] as const;
@@ -111,7 +113,7 @@ export function CefrAssessmentPanel({ onDone, labelledBy }: ToolPanelProps) {
                             maxLength={MAX_LANGUAGE_NAME_LENGTH}
                             placeholder={t("tools.cefr.languagePlaceholder")}
                             data-testid="cefr-language"
-                            className="w-full rounded-xl border border-edge bg-surface-1 px-4 py-3 text-sm text-strong outline-none transition-colors placeholder:text-faint focus:border-accent"
+                            className={fieldClass()}
                         />
                         <datalist id={`${idPrefix}-languages`}>
                             {languageNames.map((name) => <option key={name} value={name} />)}
@@ -122,7 +124,7 @@ export function CefrAssessmentPanel({ onDone, labelledBy }: ToolPanelProps) {
 
                     {CEFR_SKILL_GROUPS.map(({ group, skills }) => (
                         <div key={group} className="space-y-4">
-                            <h3 className="text-xs font-semibold uppercase tracking-wide text-faint">{t(`cefr.group.${group}`)}</h3>
+                            <h3 className="text-xs font-semibold text-faint">{t(`cefr.group.${group}`)}</h3>
                             {skills.map((skill) => (
                                 <fieldset key={skill} className="rounded-xl border border-edge bg-surface-1 p-4" data-testid={`cefr-skill-${skill}`}>
                                     <legend className="px-1 text-sm font-semibold text-strong">{t(`cefr.skill.${skill}`)}</legend>
@@ -135,7 +137,7 @@ export function CefrAssessmentPanel({ onDone, labelledBy }: ToolPanelProps) {
                                                     value={level}
                                                     checked={assessment.levels[skill] === level}
                                                     onChange={() => setLevel(skill, level)}
-                                                    className="mt-1 accent-[var(--color-accent)]"
+                                                    className="mt-1"
                                                 />
                                                 <span className="text-sm leading-6 text-mid">
                                                     <span className="mr-2 font-semibold text-strong">{level}</span>
@@ -150,7 +152,6 @@ export function CefrAssessmentPanel({ onDone, labelledBy }: ToolPanelProps) {
                                                 value=""
                                                 checked={assessment.levels[skill] === undefined}
                                                 onChange={() => setLevel(skill, undefined)}
-                                                className="accent-[var(--color-accent)]"
                                             />
                                             <span className="text-sm text-faint">{t("tools.cefr.skip")}</span>
                                         </label>
@@ -161,14 +162,13 @@ export function CefrAssessmentPanel({ onDone, labelledBy }: ToolPanelProps) {
                     ))}
 
                     <div className="flex justify-end">
-                        <button
+                        <Button
                             type="submit"
                             disabled={!ready}
                             data-testid="cefr-show-result"
-                            className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-surface-2 transition-colors hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {t("tools.cefr.showResult")}
-                        </button>
+                        </Button>
                     </div>
                 </form>
             )}
@@ -211,21 +211,20 @@ export function CefrAssessmentPanel({ onDone, labelledBy }: ToolPanelProps) {
 
                     {step === "result" && (
                         <div className="flex flex-wrap justify-end gap-3">
-                            <button
+                            <Button
                                 type="button"
                                 onClick={() => setStep("answering")}
-                                className="rounded-xl border border-edge px-4 py-2.5 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong"
+                                variant="secondary"
                             >
                                 {t("tools.cefr.changeAnswers")}
-                            </button>
-                            <button
+                            </Button>
+                            <Button
                                 type="button"
                                 onClick={() => void addToCv()}
                                 data-testid="cefr-add-to-cv"
-                                className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-surface-2 transition-colors hover:bg-accent-soft"
                             >
                                 {t("tools.cefr.addToCv")}
-                            </button>
+                            </Button>
                         </div>
                     )}
 
@@ -243,30 +242,28 @@ export function CefrAssessmentPanel({ onDone, labelledBy }: ToolPanelProps) {
                                         value={option.id}
                                         checked={target === option.id}
                                         onChange={() => setTarget(option.id)}
-                                        className="accent-[var(--color-accent)]"
                                     />
                                     <span className="text-sm text-strong">{option.title}</span>
                                 </label>
                             ))}
                             <div className="flex flex-wrap justify-end gap-3 pt-2">
-                                <button
+                                <Button
                                     type="button"
                                     onClick={() => {
                                         setNotice(null);
                                         setStep("result");
                                     }}
-                                    className="rounded-xl border border-edge px-4 py-2.5 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong"
+                                    variant="secondary"
                                 >
                                     {t("tools.cefr.back")}
-                                </button>
-                                <button
+                                </Button>
+                                <Button
                                     type="button"
                                     onClick={() => void save(target)}
                                     data-testid="cefr-confirm-target"
-                                    className="rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-surface-2 transition-colors hover:bg-accent-soft"
                                 >
                                     {t("tools.cefr.addConfirm")}
-                                </button>
+                                </Button>
                             </div>
                         </fieldset>
                     )}

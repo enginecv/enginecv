@@ -11,6 +11,7 @@ import { persistImportedResume } from "@/lib/import/persist-imported-resume";
 import type { Resume } from "@/lib/schema";
 import { LinkedinArchiveDropZone } from "./LinkedinArchiveDropZone";
 import { LinkedinImportGuide } from "./LinkedinImportGuide";
+import { Button } from "@/components/ui/button";
 
 type PanelStep = "guide" | "parsing" | "preview" | "importing" | "error";
 
@@ -233,47 +234,45 @@ export function LinkedinImportPanel({
                     )}
 
                     <div className="flex flex-wrap justify-end gap-3">
-                        <button
+                        <Button
                             type="button"
                             onClick={cancel}
                             data-testid="linkedin-import-cancel"
-                            className="rounded-xl border border-edge px-4 py-2.5 text-sm font-medium text-bright transition-colors hover:border-faint hover:text-strong"
+                            variant="secondary"
                         >
                             {t("linkedinImport.cancel")}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                             type="button"
                             onClick={() => void confirmImport()}
                             data-testid="linkedin-import-confirm"
-                            className="rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-surface-2 transition-colors hover:bg-accent-soft"
                         >
                             {t("linkedinImport.confirm")}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}
 
             {step === "error" && failureClass && (
-                <div className="space-y-4 rounded-xl border border-red-500/30 bg-red-500/10 p-4">
+                <div className="space-y-4 rounded-xl border border-danger/30 bg-danger/10 p-4">
                     <p data-testid="linkedin-import-error" className="text-sm leading-6 text-danger-soft">
                         {t(ERROR_MESSAGE_KEYS[failureClass])}
                     </p>
                     <div className="flex justify-end">
-                        <button
+                        <Button
                             type="button"
                             onClick={reset}
                             data-testid="linkedin-import-retry"
-                            className="rounded-xl bg-accent px-4 py-2.5 text-sm font-medium text-surface-2 transition-colors hover:bg-accent-soft"
                         >
                             {t("linkedinImport.retry")}
-                        </button>
+                        </Button>
                     </div>
                 </div>
             )}
 
             <p
                 data-testid="linkedin-trademark-disclaimer"
-                className="mt-5 border-t border-edge pt-3 text-[11px] leading-4 text-faint"
+                className="mt-5 border-t border-edge pt-3 text-xs leading-4 text-faint"
             >
                 {t("linkedinImport.trademarkDisclaimer")}
             </p>

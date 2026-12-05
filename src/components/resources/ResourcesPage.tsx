@@ -55,7 +55,7 @@ export function ResourcesPage({ locale }: { locale: Locale }) {
 
                     {internalResourcesFor(section, locale).length > 0 && (
                         <div className="mt-4 rounded-2xl border border-dashed border-edge p-5">
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-faint">{t("resources.inEngineCV")}</p>
+                            <p className="text-xs font-semibold text-faint">{t("resources.inEngineCV")}</p>
                             <ul className="mt-3 space-y-2">
                                 {internalResourcesFor(section, locale).map((item) => (
                                     <li key={item.id}>

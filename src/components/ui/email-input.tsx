@@ -7,6 +7,7 @@ import { createId } from "@/lib/id";
 import type { EmailEntry } from "@/lib/schema";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 export interface MultiEmailInputProps {
     label?: string;
@@ -67,7 +68,7 @@ export function MultiEmailInput({
     return (
         <div className={cn("space-y-3", className)}>
             {label ? (
-                <span className="block text-[11px] font-medium uppercase tracking-wider text-faint">
+                <span className="block text-xs font-medium text-faint">
                     {label}
                 </span>
             ) : null}
@@ -82,7 +83,7 @@ export function MultiEmailInput({
                         <div className="flex items-start gap-2">
                             <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1.45fr)_minmax(0,0.75fr)]">
                                 <label className="space-y-1.5">
-                                    <span className="block text-[10px] font-medium uppercase tracking-wider text-faint">
+                                    <span className="block text-xs font-medium text-faint">
                                         {addressLabel}
                                     </span>
                                     <Input
@@ -96,7 +97,7 @@ export function MultiEmailInput({
                                     />
                                 </label>
                                 <label className="space-y-1.5">
-                                    <span className="block text-[10px] font-medium uppercase tracking-wider text-faint">
+                                    <span className="block text-xs font-medium text-faint">
                                         {customLabel}
                                     </span>
                                     <Input
@@ -112,35 +113,35 @@ export function MultiEmailInput({
 
                             {entries.length > 1 ? (
                                 <div className="mt-5 flex shrink-0 flex-col gap-1">
-                                    <button
+                                    <Button
                                         type="button"
                                         onClick={() => moveEntry(index, -1)}
                                         disabled={index === 0}
                                         aria-label={`${moveUpLabel} ${index + 1}`}
                                         data-testid={`move-email-up-${index}`}
-                                        className="rounded-md p-1.5 text-faint transition-colors hover:bg-surface-4 hover:text-strong disabled:cursor-not-allowed disabled:opacity-30"
+                                        variant="ghost" size="icon-xs"
                                     >
                                         <ChevronUp className="h-3.5 w-3.5" />
-                                    </button>
-                                    <button
+                                    </Button>
+                                    <Button
                                         type="button"
                                         onClick={() => moveEntry(index, 1)}
                                         disabled={index === entries.length - 1}
                                         aria-label={`${moveDownLabel} ${index + 1}`}
                                         data-testid={`move-email-down-${index}`}
-                                        className="rounded-md p-1.5 text-faint transition-colors hover:bg-surface-4 hover:text-strong disabled:cursor-not-allowed disabled:opacity-30"
+                                        variant="ghost" size="icon-xs"
                                     >
                                         <ChevronDown className="h-3.5 w-3.5" />
-                                    </button>
-                                    <button
+                                    </Button>
+                                    <Button
                                         type="button"
                                         onClick={() => removeEntry(entry.id)}
                                         aria-label={`${removeLabel} ${index + 1}`}
                                         data-testid={`remove-email-${index}`}
-                                        className="rounded-md p-1.5 text-faint transition-colors hover:bg-surface-4 hover:text-danger"
+                                        variant="ghost" size="icon-xs" className="hover:text-danger"
                                     >
                                         <Trash2 className="h-3.5 w-3.5" />
-                                    </button>
+                                    </Button>
                                 </div>
                             ) : null}
                         </div>
@@ -148,15 +149,15 @@ export function MultiEmailInput({
                 ))}
             </div>
 
-            <button
+            <Button
                 type="button"
                 onClick={addEntry}
                 data-testid="add-email"
-                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-dim transition-colors hover:bg-surface-4 hover:text-strong"
+                variant="ghost" size="xs"
             >
                 <Plus className="h-3.5 w-3.5" />
                 {addLabel}
-            </button>
+            </Button>
         </div>
     );
 }

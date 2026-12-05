@@ -3,7 +3,7 @@
 import { Archive, ArchiveRestore, Copy, ExternalLink, FileText, Mail, RotateCcw, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
-import { useDialogFocus } from "@/hooks/useDialogFocus";
+import { Dialog } from "@/components/ui/dialog";
 import { useTranslation } from "@/lib/i18n";
 import { detailsFromForm, formFromApplication, type DetailsErrors, type DetailsField, type DetailsForm } from "@/lib/jobs/form";
 import { archive, defaultContext, duplicate, restore, trash, unarchive, updateDetails } from "@/lib/jobs/operations";
@@ -15,6 +15,7 @@ import { NextSteps } from "./NextSteps";
 import { useStageChange } from "./useStageChange";
 import { useDocumentChoices } from "./useDocumentChoices";
 import { BUTTON_CLASS, LABEL_CLASS, PRIMARY_BUTTON_CLASS, StageMenu, TEXTAREA_CLASS, runCommand, useCommandError, useStageLabel } from "./shared";
+import { Button } from "@/components/ui/button";
 
 const AUTOSAVE_DELAY_MS = 700;
 
@@ -36,7 +37,6 @@ export function ApplicationDetails({ application, onClose, onAnnounce, onOpen }:
 }) {
     const { t } = useTranslation();
     const commandError = useCommandError();
-    const ref = useDialogFocus<HTMLDivElement>(true, onClose);
     const { requestStage, stageDialog } = useStageChange(onAnnounce);
     const [tab, setTab] = useState<DetailsTab>("overview");
     // Local edits not yet saved; without any, the form shows the stored record (a stage change, another tab, a restore).
@@ -155,25 +155,17 @@ export function ApplicationDetails({ application, onClose, onAnnounce, onOpen }:
     }[saveState];
 
     return (
-        <div className="fixed inset-0 z-[190] flex justify-end">
-            <div className="absolute inset-0 bg-surface-2/60 backdrop-blur-sm" onClick={flushAndClose} />
-            <div
-                ref={ref}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="job-details-title"
-                className="relative flex h-[100dvh] w-full flex-col border-l border-edge bg-surface-1 shadow-2xl md:max-w-3xl"
-                data-testid="job-details"
-            >
+        <>
+            <Dialog onClose={flushAndClose} placement="side" layer={190} aria-labelledby="job-details-title" data-testid="job-details" className="flex h-[100dvh] flex-col bg-surface-1 md:max-w-3xl">
                 <header className="border-b border-edge px-4 pb-3 pt-4 sm:px-6">
                     <div className="flex items-start gap-3">
                         <div className="min-w-0 flex-1">
-                            <h2 id="job-details-title" className="break-words text-lg font-bold text-strong">{application.role}</h2>
+                            <h2 id="job-details-title" className="break-words text-lg font-semibold text-strong">{application.role}</h2>
                             <p className="break-words text-sm text-mid">{application.company}</p>
                         </div>
-                        <button type="button" onClick={flushAndClose} aria-label={t("common.close")} data-testid="job-details-close" className="rounded-lg p-2 text-faint hover:text-strong">
+                        <Button type="button" onClick={flushAndClose} aria-label={t("common.close")} data-testid="job-details-close" variant="ghost" size="icon-sm">
                             <X className="h-5 w-5" aria-hidden="true" />
-                        </button>
+                        </Button>
                     </div>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                         {!trashed && (
@@ -327,7 +319,7 @@ export function ApplicationDetails({ application, onClose, onAnnounce, onOpen }:
                         </div>
                     )}
                 </div>
-            </div>
+            </Dialog>
             {stageDialog}
             <ConfirmModal
                 open={confirmDelete}
@@ -338,7 +330,7 @@ export function ApplicationDetails({ application, onClose, onAnnounce, onOpen }:
                 onConfirm={() => void handleDelete()}
                 onCancel={() => setConfirmDelete(false)}
             />
-        </div>
+        </>
     );
 }
 

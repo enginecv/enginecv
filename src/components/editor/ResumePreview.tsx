@@ -1559,8 +1559,8 @@ export function ResumePreview({ resumeOverride, paperSizeOverride, thumbnailMode
             >
                 <div
                     data-testid="resume-preview-photo-frame"
-                    className="overflow-hidden bg-white shadow-sm"
-                    style={photoFrameStyle}
+                    className="shadow-sm"
+                    style={{ ...photoFrameStyle, overflow: "hidden" }}
                 >
                     <div
                         data-testid="resume-preview-photo-size"
@@ -1573,8 +1573,7 @@ export function ResumePreview({ resumeOverride, paperSizeOverride, thumbnailMode
                             data-testid="resume-preview-photo-image"
                             src={resume.basics.photo}
                             alt={t("preview.profilePhoto", { name: name || cvLabels.yourName })}
-                            className="h-full w-full object-cover"
-                            style={{ filter: profilePhotoFilterValue }}
+                            style={{ width: "100%", height: "100%", objectFit: "cover", filter: profilePhotoFilterValue }}
                         />
                     </div>
                 </div>

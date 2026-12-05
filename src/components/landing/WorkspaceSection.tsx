@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Bell, Bot, FilePlus, FolderOpen, Globe, Pencil, Upload } from "lucide-react";
 import { AppEntryLink } from "@/components/ui/AppEntryLink";
 import { useTranslation } from "@/lib/i18n";
+import { buttonVariants } from "@/components/ui/button";
 
 const ACTIONS = [
   { key: "edit", Icon: Pencil },
@@ -19,8 +20,8 @@ export function WorkspaceSection() {
   return (
     <section id="workspace" className="border-b border-edge bg-surface-1 px-6 py-24 sm:py-32" data-testid="landing-workspace">
       <div className="mx-auto max-w-7xl">
-        <p className="font-[family-name:var(--font-geist-mono)] text-[11px] uppercase tracking-[0.2em] text-accent">{t("landing.workspace.kicker")}</p>
-        <h2 className="mt-5 max-w-4xl text-4xl font-black leading-[0.98] tracking-[-0.045em] text-strong sm:text-5xl">{t("landing.workspace.title")}</h2>
+        <p className="font-[family-name:var(--font-geist-mono)] text-xs text-accent">{t("landing.workspace.kicker")}</p>
+        <h2 className="display-heading mt-5 max-w-4xl text-balance text-4xl text-strong sm:text-5xl">{t("landing.workspace.title")}</h2>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-mid">{t("landing.workspace.subtitle")}</p>
 
         <div
@@ -57,7 +58,7 @@ export function WorkspaceSection() {
           <Link
             href="/how-it-works"
             data-testid="landing-workspace-how"
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-accent px-6 text-base font-semibold text-surface-0 transition-colors hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className={buttonVariants({ size: "lg" })}
           >
             {t("landing.workspace.how")}
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

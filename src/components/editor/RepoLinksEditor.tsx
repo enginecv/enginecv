@@ -3,10 +3,14 @@
 import { useMemo } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { createId } from "@/lib/id";
+import { OptionSelect } from "@/components/ui/select";
 import { useTranslation } from "@/lib/i18n";
 import { REPO_PLATFORMS, detectPlatform, type RepoPlatformKey } from "@/lib/repo-links";
 import type { ProjectRepo } from "@/lib/schema";
 import { RepoIcon } from "./RepoBadge";
+import { Button } from "@/components/ui/button";
+import { fieldClass } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export interface RepoLinksEditorProps {
     repos: ProjectRepo[];
@@ -45,10 +49,10 @@ export function RepoLinksEditor({ repos, onChange }: RepoLinksEditorProps) {
     return (
         <div className="space-y-2">
             <div className="flex items-center justify-between">
-                <label className="text-[11px] font-medium text-faint uppercase tracking-wider">
+                <Label>
                     {t("editor.repoLinks")}
-                </label>
-                <span className="text-[10px] text-faint">{t("editor.repoLinksHint")}</span>
+                </Label>
+                <span className="text-xs text-faint">{t("editor.repoLinksHint")}</span>
             </div>
 
             {repos.length > 0 && (
@@ -72,35 +76,29 @@ export function RepoLinksEditor({ repos, onChange }: RepoLinksEditorProps) {
                                         value={repo.url}
                                         onChange={(e) => updateRepo(index, { url: e.target.value })}
                                         placeholder={t("editor.repoUrlPlaceholder")}
-                                        className="flex-1 min-w-0 bg-surface-4 border border-edge rounded-lg px-3 py-2 text-sm text-strong placeholder:text-faint focus:outline-none focus:border-faint"
+                                        className={fieldClass("flex-1 min-w-0")}
                                     />
-                                    <button
+                                    <Button
                                         type="button"
                                         onClick={() => removeRepo(index)}
                                         aria-label={t("editor.repoRemove")}
-                                        className="w-8 h-8 shrink-0 rounded-lg border border-edge text-faint hover:text-danger hover:border-danger/60 transition-colors flex items-center justify-center"
+                                        variant="secondary" size="icon-sm" className="hover:text-danger hover:border-danger/60"
                                     >
                                         <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
+                                    </Button>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                                    <select
+                                    <OptionSelect
                                         value={repo.platform || "auto"}
-                                        onChange={(e) => updateRepo(index, { platform: e.target.value })}
-                                        className="bg-surface-4 border border-edge rounded-lg px-2 py-2 text-xs text-bright focus:outline-none focus:border-faint"
-                                    >
-                                        {platforms.map((p) => (
-                                            <option key={p.value} value={p.value}>
-                                                {p.label}
-                                            </option>
-                                        ))}
-                                    </select>
+                                        options={platforms}
+                                        onChange={(platform) => updateRepo(index, { platform })}
+                                    />
                                     <input
                                         type="text"
                                         value={repo.label || ""}
                                         onChange={(e) => updateRepo(index, { label: e.target.value })}
                                         placeholder={t("editor.repoLabelPlaceholder")}
-                                        className="bg-surface-4 border border-edge rounded-lg px-3 py-2 text-xs text-strong placeholder:text-faint focus:outline-none focus:border-faint"
+                                        className={fieldClass("min-h-8 px-2.5 py-1 text-xs w-auto")}
                                     />
                                 </div>
                             </div>

@@ -25,6 +25,8 @@ import {
     serializeLicenses,
     type LicenseEntry,
 } from "@/lib/driving-license-classes";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 export interface DrivingLicenseInputProps {
     label?: string;
@@ -78,9 +80,9 @@ export function DrivingLicenseInput({
     return (
         <div className={cn("space-y-2", className)}>
             {label && (
-                <label className="text-[11px] font-medium text-faint uppercase tracking-wider block">
+                <Label className="block">
                     {label}
-                </label>
+                </Label>
             )}
             <div className="space-y-2">
                 {entries.map((entry, index) => (
@@ -92,14 +94,14 @@ export function DrivingLicenseInput({
                     />
                 ))}
             </div>
-            <button
+            <Button
                 type="button"
                 onClick={addEntry}
-                className="inline-flex items-center gap-1.5 text-xs text-dim hover:text-strong transition-colors px-2 py-1 rounded-md hover:bg-surface-4"
+                variant="ghost" size="xs"
             >
                 <Plus className="w-3.5 h-3.5" />
                 {t("input.addLicense")}
-            </button>
+            </Button>
         </div>
     );
 }
@@ -140,20 +142,20 @@ function LicenseRow({
                         multiple={false}
                     />
                 </div>
-                <button
+                <Button
                     type="button"
                     onClick={onRemove}
                     aria-label={t("input.removeLicense")}
-                    className="text-faint hover:text-danger transition-colors p-1.5 rounded-md hover:bg-surface-4 shrink-0"
+                    variant="ghost" size="icon-xs" className="hover:text-danger"
                 >
                     <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                </Button>
             </div>
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
-                    <button
+                    <Button
                         type="button"
-                        className="flex w-full items-center gap-2 rounded-lg border border-surface-5 bg-surface-3 py-2 px-3 text-sm text-strong hover:border-faint focus:outline-none focus:border-faint transition-colors min-h-[36px]"
+                        variant="secondary" className="w-full min-h-[36px]"
                     >
                         <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0">
                             {entry.classes.length === 0 ? (
@@ -164,7 +166,7 @@ function LicenseRow({
                                 entry.classes.map((c) => (
                                     <span
                                         key={c}
-                                        className="inline-flex items-center gap-1 bg-surface-4 rounded px-1.5 py-0.5 text-[11px] font-medium"
+                                        className="inline-flex items-center gap-1 bg-surface-4 rounded px-1.5 py-0.5 text-xs font-medium"
                                     >
                                         {cca2 && (
                                             <CountryFlag cca2={cca2} name={entry.country} className="h-3 w-4" />
@@ -174,7 +176,7 @@ function LicenseRow({
                                 ))
                             )}
                         </div>
-                    </button>
+                    </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-[20rem] p-0" align="start">
                     <Command>

@@ -14,6 +14,7 @@ import {
 import { Footer } from "@/components/landing/Footer";
 import { Navbar } from "@/components/landing/Navbar";
 import { CONTACT_EMAILS, FEEDBACK_ISSUES_URL, FEEDBACK_REPO_URL } from "@/lib/contact";
+import { buttonVariants } from "@/components/ui/button";
 
 
 const mailto = (address: string, subject: string) =>
@@ -60,7 +61,7 @@ export function ContactContent() {
             <main className="px-6 pb-20 pt-24">
                 <div className="mx-auto max-w-7xl">
                     <section className="border-b border-edge pb-12 pt-8 sm:pb-16 sm:pt-14">
-                        <p className="text-sm font-medium uppercase tracking-[0.24em] text-accent">
+                        <p className="text-sm font-medium text-accent">
                             {t("footer.contact")}
                         </p>
                         <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(320px,0.72fr)] lg:items-end">
@@ -75,7 +76,7 @@ export function ContactContent() {
                             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
                                 <a
                                     href={mailto(CONTACT_EMAILS.support, "EngineCV support request")}
-                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-surface-2 transition-colors hover:bg-accent-soft"
+                                    className={buttonVariants({ size: "lg" })}
                                 >
                                     <Mail className="h-4 w-4" />
                                     {t("contact.emailSupport")}
@@ -84,7 +85,7 @@ export function ContactContent() {
                                     href={FEEDBACK_ISSUES_URL}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-edge px-5 py-3 text-sm font-semibold text-strong transition-colors hover:border-accent hover:text-accent"
+                                    className={buttonVariants({ variant: "secondary", size: "lg" })}
                                 >
                                     <Github className="h-4 w-4" />
                                     {t("contact.githubIssues")}
@@ -143,7 +144,7 @@ export function ContactContent() {
                                     href={FEEDBACK_REPO_URL}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-edge px-4 py-2.5 text-sm font-semibold text-strong transition-colors hover:border-accent hover:text-accent"
+                                    className={buttonVariants({ variant: "secondary" })}
                                 >
                                     <Github className="h-4 w-4" />
                                     {t("contact.viewRepo")}
