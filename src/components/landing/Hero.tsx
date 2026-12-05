@@ -25,7 +25,7 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden border-b border-edge px-6 pb-20 pt-14 sm:pb-24 sm:pt-20">
-      <div className="relative mx-auto grid max-w-7xl items-center gap-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] xl:gap-16">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] xl:gap-12">
         <div className="min-w-0 text-left">
           <div className="mb-8 flex items-center gap-3 font-[family-name:var(--font-geist-mono)] text-xs text-accent">
             <span className="h-px w-8 bg-accent" aria-hidden="true" />
@@ -34,7 +34,7 @@ export function Hero() {
 
           <h1
             data-testid="hero-headline"
-            className="display-heading max-w-3xl text-balance text-[clamp(2.25rem,7.5vw,3.5rem)] text-strong"
+            className="display-heading max-w-3xl text-balance text-[clamp(2.25rem,7.5vw,3.5rem)] xl:text-[3.125rem] text-strong"
           >
             <AccentPhrase text={t("hero.headline")} accent={t("hero.headlineAccent")} />
           </h1>
