@@ -248,6 +248,30 @@
   }
 }
 
+/* Landing headlines: wide poster grotesk, loaded by LandingPage; Geist where it is absent. */
+@utility display-heading {
+  font-family: var(--font-display), var(--font-geist-sans), Arial, sans-serif;
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+}
+
+/* Printer's crop marks on the four corners of a box, like a proof sheet. */
+@utility crop-marks {
+  --crop-len: 16px;
+  --crop-ink: var(--edge-strong);
+  background:
+    linear-gradient(var(--crop-ink), var(--crop-ink)) top left / var(--crop-len) 1px no-repeat,
+    linear-gradient(var(--crop-ink), var(--crop-ink)) top left / 1px var(--crop-len) no-repeat,
+    linear-gradient(var(--crop-ink), var(--crop-ink)) top right / var(--crop-len) 1px no-repeat,
+    linear-gradient(var(--crop-ink), var(--crop-ink)) top right / 1px var(--crop-len) no-repeat,
+    linear-gradient(var(--crop-ink), var(--crop-ink)) bottom left / var(--crop-len) 1px no-repeat,
+    linear-gradient(var(--crop-ink), var(--crop-ink)) bottom left / 1px var(--crop-len) no-repeat,
+    linear-gradient(var(--crop-ink), var(--crop-ink)) bottom right / var(--crop-len) 1px no-repeat,
+    linear-gradient(var(--crop-ink), var(--crop-ink)) bottom right / 1px var(--crop-len) no-repeat;
+}
+
 /* Logo artwork is black; render white on dark surfaces, black on light. */
 .logo-adaptive {
   filter: brightness(0) invert(1);

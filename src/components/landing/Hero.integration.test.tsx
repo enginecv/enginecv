@@ -37,11 +37,11 @@ describe("Hero template showcase", () => {
     });
 
     it.each([
-        ["en", "The résumé builder that doesn't hold your CV hostage.", ["No Account", "No Paywall", "PDF export is free"]],
-        ["bs", "Alat za životopis koji ne drži vaš CV kao taoca.", ["Bez računa", "Bez naplate", "PDF izvoz je besplatan"]],
-        ["de", "Der Lebenslauf-Builder, der deinen Lebenslauf nicht als Geisel hält.", ["Ohne Konto", "Ohne Paywall", "PDF-Export ist kostenlos"]],
-        ["fr", "Le créateur de CV qui ne prend pas votre CV en otage.", ["Sans compte", "Sans paywall", "L'export PDF est gratuit"]],
-        ["es", "El creador de currículums que no secuestra tu CV.", ["Sin cuenta", "Sin muro de pago", "La exportación a PDF es gratis"]],
+        ["en", "The résumé builder that doesn't hold your CV hostage", ["No account", "No paywall", "PDF export is free"]],
+        ["bs", "Alat za životopis koji ne drži vaš CV kao taoca", ["Bez računa", "Bez naplate", "PDF izvoz je besplatan"]],
+        ["de", "Der Lebenslauf-Builder, der deinen Lebenslauf nicht als Geisel hält", ["Ohne Konto", "Ohne Paywall", "PDF-Export ist kostenlos"]],
+        ["fr", "Le créateur de CV qui ne prend pas votre CV en otage", ["Sans compte", "Sans paywall", "L'export PDF est gratuit"]],
+        ["es", "El creador de currículums que no secuestra tu CV", ["Sin cuenta", "Sin muro de pago", "La exportación a PDF es gratis"]],
     ] as const)("renders a static free-first headline and proof line in %s", (locale, headline, claims) => {
         useI18nStore.setState({ locale, _hydrated: true });
 
@@ -55,8 +55,8 @@ describe("Hero template showcase", () => {
     it("has one dominant CTA to the dashboard and a secondary templates link", () => {
         render(<Hero />);
 
-        expect(screen.getByRole("link", { name: /Build My Resume — Free/ })).toHaveAttribute("href", "/dashboard");
-        expect(screen.getByRole("link", { name: "Explore Templates" })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: /Build my resume, free/ })).toHaveAttribute("href", "/dashboard");
+        expect(screen.getByRole("link", { name: "Explore templates" })).toBeInTheDocument();
         expect(screen.queryByText(/AI integration not supported/)).not.toBeInTheDocument();
     });
 

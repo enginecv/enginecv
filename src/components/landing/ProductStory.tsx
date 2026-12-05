@@ -39,10 +39,10 @@ export function ProductStory() {
         <section id="features" className="border-b border-edge px-6 py-24 sm:py-32">
             <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[minmax(260px,0.7fr)_minmax(0,1.3fr)] lg:gap-20">
                 <div className="lg:sticky lg:top-28 lg:self-start">
-                    <p className="font-[family-name:var(--font-geist-mono)] text-[11px] uppercase tracking-[0.2em] text-accent">
+                    <p className="font-[family-name:var(--font-geist-mono)] text-xs text-accent">
                         01—03 / {t("howItWorks.title")}
                     </p>
-                    <h2 className="mt-5 max-w-lg text-4xl font-black leading-[0.98] tracking-[-0.045em] text-strong sm:text-5xl lg:text-6xl">
+                    <h2 className="display-heading mt-5 max-w-lg text-balance text-4xl text-strong sm:text-5xl">
                         {t("landing.story.title")}
                     </h2>
                     <p className="mt-6 max-w-md text-lg leading-8 text-mid">
@@ -81,7 +81,7 @@ function LocalVisual() {
 
     return (
         <div className="relative overflow-hidden rounded-xl border border-edge bg-surface-0 p-5" data-testid="landing-story-local-visual">
-            <p className="border-b border-edge pb-3 font-[family-name:var(--font-geist-mono)] text-[10px] uppercase tracking-wider text-faint">
+            <p className="border-b border-edge pb-3 font-[family-name:var(--font-geist-mono)] text-[11px] text-faint">
                 {t("landing.local.title")}
             </p>
             <div className="mt-4 grid gap-3">
@@ -92,7 +92,7 @@ function LocalVisual() {
                     </span>
                     <code className="mt-3 block break-all font-[family-name:var(--font-geist-mono)] text-xs text-bright">{SAMPLE_FILE_NAME}</code>
                     <span className="mt-1 block text-xs text-mid">{t("landing.local.fileDetail")}</span>
-                    <span className="mt-3 inline-flex items-center gap-1.5 font-[family-name:var(--font-geist-mono)] text-[10px] uppercase tracking-wider text-success">
+                    <span className="mt-3 inline-flex items-center gap-1.5 font-[family-name:var(--font-geist-mono)] text-[11px] text-success">
                         <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
                         {t("landing.local.fileStatus")}
                     </span>
@@ -103,13 +103,12 @@ function LocalVisual() {
                         {t("landing.local.browserTitle")}
                     </span>
                     <span className="mt-3 block text-xs text-mid">{t("landing.local.browserDetail")}</span>
-                    <span className="mt-3 inline-flex items-center gap-1.5 font-[family-name:var(--font-geist-mono)] text-[10px] uppercase tracking-wider text-success">
+                    <span className="mt-3 inline-flex items-center gap-1.5 font-[family-name:var(--font-geist-mono)] text-[11px] text-success">
                         <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
                         {t("landing.workbench.localStatus")}
                     </span>
                 </div>
             </div>
-            <div className="pointer-events-none absolute -bottom-12 -right-8 h-28 w-28 rounded-full bg-accent/15 blur-2xl" />
         </div>
     );
 }
@@ -123,7 +122,7 @@ function PreviewVisual() {
             data-testid="landing-story-editor-visual"
         >
             <div className="min-w-0 space-y-3 border-b border-edge p-4 sm:border-b-0 sm:border-r">
-                <span className="flex items-center gap-2 font-[family-name:var(--font-geist-mono)] text-[10px] uppercase tracking-wider text-faint">
+                <span className="flex items-center gap-2 font-[family-name:var(--font-geist-mono)] text-[11px] text-faint">
                     <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
                     {t("landing.workbench.contentTab")}
                 </span>
@@ -197,7 +196,7 @@ function SampleField({
             }`}
             data-testid={testId}
         >
-            <span className="block font-[family-name:var(--font-geist-mono)] text-[8px] uppercase tracking-wider text-faint">
+            <span className="block font-[family-name:var(--font-geist-mono)] text-[8px] text-faint">
                 {label}
             </span>
             <span className={`mt-1 block text-[10px] leading-4 text-bright ${multiline ? "line-clamp-2" : "truncate"}`}>

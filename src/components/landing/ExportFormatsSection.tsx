@@ -11,7 +11,7 @@ export function ExportFormatsSection() {
   return (
     <section id="export-formats" className="border-b border-edge px-6 py-24 sm:py-32" data-testid="landing-export-map">
       <div className="mx-auto max-w-7xl">
-        <h2 className="max-w-3xl text-4xl font-black leading-[0.98] tracking-[-0.045em] text-strong sm:text-5xl">
+        <h2 className="display-heading max-w-3xl text-balance text-4xl text-strong sm:text-5xl">
           {t("landing.exports.title", { count: getExportFormatCount() })}
         </h2>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-mid">{t("landing.exports.subtitle")}</p>

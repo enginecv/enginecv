@@ -22,10 +22,10 @@ export function PrivacySection() {
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(500px,1.15fr)] lg:items-center lg:gap-20">
           <div>
-            <p className="font-[family-name:var(--font-geist-mono)] text-[11px] text-success">
+            <p className="font-[family-name:var(--font-geist-mono)] text-xs text-success">
               {t("landing.safety.kicker")}
             </p>
-            <h2 className="mt-5 text-4xl font-black leading-[0.98] tracking-[-0.045em] text-strong sm:text-5xl lg:text-6xl">
+            <h2 className="display-heading mt-5 text-balance text-4xl text-strong sm:text-5xl">
               {t("landing.safety.title1")}
               <span className="mt-1 block text-accent">{t("landing.safety.title2")}</span>
             </h2>

@@ -15,8 +15,8 @@ describe("PrivacySection", () => {
   it("explains resume storage without implementation jargon", () => {
     render(<PrivacySection />);
 
-    expect(screen.getByText("Your Resume Stays")).toBeInTheDocument();
-    expect(screen.getByText("On This Device")).toBeInTheDocument();
+    expect(screen.getByText("Your resume stays")).toBeInTheDocument();
+    expect(screen.getByText("on this device")).toBeInTheDocument();
     expect(screen.getByText("No account means no server copy")).toBeInTheDocument();
     expect(screen.getByText("Page analytics are cookieless and never include your resume")).toBeInTheDocument();
     expect(screen.getByText("Your resume data is never sold")).toBeInTheDocument();

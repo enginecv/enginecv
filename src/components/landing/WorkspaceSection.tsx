@@ -20,8 +20,8 @@ export function WorkspaceSection() {
   return (
     <section id="workspace" className="border-b border-edge bg-surface-1 px-6 py-24 sm:py-32" data-testid="landing-workspace">
       <div className="mx-auto max-w-7xl">
-        <p className="font-[family-name:var(--font-geist-mono)] text-[11px] text-accent">{t("landing.workspace.kicker")}</p>
-        <h2 className="mt-5 max-w-4xl text-4xl font-black leading-[0.98] tracking-[-0.045em] text-strong sm:text-5xl">{t("landing.workspace.title")}</h2>
+        <p className="font-[family-name:var(--font-geist-mono)] text-xs text-accent">{t("landing.workspace.kicker")}</p>
+        <h2 className="display-heading mt-5 max-w-4xl text-balance text-4xl text-strong sm:text-5xl">{t("landing.workspace.title")}</h2>
         <p className="mt-5 max-w-2xl text-lg leading-8 text-mid">{t("landing.workspace.subtitle")}</p>
 
         <div
