@@ -344,15 +344,35 @@ async function decryptImportedResume(payload: EncryptedResumeExport, passphrase:
 }
 
 function getPrintableStyles() {
-    const stylesheetLinks = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'))
-        .map((link) => `<link rel="stylesheet" href="${link.href}">`)
-        .join("\n");
+    return Array.from(document.querySelectorAll<HTMLLinkElement | HTMLStyleElement>('link[rel="stylesheet"], style'))
+        .map((element) => {
+            if (element.sheet?.disabled) return "";
+            if (element.tagName === "STYLE") return element.outerHTML;
 
-    const inlineStyles = Array.from(document.querySelectorAll<HTMLStyleElement>("style"))
-        .map((style) => `<style>${style.textContent ?? ""}</style>`)
+            const link = element as HTMLLinkElement;
+            const copy = link.cloneNode() as HTMLLinkElement;
+            copy.href = link.href;
+            try {
+                const rules = link.sheet?.cssRules;
+                // Imported styles resolve their own URLs relative to their sheet.
+                if (!rules || Array.from(rules).some((rule) => rule.type === CSSRule.IMPORT_RULE)) {
+                    return copy.outerHTML;
+                }
+                const css = Array.from(rules, (rule) => rule.cssText).join("\n");
+                const style = document.createElement("style");
+                if (link.media) style.media = link.media;
+                style.textContent = css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (whole, _quote, value: string) => {
+                    const url = value.trim();
+                    if (!url || url.startsWith("#") || url.startsWith("data:")) return whole;
+                    return `url("${new URL(url, link.href).href}")`;
+                }).replace(/<\/style/gi, "<\\/style");
+                return style.outerHTML;
+            } catch {
+                // Some cross-origin sheets cannot be read through the CSSOM.
+                return copy.outerHTML;
+            }
+        })
         .join("\n");
-
-    return `${stylesheetLinks}\n${inlineStyles}`;
 }
 
 function buildPrintableDocument({
@@ -369,7 +389,7 @@ function buildPrintableDocument({
     printablePagesMarkup: string;
     pageWidthPx: number;
     pageHeightPx: number;
-    /** Head styles. The default links the live stylesheets (right for the print window). */
+    /** Head styles. By default, copy the editor's stylesheets for printing. */
     styles?: string;
     /** The print window needs a base address; a downloaded file must not have one. */
     includeBase?: boolean;
@@ -630,51 +650,6 @@ export const __testing = {
     buildPrintableDocument,
 };
 
-function waitForPrintAssets(printWindow: Window, printDocument: Document) {
-    const stylesheetReady = Promise.all(
-        Array.from(printDocument.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).map((link) => {
-            if ((link.sheet as CSSStyleSheet | null) || link.dataset.loaded === "true") {
-                return Promise.resolve();
-            }
-
-            return new Promise<void>((resolve) => {
-                link.addEventListener("load", () => {
-                    link.dataset.loaded = "true";
-                    resolve();
-                }, { once: true });
-                link.addEventListener("error", () => resolve(), { once: true });
-            });
-        })
-    );
-
-    const fontReady = "fonts" in printDocument
-        ? (printDocument.fonts.ready as Promise<unknown>).catch(() => undefined)
-        : Promise.resolve();
-
-    const imageReady = Promise.all(
-        Array.from(printDocument.images).map((image) => {
-            if (image.complete) {
-                return Promise.resolve();
-            }
-
-            return new Promise<void>((resolve) => {
-                image.addEventListener("load", () => resolve(), { once: true });
-                image.addEventListener("error", () => resolve(), { once: true });
-            });
-        })
-    );
-
-    const layoutReady = new Promise<void>((resolve) => {
-        printWindow.requestAnimationFrame(() => {
-            printWindow.requestAnimationFrame(() => resolve());
-        });
-    });
-
-    return Promise.all([stylesheetReady, fontReady, imageReady, layoutReady]).then(() =>
-        new Promise<void>((resolve) => window.setTimeout(resolve, 150))
-    );
-}
-
 async function printResumePreview(
     paperSize: "a4" | "letter",
     filename: string,
@@ -696,9 +671,42 @@ async function printResumePreview(
 
     printDocument.open();
     printDocument.write(buildPrintableDocument({ filename, paperSize, printablePagesMarkup, pageWidthPx, pageHeightPx }));
-    printDocument.close();
+    // Observe the new document's readiness before closing the parser, even when
+    // stylesheets and images are already cached.
+    const didLoad = await new Promise<boolean>((resolve) => {
+        const finish = (ready: boolean) => {
+            window.clearTimeout(timeout);
+            printDocument.removeEventListener("readystatechange", checkReady);
+            resolve(ready);
+        };
+        const checkReady = () => {
+            if (printDocument.readyState === "complete") finish(true);
+        };
+        const timeout = window.setTimeout(() => finish(printDocument.readyState === "complete"), 15_000);
+        printDocument.addEventListener("readystatechange", checkReady);
+        printDocument.close();
+        checkReady();
+    });
 
-    await waitForPrintAssets(printWindow, printDocument);
+    const missingStyles = Array.from(printDocument.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'))
+        .some((link) => !link.sheet);
+    if (!didLoad || printWindow.closed || missingStyles) {
+        printWindow.close();
+        throw new Error(messages.printDialogUnavailable);
+    }
+
+    // Resolve the layout with the loaded styles before waiting for its fonts.
+    printDocument.body.getBoundingClientRect();
+    if (printDocument.fonts?.status === "loading") {
+        // A stalled font request must not block printing with fallback fonts.
+        await new Promise<void>((resolve) => {
+            const timeout = window.setTimeout(resolve, 5_000);
+            void printDocument.fonts.ready.then(() => {
+                window.clearTimeout(timeout);
+                resolve();
+            });
+        });
+    }
 
     printWindow.addEventListener("afterprint", () => {
         if (!printWindow.closed) {

@@ -3,8 +3,7 @@
  * the app's stylesheet text, only the font files the pages really draw with,
  * and a check that nothing left in the document points back at a server.
  *
- * The print window keeps using live links (see export.ts); only the downloaded
- * file and the clipboard copy go through here.
+ * The downloaded file and clipboard copy use these helpers to embed assets.
  */
 
 export type ExportEmbedErrorCode = "stylesheet" | "asset" | "font" | "not-self-contained";

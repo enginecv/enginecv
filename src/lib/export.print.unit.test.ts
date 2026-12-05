@@ -33,6 +33,19 @@ describe("print window document", () => {
         expect(html).toContain("<style>.resume-scope-x { color: red; }</style>");
     });
 
+    it("copies loaded CSS in order and resolves assets relative to its stylesheet", () => {
+        const link = document.querySelector("link")!;
+        link.media = "print";
+        Object.defineProperty(link, "sheet", {
+            value: { cssRules: [{ type: CSSRule.STYLE_RULE, cssText: 'div { background: url("../photo.png"); }' }] },
+        });
+        const html = build();
+        const embedded = '<style media="print">div { background: url("http://localhost:3000/_next/static/photo.png"); }</style>';
+        expect(html).toContain(embedded);
+        expect(html).not.toContain('<link rel="stylesheet"');
+        expect(html.indexOf(embedded)).toBeLessThan(html.indexOf("<style>.resume-scope-x"));
+    });
+
     it("pins the whole document so sharing the builder cannot change the PDF path", () => {
         expect(build()).toMatchSnapshot();
     });
