@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Bug, Lightbulb, Sparkles, X } from "lucide-react";
+import { Bug, CheckCircle2, Lightbulb, Sparkles, X } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import {
     buildFeedbackMailto,
@@ -15,6 +15,7 @@ import { detectUserAgent } from "@/lib/feedback/userAgent";
 import { APP_VERSION } from "@/lib/app-version";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { FeedbackForm } from "./FeedbackForm";
 
 interface Props {
     onClose: () => void;
@@ -25,6 +26,7 @@ type RedactionKey = keyof RedactionFlags;
 export function FeedbackDialog({ onClose }: Props) {
     const { t, locale } = useTranslation();
     const [kind, setKind] = useState<FeedbackKind | null>(null);
+    const [sent, setSent] = useState(false);
     const [redactions, setRedactions] = useState<RedactionFlags>({});
     const [resolvedUA, setResolvedUA] = useState<string>(() =>
         typeof navigator !== "undefined" ? navigator.userAgent : "",
@@ -103,7 +105,22 @@ export function FeedbackDialog({ onClose }: Props) {
                 {t("feedback.dialogSubtitle")}
             </p>
 
+            {!kind && (
+                <div className="mb-6">
+                    {sent ? (
+                        <p role="status" className="flex items-center gap-2 rounded-lg border border-success-line bg-success-tint p-3 text-sm text-strong" data-testid="feedback-direct-sent">
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                            {t("feedbackForm.sent")}
+                        </p>
+                    ) : (
+                        <FeedbackForm trigger="dialog" prompt={t("feedbackForm.promptDialog")} onSent={() => setSent(true)} testId="feedback-direct" />
+                    )}
+                </div>
+            )}
+
             {!kind ? (
+                <>
+                <p className="mb-3 border-t border-edge pt-5 text-sm text-mid">{t("feedbackForm.technicalHeading")}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {kindCards.map((card) => {
                         const Icon = card.icon;
@@ -124,6 +141,7 @@ export function FeedbackDialog({ onClose }: Props) {
                         );
                     })}
                 </div>
+                </>
             ) : (
                 <>
                     <div className="mb-5">

@@ -229,7 +229,7 @@ export function ExportDialog({ open, onClose, resume, paperSize, onNeedPreview }
             saveExportPrefs({ format: selectedFormat, pdfIncludeSidecar, docxIncludePhoto });
             if (format === "pdf") markPrintTipSeen();
             if ((format === "pdf" || format === "docx") && recordSuccessfulExport()) {
-                useExportSupportPromptStore.getState().show();
+                useExportSupportPromptStore.getState().showAfterExport();
             }
             // Keep the dialog open when the export succeeded with a caveat worth reading.
             if (fonts?.length) setFallbackFonts(fonts);

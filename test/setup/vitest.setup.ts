@@ -7,6 +7,15 @@ import { de } from "@/lib/i18n/de";
 import { es } from "@/lib/i18n/es";
 import { fr } from "@/lib/i18n/fr";
 
+// Node 25+ has its own global localStorage and sessionStorage, which are undefined unless Node
+// runs with --localstorage-file. They hide jsdom's storage, so put jsdom's back.
+const jsdomWindow = (globalThis as { jsdom?: { window: Window } }).jsdom?.window;
+for (const name of ["localStorage", "sessionStorage"] as const) {
+    if (jsdomWindow && globalThis[name] === undefined) {
+        Object.defineProperty(globalThis, name, { value: jsdomWindow[name], configurable: true, writable: true });
+    }
+}
+
 // The app loads non-English dictionaries on demand; tests switch locale and
 // expect the text at once, so every dictionary is available up front.
 for (const [locale, dictionary] of [["bs", bs], ["de", de], ["es", es], ["fr", fr]] as const) {

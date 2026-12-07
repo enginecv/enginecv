@@ -1,25 +1,14 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextResponse } from "next/server";
+import { refuseUnlessAdmin } from "@/lib/admin-auth";
 import { listReferralCounts } from "@/lib/referral";
 
 export const dynamic = "force-dynamic";
 
-function unauthorized() {
-    return new NextResponse("Unauthorized", { status: 401 });
-}
-
 export async function GET(request: Request) {
     const { env } = getCloudflareContext();
-    const expected = env?.REFERRAL_ADMIN_TOKEN;
-
-    if (!expected) {
-        return new NextResponse("Admin token not configured", { status: 503 });
-    }
-
-    const auth = request.headers.get("authorization");
-    if (!auth || !auth.startsWith("Bearer ")) return unauthorized();
-    const provided = auth.slice("Bearer ".length).trim();
-    if (provided !== expected) return unauthorized();
+    const refused = refuseUnlessAdmin(request, env?.REFERRAL_ADMIN_TOKEN);
+    if (refused) return refused;
 
     if (!env?.REFERRALS) {
         return new NextResponse("REFERRALS KV not bound", { status: 503 });

@@ -208,7 +208,7 @@ export function Footer() {
                                                 <span className="ml-2 text-faint">v{APP_VERSION}</span>
                                         </p>
                                         <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                                                {/* <FeedbackButton variant="link" /> */}
+                                                <FeedbackButton variant="link" />
                                                 <FooterSupportLinks />
                                                 <span className="inline-flex items-center gap-2 rounded-full border border-success-tint2 bg-success-tint px-3 py-1.5 text-xs text-faint">
                                                         <span className="h-1.5 w-1.5 rounded-full bg-success" />

@@ -75,7 +75,7 @@ import {
     toggleContentEntryHidden,
     toggleContentSectionHidden,
 } from "@/lib/content-operations";
-import { ArrowLeft, Loader2, Bug, Eye, EyeOff, FileText, FileJson, SlidersHorizontal, Menu, X, History, Copy, BookmarkPlus, Save, RefreshCw, Download, Upload, Languages, Keyboard, Search, Sun, Moon, Monitor, Maximize2, Columns3, PanelLeftClose, PanelLeftOpen, Plus, FolderOpen, LayoutTemplate, Clock3, ListTree, FilePlus2, CopyPlus, Paintbrush, Trash2, BringToFront, SendToBack, Pin, Undo2, Redo2, RotateCcw, ZoomIn, ZoomOut, Type, ShieldCheck, Radiation, Mail, Star } from "lucide-react";
+import { ArrowLeft, Loader2, Bug, Eye, EyeOff, FileText, FileJson, SlidersHorizontal, Menu, X, History, Copy, BookmarkPlus, Save, RefreshCw, Download, Upload, Languages, Keyboard, Search, Sun, Moon, Monitor, Maximize2, Columns3, PanelLeftClose, PanelLeftOpen, Plus, FolderOpen, LayoutTemplate, Clock3, ListTree, FilePlus2, CopyPlus, Paintbrush, Trash2, BringToFront, SendToBack, Pin, Undo2, Redo2, RotateCcw, ZoomIn, ZoomOut, Type, ShieldCheck, Radiation, Mail, MessageSquare, Star } from "lucide-react";
 import { Group, Panel, Separator, type GroupImperativeHandle } from "react-resizable-panels";
 import Link from "next/link";
 import { localeLabels, useTranslation, type Locale } from "@/lib/i18n";
@@ -2029,6 +2029,16 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
                         >
                             <Keyboard className="h-4 w-4" />
                         </button>
+                        <button
+                            type="button"
+                            onClick={() => setIsFeedbackOpen(true)}
+                            title={t("feedback.button")}
+                            aria-label={t("feedback.button")}
+                            data-testid="editor-feedback"
+                            className={headerIconButton(false)}
+                        >
+                            <MessageSquare className="h-4 w-4" />
+                        </button>
 
                         <div className="mx-1 h-5 w-px shrink-0 bg-edge" />
 
@@ -2136,7 +2146,7 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
                 onNeedPreview={isMobileLayout ? showMobilePreview : undefined}
             />
 
-            <ExportSupportCard />
+            <ExportSupportCard onFeedback={() => setIsFeedbackOpen(true)} />
 
             {isFeedbackOpen && <FeedbackDialog onClose={() => setIsFeedbackOpen(false)} />}
 

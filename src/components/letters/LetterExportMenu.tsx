@@ -115,7 +115,7 @@ export function LetterExportDialog({ open, onClose, letter, onNeedPreview }: {
             const result = await runLetterExport({ letter, format, docxIncludePhoto, messages: { printDialogUnavailable: t("export.printDialogUnavailable") } });
             useClientPreferencesStore.getState().updateSection("export", { ...loadPrefs(), format: selectedFormat, docxIncludePhoto });
             if (format === "pdf") markPrintTipSeen();
-            if ((format === "pdf" || format === "docx") && recordSuccessfulExport()) useExportSupportPromptStore.getState().show();
+            if ((format === "pdf" || format === "docx") && recordSuccessfulExport()) useExportSupportPromptStore.getState().showAfterExport();
             // Keep the dialog open when the export succeeded with a caveat worth reading.
             if (result.fallbackFonts?.length) setFallbackFonts(result.fallbackFonts);
             if (result.notices.length > 0) setNotices(result.notices);

@@ -76,7 +76,8 @@ export default function PrivacyPage() {
             <LegalSection title="3. When data can leave your device">
                 <p>
                     Apart from the hosting provider (section 8) and the page analytics it adds (section 2), these are all the
-                    cases in which your browser contacts a third party while you use EngineCV:
+                    cases in which data you enter leaves your device or your browser contacts a third party while you use
+                    EngineCV:
                 </p>
                 <ul className="list-disc space-y-2 pl-6">
                     <li>
@@ -101,8 +102,20 @@ export default function PrivacyPage() {
                         <strong>Ads, only if you allow them.</strong> See section 6.
                     </li>
                     <li>
-                        <strong>Feedback.</strong> Sending feedback opens a pre-filled GitHub issue or email in your own browser
-                        or mail app. Nothing is sent until you submit it there.
+                        <strong>Feedback you write to EngineCV.</strong> After your first PDF or Word export, a small card asks
+                        whether EngineCV did what you needed, and the feedback window has a message box. If you answer or press
+                        Send, your browser sends EngineCV: your yes or no, what you typed, your email address only if you entered
+                        one, the site language, the app version, and the kind of page you were on with any CV or letter id
+                        removed (for example &quot;/editor&quot;). Your CV and cookies are not sent, and your IP address and
+                        browser details are not stored with the message. Messages are kept with EngineCV&apos;s hosting provider (section 8) and deleted
+                        automatically after one year. EngineCV uses them only to improve the app and, if you gave an email
+                        address, to reply to you. To have a message deleted sooner, use the{" "}
+                        <Link href="/contact" className="underline">contact page</Link>. If you close the card without
+                        answering, nothing is sent.
+                    </li>
+                    <li>
+                        <strong>Bug reports on GitHub or by email.</strong> The feedback window can also open a pre-filled GitHub
+                        issue or email in your own browser or mail app. Nothing is sent until you submit it there.
                     </li>
                 </ul>
                 <p>

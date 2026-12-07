@@ -27,15 +27,34 @@ export function dismissExportSupportPrompt(): void {
     });
 }
 
+/** The card either asks whether EngineCV did the job (once) or offers ways to support it. */
+export type ExportPromptMode = "feedback" | "support";
+
+/** "feedback" the first time it is asked for, then "support"; asking is remembered at once. */
+function takeExportPromptMode(): ExportPromptMode {
+    const store = useClientPreferencesStore.getState();
+    if (!store.hydrated) store.hydrate();
+    const { preferences, updateSection } = useClientPreferencesStore.getState();
+    if (preferences.support.feedbackAsked) return "support";
+    updateSection("support", { feedbackAsked: true });
+    return "feedback";
+}
+
 interface ExportSupportPromptState {
     visible: boolean;
+    mode: ExportPromptMode;
+    /** Shows the support card, e.g. from the command palette. */
     show: () => void;
+    /** After an export milestone: the feedback question the first time, the support card after that. */
+    showAfterExport: () => void;
     hide: () => void;
 }
 
 /** Session-only visibility of the post-export card; the persisted state lives in `support` preferences. */
 export const useExportSupportPromptStore = create<ExportSupportPromptState>((set) => ({
     visible: false,
-    show: () => set({ visible: true }),
+    mode: "support",
+    show: () => set({ visible: true, mode: "support" }),
+    showAfterExport: () => set({ visible: true, mode: takeExportPromptMode() }),
     hide: () => set({ visible: false }),
 }));
