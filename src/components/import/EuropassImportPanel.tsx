@@ -10,6 +10,7 @@ import type { ParsedEuropassCv } from "@/lib/import/europass/parse";
 import { persistImportedResume } from "@/lib/import/persist-imported-resume";
 import type { Resume } from "@/lib/schema";
 import { Button } from "@/components/ui/button";
+import { FileDropZone } from "@/components/ui/file-drop-zone";
 
 export const EUROPASS_URL = "https://europass.europa.eu/en";
 
@@ -95,75 +96,6 @@ function EuropassGuide() {
     );
 }
 
-function EuropassDropZone({ onFile, onTooLarge }: { onFile: (file: File) => void; onTooLarge: () => void }) {
-    const { t } = useTranslation();
-    const inputRef = useRef<HTMLInputElement>(null);
-    const [dragOver, setDragOver] = useState(false);
-
-    const handleFiles = (list: FileList | null) => {
-        const file = list?.[0];
-        if (!file) return;
-        if (file.size > MAX_EUROPASS_BYTES) {
-            onTooLarge();
-            return;
-        }
-        onFile(file);
-    };
-
-    return (
-        <>
-            <div
-                role="button"
-                tabIndex={0}
-                data-testid="europass-drop-zone"
-                aria-label={t("europassImport.dropZoneLabel")}
-                onClick={() => inputRef.current?.click()}
-                onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        inputRef.current?.click();
-                    }
-                }}
-                onDragOver={(event) => {
-                    event.preventDefault();
-                    setDragOver(true);
-                }}
-                onDragLeave={() => setDragOver(false)}
-                onDrop={(event) => {
-                    event.preventDefault();
-                    setDragOver(false);
-                    handleFiles(event.dataTransfer.files);
-                }}
-                className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
-                    dragOver ? "border-accent bg-accent/5" : "border-edge bg-surface-1 hover:border-faint"
-                }`}
-            >
-                <FileText className="h-6 w-6 text-accent" />
-                <p className="text-sm font-medium text-strong">{t("europassImport.dropZoneLabel")}</p>
-                <p className="text-xs text-faint">{t("europassImport.dropZoneHint")}</p>
-                <span className="rounded-lg border border-edge px-3 py-1.5 text-xs font-medium text-bright">
-                    {t("europassImport.dropZoneBrowse")}
-                </span>
-            </div>
-            <input
-                ref={inputRef}
-                type="file"
-                accept=".pdf,.xml,application/pdf,application/xml,text/xml"
-                data-testid="europass-file-input"
-                // Opened through the drop zone button and kept outside it, out of the tab
-                // order and accessibility tree, so the button stays the only control.
-                tabIndex={-1}
-                aria-hidden="true"
-                className="sr-only"
-                onChange={(event) => {
-                    handleFiles(event.target.files);
-                    event.target.value = "";
-                }}
-            />
-        </>
-    );
-}
-
 /** The Europass import flow: guide and drop zone, preview, save. Used by the dialog and the tool page. */
 export function EuropassImportPanel({
     onDone,
@@ -234,8 +166,15 @@ export function EuropassImportPanel({
             {step === "guide" && (
                 <div className="space-y-4">
                     <EuropassGuide />
-                    <EuropassDropZone
-                        onFile={(file) => void handleFile(file)}
+                    <FileDropZone
+                        testId="europass"
+                        icon={FileText}
+                        label={t("europassImport.dropZoneLabel")}
+                        hint={t("europassImport.dropZoneHint")}
+                        browseLabel={t("europassImport.dropZoneBrowse")}
+                        accept=".pdf,.xml,application/pdf,application/xml,text/xml"
+                        maxBytes={MAX_EUROPASS_BYTES}
+                        onFiles={([file]) => void handleFile(file)}
                         onTooLarge={() => showFailure("too-large")}
                     />
                 </div>

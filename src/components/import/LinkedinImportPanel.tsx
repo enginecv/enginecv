@@ -1,17 +1,17 @@
 "use client";
 
-import { Loader2 } from "lucide-react";
+import { FileArchive, Loader2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "@/lib/i18n";
-import { parseLinkedinArchive, type ParsedLinkedinArchive } from "@/lib/import/linkedin/archive";
+import { MAX_IMPORT_BYTES, parseLinkedinArchive, type ParsedLinkedinArchive } from "@/lib/import/linkedin/archive";
 import { LinkedinImportError, type LinkedinImportFailureClass } from "@/lib/import/linkedin/errors";
 import { mapLinkedinToResume } from "@/lib/import/linkedin/map-linkedin-to-resume";
 import type { RecognizedFile } from "@/lib/import/linkedin/zip";
 import { persistImportedResume } from "@/lib/import/persist-imported-resume";
 import type { Resume } from "@/lib/schema";
-import { LinkedinArchiveDropZone } from "./LinkedinArchiveDropZone";
 import { LinkedinImportGuide } from "./LinkedinImportGuide";
 import { Button } from "@/components/ui/button";
+import { FileDropZone } from "@/components/ui/file-drop-zone";
 
 type PanelStep = "guide" | "parsing" | "preview" | "importing" | "error";
 
@@ -135,7 +135,15 @@ export function LinkedinImportPanel({
             {step === "guide" && (
                 <div className="space-y-4">
                     <LinkedinImportGuide />
-                    <LinkedinArchiveDropZone
+                    <FileDropZone
+                        testId="linkedin"
+                        icon={FileArchive}
+                        label={t("linkedinImport.dropZoneLabel")}
+                        hint={t("linkedinImport.dropZoneHint")}
+                        browseLabel={t("linkedinImport.dropZoneBrowse")}
+                        accept=".zip,.csv"
+                        multiple
+                        maxBytes={MAX_IMPORT_BYTES}
                         onFiles={(files) => void handleFiles(files)}
                         onTooLarge={() => showFailure("too-large")}
                     />
