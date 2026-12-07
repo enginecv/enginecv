@@ -13,7 +13,7 @@ import {
     type DragEndEvent,
     type DragStartEvent,
 } from "@dnd-kit/core";
-import { FileText, GripVertical, Mail, Plus, Send } from "lucide-react";
+import { FileText, GripVertical, Mail, Plus, Send, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "@/lib/i18n";
 import { ACTIVE_STAGES, TERMINAL_STAGES, type ApplicationStage, type JobApplication } from "@/lib/jobs/schema";
@@ -139,12 +139,39 @@ function Column({ stage, applications, onOpen, onMove, onAdd }: { stage: Applica
     );
 }
 
+/** Drop target id of the trash; stage ids never collide with it. */
+const TRASH_DROP_ID = "trash";
+
+/**
+ * Shown only while a card is dragged: dropping it here moves the job to the (reversible) trash. The
+ * details panel's "Move to trash" does the same for keyboard and assistive-technology users.
+ */
+function TrashDropZone() {
+    const { t } = useTranslation();
+    const { setNodeRef, isOver } = useDroppable({ id: TRASH_DROP_ID });
+    return (
+        <div
+            ref={setNodeRef}
+            aria-hidden="true"
+            className={`fixed bottom-6 left-1/2 z-[200] flex -translate-x-1/2 items-center gap-2 rounded-2xl border-2 border-dashed px-6 py-4 text-sm font-medium shadow-2xl transition-colors ${
+                isOver ? "border-danger bg-danger-tint text-danger" : "border-edge bg-surface-4 text-mid"
+            }`}
+            data-testid="job-board-trash"
+            data-over={isOver}
+        >
+            <Trash2 className={`h-5 w-5 transition-transform ${isOver ? "scale-125" : ""}`} />
+            {t("jobs.board.dropToTrash")}
+        </div>
+    );
+}
+
 /**
  * Five active columns that wrap to the available width, so nothing scrolls sideways; the three closed
  * stages join as their own row when asked. Cards keep the order of the chosen sort: dragging changes the
  * stage only, never a hidden manual order.
  */
-export function JobBoard({ groups, onOpen, onMove, showClosed, onToggleClosed, onAdd }: ViewProps & {
+export function JobBoard({ groups, onOpen, onMove, onTrash, showClosed, onToggleClosed, onAdd }: ViewProps & {
+    onTrash: (application: JobApplication) => void;
     showClosed: boolean;
     onToggleClosed: () => void;
     onAdd: (stage: ApplicationStage) => void;
@@ -163,8 +190,10 @@ export function JobBoard({ groups, onOpen, onMove, showClosed, onToggleClosed, o
     const handleEnd = (event: DragEndEvent) => {
         setDragging(null);
         const application = event.active.data.current?.application as JobApplication | undefined;
-        const target = event.over?.id as ApplicationStage | undefined;
-        if (application && target && target !== application.stage) onMove(application, target);
+        const target = event.over?.id;
+        if (!application || !target) return;
+        if (target === TRASH_DROP_ID) onTrash(application);
+        else if (target !== application.stage) onMove(application, target as ApplicationStage);
     };
 
     const column = (stage: ApplicationStage) => <Column key={stage} stage={stage} applications={groups[stage]} onOpen={onOpen} onMove={onMove} onAdd={onAdd} />;
@@ -187,6 +216,7 @@ export function JobBoard({ groups, onOpen, onMove, showClosed, onToggleClosed, o
                     </button>
                 </p>
             </div>
+            {dragging && dragging.trashedAt === null && <TrashDropZone />}
             <DragOverlay dropAnimation={null}>
                 {dragging && (
                     <div className="w-56 cursor-grabbing rounded-xl border border-accent bg-surface-3 p-3 shadow-2xl">

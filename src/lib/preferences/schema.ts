@@ -76,7 +76,9 @@ export const clientPreferencesSchema = z.object({
     support: z.object({
         successfulExportCount: z.number().int().min(0).catch(0).default(0),
         exportPromptDismissed: z.boolean().default(false),
-    }).default({ successfulExportCount: 0, exportPromptDismissed: false }),
+        // The card after the first export asks once whether EngineCV did the job.
+        feedbackAsked: z.boolean().catch(false).default(false),
+    }).default({ successfulExportCount: 0, exportPromptDismissed: false, feedbackAsked: false }),
     onboarding: z.object({
         // The export dialog explains the print dialog until the first PDF export.
         printTipSeen: z.boolean().catch(false).default(false),

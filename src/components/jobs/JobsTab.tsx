@@ -6,13 +6,15 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { DASHBOARD_CONTENT_CLASS, DASHBOARD_NAV_CLASS, DASHBOARD_TOOLBAR_CLASS, TOOLBAR_BUTTON_CLASS, TOOLBAR_PRIMARY_CLASS } from "@/components/dashboard/layout";
 import { ChoiceMenu, ViewToggle } from "@/components/dashboard/ListControls";
+import { UndoToast, useUndoSlot } from "@/components/dashboard/UndoToast";
 import { NavSearch } from "@/components/dashboard/NavSearch";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { APPLICATION_PARAM, urlWithApplication } from "@/lib/dashboard-tab-url";
 import { useTranslation } from "@/lib/i18n";
 import { listApplications } from "@/lib/jobs/repository";
-import { APPLICATION_STAGES, type ApplicationStage } from "@/lib/jobs/schema";
+import { restore, trash } from "@/lib/jobs/operations";
+import { APPLICATION_STAGES, type ApplicationStage, type JobApplication } from "@/lib/jobs/schema";
 import {
     APPLICATION_SCOPES, APPLICATION_SORTS, DOCUMENT_FILTERS, EMPTY_FILTERS, actionCounts, allTags, filterApplications, groupByStage, hasActiveFilters, sortApplications, summarize,
     type ApplicationFilters, type ApplicationSort,
@@ -26,7 +28,7 @@ import { JobList } from "./JobList";
 import { NextActions } from "./NextActions";
 import { useNow, useToday } from "./useToday";
 import { useStageChange } from "./useStageChange";
-import { BUTTON_CLASS, PRIMARY_BUTTON_CLASS, applicationTitle, useStageLabel } from "./shared";
+import { BUTTON_CLASS, PRIMARY_BUTTON_CLASS, applicationTitle, runCommand, useCommandError, useStageLabel } from "./shared";
 
 const WIDE_QUERY = "(min-width: 768px)";
 const JOB_VIEWS = ["board", "list", "actions"] as const;
@@ -115,6 +117,23 @@ export function JobsTab({ navLead, navTrail }: { navLead?: ReactNode; navTrail?:
     const opened = openId && applications ? applications.find((application) => application.id === openId) : undefined;
 
     const { requestStage: move, stageDialog } = useStageChange(announce);
+    const commandError = useCommandError();
+    const trashUndo = useUndoSlot<JobApplication>();
+
+    // Dropping a card on the board's trash: reversible, so no question first, and an undo for a slip.
+    const moveToTrash = async (application: JobApplication) => {
+        const outcome = await runCommand(application, (current, ctx) => trash(current, ctx));
+        announce(outcome.ok ? t("jobs.announce.trashed", { job: applicationTitle(application) }) : commandError(outcome.reason));
+        if (outcome.ok) trashUndo.offer(outcome.application);
+    };
+
+    const undoTrash = async () => {
+        const trashed = trashUndo.item;
+        trashUndo.clear();
+        if (!trashed) return;
+        const outcome = await runCommand(trashed, (current, ctx) => restore(current, ctx));
+        announce(outcome.ok ? t("jobs.announce.restored", { job: applicationTitle(trashed) }) : commandError(outcome.reason));
+    };
 
     const filterCount = filters.stages.length + filters.tags.length + filters.documents.length + (filters.scope === "current" ? 0 : 1);
     const effectiveView = filters.scope === "trash" ? "list" : view;
@@ -249,7 +268,7 @@ export function JobsTab({ navLead, navTrail }: { navLead?: ReactNode; navTrail?:
                 {effectiveView === "actions" ? (
                     <NextActions applications={visible} onOpen={open} onAnnounce={announce} />
                 ) : effectiveView === "board" ? (
-                    <JobBoard groups={groups} onOpen={open} onMove={move} showClosed={showClosed} onToggleClosed={() => setShowClosed((value) => !value)} onAdd={setAdding} />
+                    <JobBoard groups={groups} onOpen={open} onMove={move} onTrash={(application) => void moveToTrash(application)} showClosed={showClosed} onToggleClosed={() => setShowClosed((value) => !value)} onAdd={setAdding} />
                 ) : visible.length > 0 && (
                     <JobList applications={visible} onOpen={open} onMove={move} />
                 )}
@@ -278,6 +297,7 @@ export function JobsTab({ navLead, navTrail }: { navLead?: ReactNode; navTrail?:
                 {content}
             </div>
             <p role="status" aria-live="polite" className="sr-only" data-testid="jobs-announcer">{announcement}</p>
+            {trashUndo.item && <UndoToast message={t("jobs.announce.trashed", { job: applicationTitle(trashUndo.item) })} undoLabel={t("dashboard.undo")} onUndo={() => void undoTrash()} testId="jobs-trash-undo" />}
             {stageDialog}
 
             {adding && applications && (

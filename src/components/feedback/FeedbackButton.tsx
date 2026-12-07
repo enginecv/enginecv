@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { Bug } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 const FeedbackDialog = dynamic(() => import("./FeedbackDialog").then(module => module.FeedbackDialog), { ssr: false });
 
@@ -27,7 +27,7 @@ export function FeedbackButton({ variant = "icon", className = "" }: Props) {
                     onClick={() => setOpen(true)}
                     className={`inline-flex items-center gap-1.5 text-sm text-mid transition-colors hover:text-strong ${className}`}
                 >
-                    <Bug className="w-3.5 h-3.5" aria-hidden="true" />
+                    <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{label}</span>
                 </button>
             );
@@ -42,7 +42,7 @@ export function FeedbackButton({ variant = "icon", className = "" }: Props) {
                     title={label}
                     className={`inline-flex items-center justify-center w-9 h-9 rounded-xl text-faint hover:text-strong hover:bg-edge transition-colors ${className}`}
                 >
-                    <Bug className="w-4 h-4" />
+                    <MessageSquare className="w-4 h-4" />
                 </button>
             );
         }
@@ -53,7 +53,7 @@ export function FeedbackButton({ variant = "icon", className = "" }: Props) {
                 onClick={() => setOpen(true)}
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-faint hover:text-strong hover:bg-edge transition-colors ${className}`}
             >
-                <Bug className="w-4 h-4" />
+                <MessageSquare className="w-4 h-4" />
                 <span>{label}</span>
             </button>
         );

@@ -86,6 +86,7 @@ import {
     Eye,
     EyeOff,
     FileText,
+    FileInput,
     LucideIcon,
     RotateCcw,
     SlidersHorizontal,
@@ -3701,6 +3702,23 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                         </div>
                     </div>
 
+                    {/* Near the top and in the accent colour: most people only learn they can bring in data if they see it here. */}
+                    <button
+                        type="button"
+                        onClick={() => setImportDataOpen(true)}
+                        data-testid="import-data-content"
+                        className="group mx-1 mb-2 flex shrink-0 items-center gap-3 rounded-lg border border-accent/40 bg-accent/5 px-3 py-2.5 text-left outline-none transition-colors hover:border-accent/70 hover:bg-accent/10 focus-visible:ring-2 focus-visible:ring-accent/50"
+                    >
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent/15 text-accent">
+                            <FileInput className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-semibold text-strong">{t("editor.importData")}</span>
+                            <span className="block text-xs leading-5 text-mid">{t("editor.importDataDesc")}</span>
+                        </span>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-accent transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </button>
+
                     <EditorChecklist />
 
                     <div className="mx-1 mt-2 flex min-h-11 items-center gap-2.5 rounded-md px-2.5 py-2">
@@ -3932,21 +3950,6 @@ export function EditorSidebar({ onMobilePreview }: EditorSidebarProps = {}) {
                             </p>
                         )}
 
-                    <div className="mx-1 mt-3 shrink-0 border-t border-edge py-2">
-                        <button
-                            type="button"
-                            onClick={() => setImportDataOpen(true)}
-                            data-testid="import-data-content"
-                            className="flex min-h-11 w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left outline-none transition-colors hover:bg-edge/60 focus-visible:bg-edge/60 focus-visible:ring-1 focus-visible:ring-accent"
-                        >
-                            <FileText className="h-4 w-4 shrink-0 text-faint" />
-                            <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm text-bright">{t("editor.importData")}</span>
-                                <span className="block truncate text-xs text-faint">{t("editor.importDataDesc")}</span>
-                            </span>
-                            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-dim" />
-                        </button>
-                    </div>
                 </div>
             )}
 

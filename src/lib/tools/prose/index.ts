@@ -1,4 +1,5 @@
 import type { ToolSlug } from "../registry";
+import { prose as ats } from "./ats-resume-checker";
 import { prose as cefr } from "./cefr-level";
 import { prose as europass } from "./europass-to-cv";
 import { prose as github } from "./github-to-cv";
@@ -8,6 +9,7 @@ import type { ToolProse } from "./types";
 export type { ToolProse } from "./types";
 
 const TOOL_PROSE: Record<ToolSlug, ToolProse> = {
+    "ats-resume-checker": ats,
     "europass-to-cv": europass,
     "linkedin-to-cv": linkedin,
     "github-to-cv": github,

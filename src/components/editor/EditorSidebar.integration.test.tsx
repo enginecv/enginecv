@@ -761,6 +761,22 @@ describe("Import data in the editor", () => {
         vi.unstubAllGlobals();
     });
 
+    it("offers Import data above every section, right under the search", () => {
+        const resume = createEmptyResume();
+        resume.id = "cv-1";
+        useResumeStore.setState({ resume, activeResumeId: "cv-1", isDirty: false });
+
+        render(
+            <TooltipProvider>
+                <EditorSidebar />
+            </TooltipProvider>,
+        );
+        const importButton = screen.getByTestId("import-data-content");
+        const firstSection = screen.getByTestId("sidebar-basics-card");
+        expect(importButton.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(importButton).toHaveTextContent("Import data");
+    });
+
     it("marks the CV changed after Apply, so autosave writes it", async () => {
         const resume = createEmptyResume();
         resume.id = "cv-1";
