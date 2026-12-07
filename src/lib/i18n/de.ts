@@ -3590,6 +3590,7 @@ export const de: Translations = {
   "jobs.action.unarchive": "Aus dem Archiv holen",
   "jobs.action.duplicate": "Duplizieren",
   "jobs.action.trash": "In den Papierkorb",
+  "jobs.board.dropToTrash": "Hier ablegen, um es in den Papierkorb zu verschieben",
   "jobs.action.restore": "Wiederherstellen",
   "jobs.action.deleteForever": "Endgültig löschen",
   "jobs.delete.title": "Diese Stelle endgültig löschen?",

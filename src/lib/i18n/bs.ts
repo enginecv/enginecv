@@ -3590,6 +3590,7 @@ export const bs: Translations = {
   "jobs.action.unarchive": "Vrati iz arhive",
   "jobs.action.duplicate": "Dupliciraj",
   "jobs.action.trash": "Premjesti u otpad",
+  "jobs.board.dropToTrash": "Spustite ovdje da premjestite u otpad",
   "jobs.action.restore": "Vrati",
   "jobs.action.deleteForever": "Izbriši trajno",
   "jobs.delete.title": "Trajno izbrisati ovaj posao?",

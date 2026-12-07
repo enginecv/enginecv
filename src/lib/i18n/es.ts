@@ -3590,6 +3590,7 @@ export const es: Translations = {
   "jobs.action.unarchive": "Desarchivar",
   "jobs.action.duplicate": "Duplicar",
   "jobs.action.trash": "Mover a la papelera",
+  "jobs.board.dropToTrash": "Suelta aquí para mover a la papelera",
   "jobs.action.restore": "Restaurar",
   "jobs.action.deleteForever": "Eliminar para siempre",
   "jobs.delete.title": "¿Eliminar este empleo para siempre?",

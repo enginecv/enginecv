@@ -3589,6 +3589,7 @@ export const fr: Translations = {
   "jobs.action.unarchive": "Désarchiver",
   "jobs.action.duplicate": "Dupliquer",
   "jobs.action.trash": "Mettre à la corbeille",
+  "jobs.board.dropToTrash": "Déposez ici pour mettre à la corbeille",
   "jobs.action.restore": "Restaurer",
   "jobs.action.deleteForever": "Supprimer définitivement",
   "jobs.delete.title": "Supprimer définitivement cette offre ?",
