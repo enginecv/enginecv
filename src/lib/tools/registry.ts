@@ -5,12 +5,12 @@ export const TOOLS_PATH = "/tools";
 
 // Public slug of each tool, in display order. Slugs are part of indexed URLs:
 // never rename one without a redirect.
-export const TOOL_SLUGS = ["europass-to-cv", "linkedin-to-cv", "github-to-cv", "cefr-level"] as const;
+export const TOOL_SLUGS = ["ats-resume-checker", "europass-to-cv", "linkedin-to-cv", "github-to-cv", "cefr-level"] as const;
 
 export type ToolSlug = (typeof TOOL_SLUGS)[number];
 
 /** Which client panel a tool page mounts. */
-export type ToolPanelId = "europass" | "linkedin" | "github" | "cefr";
+export type ToolPanelId = "ats" | "europass" | "linkedin" | "github" | "cefr";
 
 export type ToolFaqKey = { q: string; a: string };
 
@@ -39,6 +39,15 @@ function faqKeys(keyPrefix: string, count: number): ToolFaqKey[] {
 }
 
 const TOOLS: readonly ToolDefinition[] = [
+    {
+        slug: "ats-resume-checker",
+        keyPrefix: "tools.ats",
+        stepCount: 3,
+        faq: faqKeys("tools.ats", 5),
+        panel: "ats",
+        worksOffline: true,
+        enabled: true,
+    },
     {
         slug: "europass-to-cv",
         keyPrefix: "tools.europass",

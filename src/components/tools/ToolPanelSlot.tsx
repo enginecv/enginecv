@@ -27,6 +27,10 @@ function PanelSkeleton() {
 
 // Tool code (pdf.js, the ZIP reader, the CEFR form) loads after the page text, not with it.
 const PANELS: Partial<Record<ToolPanelId, ComponentType<ToolPanelProps>>> = {
+    ats: dynamic(() => import("@/components/tools/AtsCheckPanel").then((m) => m.AtsCheckPanel), {
+        ssr: false,
+        loading: PanelSkeleton,
+    }),
     europass: dynamic(() => import("@/components/import/EuropassImportPanel").then((m) => m.EuropassImportPanel), {
         ssr: false,
         loading: PanelSkeleton,
