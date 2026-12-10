@@ -116,7 +116,9 @@ describe("JobsTab", () => {
         const details = await screen.findByTestId("job-details");
         fireEvent.click(within(details).getByTestId("job-details-archive"));
         await waitFor(async () => expect((await db.jobApplications.get(job.id))?.archivedAt).not.toBeNull());
-        fireEvent.click(await within(details).findByTestId("job-details-trash"));
+        // Trash only once the panel shows the archived revision; earlier it would send a stale one.
+        await within(details).findByTestId("job-details-unarchive");
+        fireEvent.click(within(details).getByTestId("job-details-trash"));
         await waitFor(() => expect(screen.queryByTestId("job-details")).toBeNull());
 
         fireEvent.click(await screen.findByTestId("jobs-open-trash"));
