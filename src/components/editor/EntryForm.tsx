@@ -1,11 +1,9 @@
 "use client";
 
-import { useAI } from "@/hooks/useAI";
 import { useTranslation } from "@/lib/i18n";
-import { AI_ENABLED } from "@/lib/features";
 import { Input, AutocompleteInput, LinkInput } from "./FormUtils";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Eye, EyeOff, Trash2, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Trash2 } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { useResumeStore } from "@/lib/store";
@@ -62,28 +60,7 @@ export function EntryForm({
 }) {
     const { t } = useTranslation();
     const cvLanguage = useResumeStore((state) => state.resume.settings?.language || "en");
-    const { generateAIContent } = useAI();
-    const [isGenerating, setIsGenerating] = useState(false);
-    const [aiMode, setAiMode] = useState<string | null>(null);
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-
-    const handleAIGeneration = async (mode: string, promptPrefix: string) => {
-        setIsGenerating(true);
-        setAiMode(mode);
-        try {
-            const currentDesc = item[config.descriptionKey] || "";
-            const prompt = `${promptPrefix}:\n\n${currentDesc}`;
-            const newDesc = await generateAIContent([{ role: "user", content: prompt }], "local");
-            if (newDesc) {
-                onChange({ ...item, [config.descriptionKey]: newDesc });
-            }
-        } catch (e) {
-            alert(t("editor.aiFailed"));
-        } finally {
-            setIsGenerating(false);
-            setAiMode(null);
-        }
-    };
 
     const descriptionLabelId = useId();
 
@@ -233,52 +210,6 @@ export function EntryForm({
                     labelledBy={descriptionLabelId}
                 />
             </div>
-
-            {AI_ENABLED && (
-                <div className="flex items-center gap-2 pt-1 flex-wrap">
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center mr-1">
-                        <svg className="w-6 h-6 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
-                        </svg>
-                    </div>
-
-                    <button
-                        onClick={() => handleAIGeneration("improve", "Improve this text to be more professional")}
-                        disabled={isGenerating}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-accent/10 text-accent hover:bg-accent/20 transition-colors disabled:opacity-50"
-                    >
-                        {isGenerating && aiMode === "improve" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                        {t("editor.improveWriting")}
-                    </button>
-
-                    <button
-                        onClick={() => handleAIGeneration("suggest", "Suggest content additions based on this text")}
-                        disabled={isGenerating}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-accent/10 text-accent hover:bg-accent/20 transition-colors disabled:opacity-50"
-                    >
-                        {isGenerating && aiMode === "suggest" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                        {t("editor.suggestContent")}
-                    </button>
-
-                    <button
-                        onClick={() => handleAIGeneration("grammar", "Fix any grammar or spelling mistakes in this text")}
-                        disabled={isGenerating}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-accent/10 text-accent hover:bg-accent/20 transition-colors disabled:opacity-50"
-                    >
-                        {isGenerating && aiMode === "grammar" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                        {t("editor.grammarCheck")}
-                    </button>
-
-                    <button
-                        onClick={() => handleAIGeneration("shorter", "Make this text shorter and more concise")}
-                        disabled={isGenerating}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-accent/10 text-accent hover:bg-accent/20 transition-colors disabled:opacity-50"
-                    >
-                        {isGenerating && aiMode === "shorter" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
-                        {t("editor.shorter")}
-                    </button>
-                </div>
-            )}
         </div>
     );
 }

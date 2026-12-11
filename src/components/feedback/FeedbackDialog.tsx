@@ -15,6 +15,7 @@ import { detectUserAgent } from "@/lib/feedback/userAgent";
 import { APP_VERSION } from "@/lib/app-version";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { isHostedDeployment } from "@/lib/hosted";
 import { FeedbackForm } from "./FeedbackForm";
 
 interface Props {
@@ -101,11 +102,14 @@ export function FeedbackDialog({ onClose }: Props) {
             <h2 id="feedback-dialog-title" className="text-lg font-semibold text-strong mb-1">
                 {t("feedback.dialogTitle")}
             </h2>
-            <p className="text-sm text-faint mb-5 leading-relaxed">
-                {t("feedback.dialogSubtitle")}
-            </p>
+            {/* "Write to us below": only where the message box exists. */}
+            {isHostedDeployment() && (
+                <p className="text-sm text-faint mb-5 leading-relaxed">
+                    {t("feedback.dialogSubtitle")}
+                </p>
+            )}
 
-            {!kind && (
+            {!kind && isHostedDeployment() && (
                 <div className="mb-6">
                     {sent ? (
                         <p role="status" className="flex items-center gap-2 rounded-lg border border-success-line bg-success-tint p-3 text-sm text-strong" data-testid="feedback-direct-sent">

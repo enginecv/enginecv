@@ -1,4 +1,5 @@
 import { EXPORT_FORMAT_IDS } from "@/lib/export-formats";
+import { isHostedDeployment } from "@/lib/hosted";
 import { DEFAULT_LOCALE, PREFIXED_LOCALES } from "@/lib/i18n/locales";
 
 /**
@@ -189,7 +190,7 @@ function exportContext(): Record<string, string> {
 
 function send(fields: Record<string, string>): void {
     try {
-        if (typeof navigator === "undefined" || optedOut()) return;
+        if (!isHostedDeployment() || typeof navigator === "undefined" || optedOut()) return;
         let source = UNKNOWN_SOURCE;
         try {
             source = sessionStorage.getItem(SOURCE_STORAGE_KEY) ?? UNKNOWN_SOURCE;

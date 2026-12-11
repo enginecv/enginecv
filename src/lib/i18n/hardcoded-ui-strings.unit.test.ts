@@ -16,10 +16,6 @@ const ALLOWED = new Set([
     "src/app/(site)/dashboard/page.tsx: EngineCV",
     "src/components/editor/CommandPalette.tsx: Esc",
     // Chrome flag names the user has to find in chrome://flags verbatim.
-    "src/components/editor/AIChat.tsx: Enabled",
-    "src/components/editor/AIChat.tsx: Enabled BypassPerfRequirement",
-    "src/components/editor/AIChat.tsx: Optimization Guide On Device Model",
-    "src/components/editor/AIChat.tsx: Check for update",
     "src/components/editor/CustomizeSidebar.tsx: https://fonts.googleapis.com/css2?family=...",
     "src/components/editor/EditorSidebar.tsx: linkedin.com/in/username",
     "src/components/editor/EditorSidebar.tsx: example.com",

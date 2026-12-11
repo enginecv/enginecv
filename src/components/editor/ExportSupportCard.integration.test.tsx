@@ -36,7 +36,25 @@ describe("ExportSupportCard", () => {
         expect(screen.queryByTestId("export-feedback-card")).toBeNull();
     });
 
-    describe("after the first export", () => {
+    it("never asks for feedback outside enginecv.app: the first export shows the support card", () => {
+        render(<ExportSupportCard onFeedback={vi.fn()} />);
+        act(() => useExportSupportPromptStore.getState().showAfterExport());
+
+        expect(screen.queryByTestId("export-feedback-card")).toBeNull();
+        expect(screen.getByTestId("export-support-card")).toBeInTheDocument();
+        expect(useClientPreferencesStore.getState().preferences.support.feedbackAsked).toBe(false);
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    describe("after the first export on enginecv.app", () => {
+        beforeEach(() => {
+            vi.stubEnv("NEXT_PUBLIC_HOSTED", "true");
+        });
+
+        afterEach(() => {
+            vi.unstubAllEnvs();
+        });
+
         it("asks once whether EngineCV did the job, then shows the support card on later milestones", () => {
             render(<ExportSupportCard onFeedback={vi.fn()} />);
             act(() => useExportSupportPromptStore.getState().showAfterExport());

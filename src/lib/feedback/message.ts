@@ -1,5 +1,6 @@
 import { normalizeLandingPath } from "@/lib/analytics/export-event";
 import { DEFAULT_LOCALE, PREFIXED_LOCALES } from "@/lib/i18n/locales";
+import { isHostedDeployment } from "@/lib/hosted";
 
 /**
  * A feedback message written in the app, sent to EngineCV's own endpoint. It is the only
@@ -70,8 +71,9 @@ export function parseFeedbackMessage(body: unknown): FeedbackMessage | null {
     };
 }
 
-/** Sends a message; resolves true once EngineCV has stored it. */
+/** Sends a message; resolves true once EngineCV has stored it. Outside enginecv.app nothing is sent. */
 export async function sendFeedbackMessage(message: Omit<FeedbackMessage, "page"> & { page?: string }): Promise<boolean> {
+    if (!isHostedDeployment()) return false;
     try {
         const response = await fetch(FEEDBACK_ENDPOINT, {
             method: "POST",

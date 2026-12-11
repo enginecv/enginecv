@@ -114,13 +114,26 @@ describe("browser side", () => {
         expect(sessionStorage.getItem(SOURCE_STORAGE_KEY)).toBe("reddit");
     });
 
-    it("sends format and source with a beacon", () => {
+    it("sends format and source with a beacon on enginecv.app", () => {
+        vi.stubEnv("NEXT_PUBLIC_HOSTED", "true");
         sessionStorage.setItem(SOURCE_STORAGE_KEY, "reddit");
         const beacon = vi.fn(() => true);
         Object.defineProperty(navigator, "sendBeacon", { value: beacon, configurable: true });
         reportExportCompleted("pdf");
         expect(beacon).toHaveBeenCalledTimes(1);
         expect((beacon.mock.calls[0] as unknown[])[0]).toBe("/api/e");
+        vi.unstubAllEnvs();
+    });
+
+    it("sends nothing outside enginecv.app (development and self-hosted builds)", () => {
+        const beacon = vi.fn(() => true);
+        const fetchSpy = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })));
+        Object.defineProperty(navigator, "sendBeacon", { value: beacon, configurable: true });
+        vi.stubGlobal("fetch", fetchSpy);
+        reportExportCompleted("docx");
+        expect(beacon).not.toHaveBeenCalled();
+        expect(fetchSpy).not.toHaveBeenCalled();
+        vi.unstubAllGlobals();
     });
 
     it("sends nothing when the browser asks not to be tracked", () => {
