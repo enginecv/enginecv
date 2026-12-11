@@ -26,7 +26,7 @@ describe("collectInventory", () => {
         const find = (name: string) => inventory.items.find((item) => item.name === name);
 
         expect(find("enginecv-preferences")?.updatedAt).toBe("2026-10-27T10:00:00.000Z");
-        expect(find("enginecv-consent")?.updatedAt).toBe("2026-10-01T09:00:00.000Z");
+        expect(find("enginecv-consent")?.updatedAt).toBeUndefined(); // left by an older version
         expect(find("resumes")?.updatedAt).toBe(new Date(Date.UTC(2026, 9, 22)).toISOString());
         expect(find("foo")?.updatedAt).toBeUndefined();
         expect(find("enginecv-locale")?.updatedAt).toBeUndefined();

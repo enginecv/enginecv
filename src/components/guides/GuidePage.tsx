@@ -68,7 +68,7 @@ export async function GuidePage({ slug }: { slug: string }) {
                 <PostHeader post={meta} indexHref={GUIDES_PATH} breadcrumbLabel={GUIDE_COPY.breadcrumb} />
                 <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,1fr)_17rem] md:items-start md:gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-12">
                     <div className="min-w-0">
-                        <PostContent body={body} content={content} enabledAdSlots={meta.adSlots} />
+                        <PostContent body={body} />
                         <GuideFaq faq={meta.faq} />
                         <RelatedLinks currentSlug={meta.slug} />
                         <div className="mt-10">

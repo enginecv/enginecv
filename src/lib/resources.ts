@@ -15,12 +15,6 @@ export type ExternalResource = {
     name: string;
     url: string;
     region: ResourceRegion;
-    /**
-     * Only for an approved affiliate partner. Sponsored links get a visible
-     * "Partner link" label and rel="sponsored"; never mark a link before the
-     * partner has accepted the application.
-     */
-    sponsored?: boolean;
 };
 
 export type InternalResource = {
@@ -78,15 +72,6 @@ export const RESOURCE_SECTIONS: readonly ResourceSection[] = [
         ],
     },
 ];
-
-/** rel for an outbound resource link: sponsored links say so to crawlers too. */
-export function resourceLinkRel(link: ExternalResource): string {
-    return link.sponsored ? "sponsored noopener noreferrer" : "noopener noreferrer";
-}
-
-export function hasSponsoredResources(sections: readonly ResourceSection[] = RESOURCE_SECTIONS): boolean {
-    return sections.some((section) => section.links.some((link) => link.sponsored));
-}
 
 /**
  * A section's next steps that exist in this language. Role examples have no index in a

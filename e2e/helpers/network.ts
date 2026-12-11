@@ -16,7 +16,7 @@ export const CLOUDFLARE_ANALYTICS_HOSTS = [
     "cloudflareinsights.com",
 ] as const;
 
-// Ad hosts may only be contacted after the visitor grants ad consent.
+// EngineCV runs no ads: any request to these is a regression.
 export const AD_HOSTS = [
     "pagead2.googlesyndication.com",
     "googleads.g.doubleclick.net",

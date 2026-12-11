@@ -2262,18 +2262,6 @@ export const bs: Translations = {
   "feedback.back": "Nazad",
 
   // Ad Banner
-  "ad.advertisement": "Reklama",
-  "adConsent.title": "Reklame na EngineCV",
-  "adConsent.body": "Oglašavanje je opcionalno. Dozvolite ga da otvorite postavke privatnosti pružatelja saglasnosti. Oglasi ostaju isključeni dok ih te postavke ne dozvole. Vaši CV-ovi se nikada ne šalju Googleu.",
-  "adConsent.accept": "Dozvoli reklame",
-  "adConsent.decline": "Ne, hvala",
-  "adConsent.learnMore": "Detalji o kolačićima",
-  "adConsent.manageTitle": "Vaša saglasnost za reklame",
-  "adConsent.manageGranted": "Vaša postavka za oglase je uključena. Oglasi i dalje trebaju dozvolu pružatelja saglasnosti.",
-  "adConsent.manageDenied": "Reklame nisu dozvoljene. Ne učitavaju se skripte ni kolačići za reklame.",
-  "adConsent.manageUnanswered": "Još niste odlučili. Ne učitavaju se skripte ni kolačići za reklame.",
-  "adConsent.allow": "Dozvoli reklame",
-  "adConsent.withdraw": "Povuci saglasnost",
 
 
   // Theme
@@ -2598,9 +2586,7 @@ export const bs: Translations = {
   "resources.metaDescription": "Zvanični i besplatni resursi za one koji traže posao u Njemačkoj, Austriji ili Švicarskoj: kursevi i ispiti njemačkog, priznavanje diploma, Westbalkanregelung i javne berze rada.",
   "resources.title": "Resursi za rad u Njemačkoj, Austriji i Švicarskoj",
   "resources.intro": "Zvanična i besplatna mjesta za početak ako tražite posao u zemljama njemačkog govornog područja: učenje i dokazivanje njemačkog, priznavanje kvalifikacija i pronalazak posla.",
-  "resources.disclosure.none": "Nijedan link na ovoj stranici nije plaćen. Ako kasnije dodamo partnerske linkove, bit će jasno označeni.",
-  "resources.disclosure.partner": "Linkovi označeni kao „Partnerski link“ mogu EngineCV-u donijeti proviziju, bez dodatnog troška za vas. Svi ostali linkovi nisu plaćeni.",
-  "resources.partnerLink": "Partnerski link",
+  "resources.disclosure.none": "Nijedan link na ovoj stranici nije plaćen niti prati posjete.",
   "resources.inEngineCV": "U EngineCV-u",
   "resources.region.de": "Njemačka",
   "resources.region.at": "Austrija",

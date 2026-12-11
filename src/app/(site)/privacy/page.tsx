@@ -60,13 +60,6 @@ export default function PrivacyPage() {
                     finished CVs, not to follow anyone.
                 </p>
                 <p>
-                    The same counter notes a click on a marked &quot;Partner link&quot; on the Resources page: which link it
-                    was and the same source, nothing about you. Partner links are affiliate links: if you sign up or buy
-                    after following one, the partner may pay EngineCV a commission at no extra cost to you, and the partner
-                    then sets its own cookies on its own site under its own policy. Links without the label are unpaid and
-                    carry no tracking.
-                </p>
-                <p>
                     EngineCV uses no other analytics: no Google Analytics, no tracking pixels, and no tracking of what you
                     do in the app beyond that counter. Earlier versions could load Google Analytics; if a browser still has first-party analytics
                     cookies from that time (<code>_ga</code>, <code>_gid</code>), EngineCV deletes them on your next visit.
@@ -97,9 +90,6 @@ export default function PrivacyPage() {
                         details. EngineCV never signs you in to GitHub and sends no GitHub token or cookie, so only public data
                         is read and private repositories are never included, even if you are signed in to GitHub in the same
                         browser.
-                    </li>
-                    <li>
-                        <strong>Ads, only if you allow them.</strong> See section 6.
                     </li>
                     <li>
                         <strong>Feedback you write to EngineCV.</strong> After your first PDF or Word export, a small card asks
@@ -167,17 +157,12 @@ export default function PrivacyPage() {
                 </p>
             </LegalSection>
 
-            <LegalSection title="6. Advertising and consent">
+            <LegalSection title="6. No advertising">
                 <p>
-                    EngineCV is built so that ads from Google AdSense can be shown to keep it free. Ads are currently{" "}
-                    <strong>turned off</strong> on enginecv.app, and they stay off until a certified consent platform is in
-                    place. Where a deployment does enable ads, nothing ad-related loads, and no ad cookies are set, until you
-                    choose &quot;Allow ads&quot;. If you allow them, Google may set cookies and receive your IP address and
-                    browser details to serve and measure ads. Your resumes are never shared with Google.
-                </p>
-                <p>
-                    You can change your choice at any time on the <Link href="/cookies" className="underline">Cookie and Storage
-                    Policy</Link> page.
+                    EngineCV shows no ads and has no sponsored content or affiliate links. No ad network&apos;s script loads,
+                    no ad cookies are set, and nothing about you or your resumes is shared with an advertiser. Because of that,
+                    there is no consent to give or withdraw. If a browser still has the ad choice an earlier version stored
+                    (<code>enginecv-consent</code>), EngineCV deletes it on your next visit.
                 </p>
             </LegalSection>
 

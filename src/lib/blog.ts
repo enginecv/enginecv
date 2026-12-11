@@ -8,12 +8,8 @@ import { blogSource } from "./blog-source";
 import type { Locale } from "./i18n/locales";
 import { blogPostPath } from "./site";
 
-const DEFAULT_AD_SLOTS = ["after-first-paragraph", "mid-article", "end-of-article"] as const;
-const OPTIONAL_AD_SLOTS = ["sidebar-square"] as const;
-const ALL_AD_SLOTS = [...DEFAULT_AD_SLOTS, ...OPTIONAL_AD_SLOTS] as const;
 const BLOG_LOCALES = ["en", "de", "bs", "fr", "es"] as const satisfies readonly Locale[];
 
-const adSlotSchema = z.enum(ALL_AD_SLOTS);
 const slugSchema = z.string().regex(/^[a-z0-9-]+$/);
 
 export const blogFrontmatterSchema = z.object({
@@ -25,8 +21,6 @@ export const blogFrontmatterSchema = z.object({
     updated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     author: z.string().min(1),
     tags: z.array(z.string()).default([]),
-    sponsored: z.boolean().default(false),
-    adSlots: z.array(adSlotSchema).default([...DEFAULT_AD_SLOTS]),
     /** Language of this version. English posts sit at the collection root, others in `<locale>/`. */
     locale: z.enum(BLOG_LOCALES).default("en"),
     /** Shared by every language version of one article; defaults to the slug. */
@@ -35,7 +29,6 @@ export const blogFrontmatterSchema = z.object({
     draft: z.boolean().default(false),
 });
 
-export type BlogAdSlot = z.infer<typeof adSlotSchema>;
 export type BlogFrontmatter = z.infer<typeof blogFrontmatterSchema>;
 
 export interface BlogTocItem {
@@ -66,8 +59,7 @@ type BlogSourcePage = ReturnType<typeof blogSource.getPages>[number];
 function stripShortcodes(content: string) {
     return content
         .replace(/<InlineCTA\s*\/>/gi, " ")
-        .replace(/<CTA(?:\s+variant=["']inline["'])?\s*\/>/gi, " ")
-        .replace(/<AdSlot(?:\s+(?:slot|position)=["'][^"']+["'])?\s*\/>/gi, " ");
+        .replace(/<CTA(?:\s+variant=["']inline["'])?\s*\/>/gi, " ");
 }
 
 export function estimateReadingTimeMinutes(content: string) {
@@ -129,8 +121,6 @@ async function readBlogPostFromSource(page: BlogSourcePage): Promise<BlogPost> {
         date: page.data.date,
         updated: page.data.updated,
         tags: page.data.tags,
-        sponsored: page.data.sponsored,
-        adSlots: page.data.adSlots,
         locale,
         article: page.data.article ?? page.data.slug,
         draft: page.data.draft ?? false,

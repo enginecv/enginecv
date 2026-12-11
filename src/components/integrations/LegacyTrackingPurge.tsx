@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { purgeLegacyTracking } from "@/lib/consent";
+import { purgeLegacyTracking } from "@/lib/legacy-tracking";
 
-/** Clears tracking cookies and the old consent value left behind by earlier versions. */
+/** Clears tracking cookies and the stored consent choice left behind by earlier versions. */
 export function LegacyTrackingPurge() {
     useEffect(() => {
         purgeLegacyTracking();

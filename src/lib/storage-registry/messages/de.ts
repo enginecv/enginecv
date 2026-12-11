@@ -13,7 +13,6 @@ export const de: Record<string, string> = {
     "storage.purpose.idb.jobSubmissionPackets": "Eingefrorene Kopien der Lebensläufe und Anschreiben, die du als gesendet erfasst hast. Änderungen an den Originalen ändern sie nie.",
     "storage.purpose.idb.jobApplicationHistory": "Frühere Fassungen deiner Bewerbungen, damit du nach einer Änderung aus dem Arbeitsordner oder einer Sicherung eine wiederherstellen kannst.",
     "storage.purpose.ls.preferences": "Ihre Einstellungen: Design, Sprache, Dashboard, Editor und Export.",
-    "storage.purpose.ls.consent": "Ihre Antwort auf die Werbefrage und wann Sie sie gegeben haben.",
     "storage.purpose.ls.readmeCredit": "Ob der GitHub-README-Export eine kleine Zeile „made with EngineCV“ hinzufügt.",
     "storage.purpose.ls.browserTools": "Ob du die experimentellen Assistenten-Werkzeuge im Browser eingeschaltet hast (standardmäßig aus).",
     "storage.purpose.ls.localeSuggestionDismissed": "Dass Sie den Hinweis „diese Seite gibt es in Ihrer Sprache“ geschlossen haben.",
@@ -22,7 +21,6 @@ export const de: Record<string, string> = {
     "storage.purpose.ss.template": "Die zuletzt gewählte integrierte Vorlage, nur in diesem Tab gespeichert. Wird mit dem anonymen Export-Zähler gesendet.",
     "storage.purpose.cookie.locale": "Ihre Oberflächensprache, damit Seiten darin öffnen.",
     "storage.purpose.cookie.cloudflare": "Von Cloudflare, dem Hoster von EngineCV, gesetzt, um die Seite vor Bots zu schützen.",
-    "storage.purpose.cookie.google": "Von Google auf eigenen Domains gesetzt, nur wenn Sie Werbung erlaubt haben.",
     "storage.purpose.legacy": "Von einer älteren EngineCV-Version übrig. Wird automatisch entfernt.",
     "storage.purpose.unknown": "EngineCV kennt diesen Eintrag nicht.",
 
@@ -35,11 +33,9 @@ export const de: Record<string, string> = {
     "storage.basis.user-content": "Ihre eigenen Inhalte",
     "storage.basis.functional": "Für eine Funktion nötig, die Sie nutzen",
     "storage.basis.necessary": "Für den Betrieb der Seite nötig",
-    "storage.basis.consent": "Nur mit Ihrer Einwilligung",
 
     "storage.owner.enginecv": "EngineCV",
     "storage.owner.cloudflare": "Cloudflare",
-    "storage.owner.google": "Google",
 
     "storage.location.indexeddb-database": "Datenbank",
     "storage.location.indexeddb-table": "Datenbank",
@@ -50,7 +46,6 @@ export const de: Record<string, string> = {
     "storage.location.service-worker": "Hintergrunddienst",
 
     "storage.how.server-clear": "„Alle meine Daten löschen“ bittet Ihren Browser, es zu entfernen. Bleibt es, löschen Sie die Cookies für enginecv.app in den Browsereinstellungen.",
-    "storage.how.browser-settings": "Nur Ihr Browser kann diese entfernen: Löschen Sie Cookies von Google-Seiten in den Browsereinstellungen oder blockieren Sie Drittanbieter-Cookies.",
 
     "yourData.title": "Ihre Daten",
     "yourData.description": "Alles, was EngineCV in diesem Browser speichert, eine Kopie zum Herunterladen und eine Schaltfläche, die alles löscht.",
@@ -94,7 +89,7 @@ export const de: Record<string, string> = {
     "yourData.server.hosting": "Cloudflare, der Hoster, speichert zur Sicherheit für kurze Zeit übliche Zugriffsprotokolle (etwa IP-Adresse und Seite).",
     "yourData.server.analytics": "Seitenstatistiken stammen aus Cloudflare Web Analytics: keine Cookies, nichts auf Ihrem Gerät, nur Summen.",
     "yourData.server.referrals": "Empfehlungslinks (/r/…) zählen, wie oft jeder Link aufgerufen wird. Über Sie wird dabei nichts gespeichert.",
-    "yourData.server.ads": "Werbung lädt erst, wenn Sie sie erlauben. Auf enginecv.app ist sie derzeit ausgeschaltet.",
+    "yourData.server.ads": "EngineCV zeigt keine Werbung, und kein Werbetreibender erhält etwas über Sie.",
     "yourData.server.contact": "Fragen oder Anliegen zu Ihren Daten: Nutzen Sie die Kontaktseite.",
     "yourData.server.contactLink": "Kontakt",
 

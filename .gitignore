@@ -21,7 +21,6 @@ merch/
 
 # next.js
 /.next/
-/.next-ads/
 /.next-prod/
 /.next-*/
 /out/

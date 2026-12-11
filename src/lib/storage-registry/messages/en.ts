@@ -20,7 +20,6 @@ export const en: Record<string, string> = {
     "storage.purpose.idb.jobSubmissionPackets": "Frozen copies of the CVs and letters you recorded as sent with an application. Editing the originals never changes them.",
     "storage.purpose.idb.jobApplicationHistory": "Earlier versions of tracked applications, so you can restore one after a change from the workspace folder or a backup.",
     "storage.purpose.ls.preferences": "Your settings: theme, language, dashboard, editor and export choices.",
-    "storage.purpose.ls.consent": "Your answer to the ad question, and when you gave it.",
     "storage.purpose.ls.readmeCredit": "Whether the GitHub README export adds a small \"made with EngineCV\" line.",
     "storage.purpose.ls.browserTools": "Whether you turned on the experimental in-browser assistant tools (off by default).",
     "storage.purpose.ls.localeSuggestionDismissed": "That you closed the \"this page is available in your language\" hint.",
@@ -29,7 +28,6 @@ export const en: Record<string, string> = {
     "storage.purpose.ss.template": "The last built-in template you picked, kept only in this tab. It is sent with the anonymous export counter.",
     "storage.purpose.cookie.locale": "Your interface language, so pages open in it.",
     "storage.purpose.cookie.cloudflare": "Set by Cloudflare, EngineCV's host, to protect the site from bots.",
-    "storage.purpose.cookie.google": "Set by Google on its own domains, only if you allowed ads.",
     "storage.purpose.legacy": "Left by an older version of EngineCV. Removed automatically.",
     "storage.purpose.unknown": "EngineCV does not recognise this item.",
 
@@ -42,11 +40,9 @@ export const en: Record<string, string> = {
     "storage.basis.user-content": "Your own content",
     "storage.basis.functional": "Needed for a feature you use",
     "storage.basis.necessary": "Needed for the site to work",
-    "storage.basis.consent": "Only with your consent",
 
     "storage.owner.enginecv": "EngineCV",
     "storage.owner.cloudflare": "Cloudflare",
-    "storage.owner.google": "Google",
 
     "storage.location.indexeddb-database": "Database",
     "storage.location.indexeddb-table": "Database",
@@ -57,7 +53,6 @@ export const en: Record<string, string> = {
     "storage.location.service-worker": "Background worker",
 
     "storage.how.server-clear": "\"Delete all my data\" asks your browser to remove it. If it stays, delete cookies for enginecv.app in your browser settings.",
-    "storage.how.browser-settings": "Only your browser can remove these: delete cookies for Google sites in your browser settings, or block third-party cookies.",
 
     // Page
     "yourData.title": "Your data",
@@ -102,7 +97,7 @@ export const en: Record<string, string> = {
     "yourData.server.hosting": "Cloudflare, the host, keeps standard request logs (such as IP address and page) for security, for a short time.",
     "yourData.server.analytics": "Page statistics come from Cloudflare Web Analytics: no cookies, nothing stored on your device, only totals.",
     "yourData.server.referrals": "Referral links (/r/…) count how often each link is followed. Nothing about you is stored with the count.",
-    "yourData.server.ads": "Ads load only after you allow them. They are currently off on enginecv.app.",
+    "yourData.server.ads": "EngineCV shows no ads, and no advertiser receives anything about you.",
     "yourData.server.contact": "Questions or requests about your data: use the contact page.",
     "yourData.server.contactLink": "Contact",
 

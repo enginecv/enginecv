@@ -14,7 +14,7 @@ export function PostHeader({
     indexHref,
     breadcrumbLabel,
 }: {
-    post: Pick<BlogPostMeta, "author" | "date" | "updated" | "readingTimeMinutes" | "sponsored" | "title" | "description" | "toc">;
+    post: Pick<BlogPostMeta, "author" | "date" | "updated" | "readingTimeMinutes" | "title" | "description" | "toc">;
     indexHref: string;
     /** Replaces the translated "Blog" label; section guides pass "Guides". */
     breadcrumbLabel?: string;
@@ -33,11 +33,6 @@ export function PostHeader({
                     {breadcrumbLabel ?? translateBlog(locale, "breadcrumb")}
                 </Link>
                 <span aria-hidden="true">/</span>
-                {post.sponsored ? (
-                    <span className="rounded-full border border-edge bg-surface-4 px-2.5 py-1 text-xs font-medium text-accent">
-                        {translateBlog(locale, "sponsored")}
-                    </span>
-                ) : null}
             </div>
 
             <h1 className="mt-5 text-4xl font-semibold tracking-tight text-strong sm:text-5xl">
@@ -68,12 +63,6 @@ export function PostHeader({
             <p className="mt-5 max-w-3xl text-lg leading-8 text-mid">
                 {post.description}
             </p>
-
-            {post.sponsored ? (
-                <p className="mt-6 max-w-3xl text-sm leading-6 text-dim">
-                    {translateBlog(locale, "sponsoredDisclosure")}
-                </p>
-            ) : null}
 
             <PostInlineTableOfContents items={post.toc} />
         </header>

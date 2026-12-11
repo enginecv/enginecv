@@ -2265,18 +2265,6 @@ export const en: Translations = {
   "feedback.back": "Back",
 
   // Ad Banner
-  "ad.advertisement": "Advertisement",
-  "adConsent.title": "Ads on EngineCV",
-  "adConsent.body": "Advertising is optional. Allow it to open our consent provider’s privacy choices. Ads stay off until those choices permit them. Your resumes are never sent to Google.",
-  "adConsent.accept": "Allow ads",
-  "adConsent.decline": "No thanks",
-  "adConsent.learnMore": "Cookie details",
-  "adConsent.manageTitle": "Your ad consent",
-  "adConsent.manageGranted": "Your ad preference is enabled. Ads still need permission from the consent provider.",
-  "adConsent.manageDenied": "Ads are not allowed. No ad scripts or ad cookies are loaded.",
-  "adConsent.manageUnanswered": "You have not decided yet. No ad scripts or ad cookies are loaded.",
-  "adConsent.allow": "Allow ads",
-  "adConsent.withdraw": "Withdraw consent",
 
   // Theme
   "theme.label": "Theme",
@@ -2600,9 +2588,7 @@ export const en: Translations = {
   "resources.metaDescription": "Official and free resources for job seekers moving to Germany, Austria or Switzerland: German courses and exams, recognition of qualifications, the Western Balkans regulation and public job boards.",
   "resources.title": "Resources for working in Germany, Austria and Switzerland",
   "resources.intro": "Official and free places to start if you are looking for work in the German-speaking countries: learning and proving your German, getting your qualifications recognised, and finding jobs.",
-  "resources.disclosure.none": "No link on this page is paid. If partner links are added later, they will be clearly marked.",
-  "resources.disclosure.partner": "Links marked \"Partner link\" may earn EngineCV a commission at no extra cost to you. All other links are unpaid.",
-  "resources.partnerLink": "Partner link",
+  "resources.disclosure.none": "No link on this page is paid, and none carries tracking.",
   "resources.inEngineCV": "In EngineCV",
   "resources.region.de": "Germany",
   "resources.region.at": "Austria",

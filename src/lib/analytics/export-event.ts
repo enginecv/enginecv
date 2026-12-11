@@ -102,21 +102,6 @@ export function normalizeCountry(raw: unknown): string {
     return typeof raw === "string" && /^[A-Z]{2}$/.test(raw) ? raw.toLowerCase() : "xx";
 }
 
-/** A click on a sponsored (partner) link: which link only, never who clicked. */
-export interface AffiliateClick {
-    id: string;
-    source: string;
-}
-
-const LINK_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
-
-export function parseAffiliateClick(body: unknown): AffiliateClick | null {
-    if (typeof body !== "object" || body === null) return null;
-    const { event, id, source } = body as Record<string, unknown>;
-    if (event !== "affiliate_click" || typeof id !== "string" || !LINK_ID_PATTERN.test(id)) return null;
-    return { id, source: normalizeSource(source) ?? (source === undefined || source === UNKNOWN_SOURCE ? UNKNOWN_SOURCE : OTHER_SOURCE) };
-}
-
 /** What the visitor's browser asks for: no measurement at all. */
 function optedOut(): boolean {
     const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
@@ -168,11 +153,6 @@ export function reportExportCompleted(format: ExportEvent["format"]): void {
     send({ format });
 }
 
-/** Fire and forget; counts one click on a partner link, so earnings can be matched to traffic. */
-export function reportAffiliateClick(id: string): void {
-    send({ event: "affiliate_click", id });
-}
-
 function exportContext(): Record<string, string> {
     const context: Record<string, string> = { locale: document.documentElement.lang.slice(0, 2).toLowerCase() };
     try {
@@ -196,7 +176,7 @@ function send(fields: Record<string, string>): void {
         } catch {
             // keep "direct"
         }
-        const payload = JSON.stringify({ ...fields, source, ...(fields.event ? {} : exportContext()) });
+        const payload = JSON.stringify({ ...fields, source, ...exportContext() });
         if (!navigator.sendBeacon?.(EXPORT_EVENT_ENDPOINT, new Blob([payload], { type: "text/plain" }))) {
             void fetch(EXPORT_EVENT_ENDPOINT, { method: "POST", body: payload, keepalive: true, credentials: "omit" }).catch(() => undefined);
         }

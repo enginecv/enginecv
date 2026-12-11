@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AdConsentManager } from "@/components/integrations/AdConsentManager";
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { pageMetadata } from "@/lib/site";
 import { STORAGE_REGISTRY, type RegistryEntry } from "@/lib/storage-registry/registry";
@@ -8,7 +7,7 @@ import { en as storageMessages } from "@/lib/storage-registry/messages/en";
 
 export const metadata: Metadata = pageMetadata({
     title: "Cookie and Storage Policy: Every Cookie We Use | EngineCV",
-    description: "Every cookie and browser storage entry EngineCV uses, what each one is for, how long it lasts, and how to manage or withdraw your ad consent.",
+    description: "Every cookie and browser storage entry EngineCV uses, what each one is for, and how long it lasts. EngineCV runs no ads and sets no tracking cookies.",
     path: "/cookies",
 });
 
@@ -33,7 +32,7 @@ export default function CookiesPage() {
         <LegalPage
             eyebrow="EngineCV Legal"
             title="Cookie and Storage Policy"
-            description="EngineCV uses one functional cookie of its own and browser storage for your own data. Its page analytics are cookieless, and ad cookies only exist if you allow ads."
+            description="EngineCV uses one functional cookie of its own and browser storage for your own data. Its page analytics are cookieless, and it runs no ads."
         >
             <LegalSection title="1. Cookies">
                 <ul className="list-disc space-y-2 pl-6" data-testid="cookie-policy-cookies">
@@ -42,8 +41,7 @@ export default function CookiesPage() {
                 <p>
                     EngineCV sets no analytics cookies and no referral cookies: the page analytics it uses (Cloudflare Web
                     Analytics, see the <Link href="/privacy" className="underline">Privacy Policy</Link>) are cookieless and store
-                    nothing on your device. Ads are currently off on enginecv.app. Cookies that a third party set on its own
-                    domain can only be removed in your browser settings.
+                    nothing on your device. EngineCV runs no ads, so no ad network sets cookies through it.
                 </p>
             </LegalSection>
 
@@ -68,17 +66,10 @@ export default function CookiesPage() {
                 </p>
             </LegalSection>
 
-            <LegalSection title="3. Your ad consent">
+            <LegalSection title="3. Managing cookies and storage">
                 <p>
-                    Nothing ad-related loads until you allow ads. You can allow or withdraw consent here at any time.
-                </p>
-                <AdConsentManager />
-            </LegalSection>
-
-            <LegalSection title="4. Managing cookies and storage">
-                <p>
-                    You can also delete cookies and site data in your browser settings. Doing so resets your language, preferences,
-                    and ad choice, and removes locally saved resumes.
+                    You can also delete cookies and site data in your browser settings. Doing so resets your language and preferences,
+                    and removes locally saved resumes.
                 </p>
             </LegalSection>
         </LegalPage>
