@@ -111,7 +111,6 @@ import {
 
     CUSTOM_ICON_LUCIDE_MAP,
     PERSONAL_DETAIL_ICON_MAP,
-    SOCIAL_BRAND_SLUG_MAP,
     SocialBrandIcon,
     CustomIconSelect,
     AutocompleteInput,

@@ -25,6 +25,8 @@ import {
     siTypescript, siUbuntu, siUnity, siUnrealengine, siUv, siVault, siVercel, siVim, siVite,
     siVitest, siVuedotjs, siWebassembly, siWebpack, siWordpress, siYaml, siYarn, siZig, siZod,
     siZsh, siHashicorp, siJinja, siOpenjdk, siTailscale, siWebgpu, siWgpu,
+    siBehance, siBluesky, siDiscord, siDribbble, siFacebook, siGitbook, siInstagram, siKaggle, siMedium,
+    siOrcid, siQuora, siSignal, siStackoverflow, siTelegram, siThreads, siTiktok, siWechat, siWhatsapp, siX, siYoutube,
 } from "simple-icons";
 import type { SimpleIcon } from "simple-icons";
 
@@ -557,6 +559,40 @@ export function autoMatchBrand(name: string): BrandIcon | null {
 }
 
 /** Picker choices for the "Tech & Brands" category, sorted by label. */
+/**
+ * Logos for the social networks offered as profile links, keyed by the network
+ * name the editor shows. Bundled from simple-icons, so the editor never asks a
+ * third-party CDN for them. LinkedIn and Skype are not in simple-icons; the
+ * caller picks their fallback.
+ */
+export const SOCIAL_BRAND_ICONS: Record<string, IconComponent> = Object.fromEntries(
+    Object.entries({
+        GitHub: siGithub,
+        GitBook: siGitbook,
+        Medium: siMedium,
+        ORCID: siOrcid,
+        Bluesky: siBluesky,
+        Threads: siThreads,
+        X: siX,
+        Discord: siDiscord,
+        Dribbble: siDribbble,
+        Behance: siBehance,
+        "Stack Overflow": siStackoverflow,
+        GitLab: siGitlab,
+        Quora: siQuora,
+        Facebook: siFacebook,
+        Instagram: siInstagram,
+        WeChat: siWechat,
+        "Hugging Face": siHuggingface,
+        Kaggle: siKaggle,
+        YouTube: siYoutube,
+        TikTok: siTiktok,
+        Signal: siSignal,
+        Telegram: siTelegram,
+        WhatsApp: siWhatsapp,
+    }).map(([name, icon]) => [name, makeBrandIcon(icon)]),
+);
+
 export const BRAND_ICON_CHOICES: { value: string; label: string }[] = Object.entries(BRAND_ICONS)
     .map(([key, entry]) => ({ value: `brand:${key}`, label: entry.title }))
     .sort((a, b) => a.label.localeCompare(b.label));
