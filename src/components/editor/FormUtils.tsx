@@ -353,7 +353,7 @@ import {
     Dribbble,
 } from "lucide-react";
 import { useId, useState, useRef, useEffect, useMemo } from "react";
-import { BRAND_ICON_CHOICES, resolveBrandValue, type IconComponent } from "@/lib/icons/brand-icons";
+import { BRAND_ICON_CHOICES, SOCIAL_BRAND_ICONS, resolveBrandValue, type IconComponent } from "@/lib/icons/brand-icons";
 import { useTranslation } from "@/lib/i18n";
 import { formatCvDate } from "@/lib/cv-language";
 import { fieldClass } from "@/components/ui/input";
@@ -963,51 +963,12 @@ export const PERSONAL_DETAIL_ICON_MAP: Record<string, LucideIcon> = {
     height: Ruler,
 };
 
-export const SOCIAL_BRAND_SLUG_MAP: Record<string, string> = {
-    LinkedIn: "linkedin",
-    GitHub: "github",
-    GitBook: "gitbook",
-    Medium: "medium",
-    ORCID: "orcid",
-    Skype: "skype",
-    Bluesky: "bluesky",
-    Threads: "threads",
-    X: "x",
-    Discord: "discord",
-    Dribbble: "dribbble",
-    Behance: "behance",
-    "Stack Overflow": "stackoverflow",
-    GitLab: "gitlab",
-    Quora: "quora",
-    Facebook: "facebook",
-    Instagram: "instagram",
-    WeChat: "wechat",
-    "Hugging Face": "huggingface",
-    Kaggle: "kaggle",
-    YouTube: "youtube",
-    TikTok: "tiktok",
-    Signal: "signal",
-    Telegram: "telegram",
-    WhatsApp: "whatsapp",
-};
+/** The logo next to each social network in the link picker; anything unlisted shows a globe. */
+const SOCIAL_LINK_ICONS: Record<string, IconComponent> = { LinkedIn: Linkedin, ...SOCIAL_BRAND_ICONS };
 
 export function SocialBrandIcon({ name, className }: { name: string; className: string }) {
-    const { t } = useTranslation();
-    const [failed, setFailed] = useState(false);
-    const slug = SOCIAL_BRAND_SLUG_MAP[name];
-
-    if (!slug || failed) {
-        return <Globe className={className} />;
-    }
-
-    return (
-        <img
-            src={`https://cdn.simpleicons.org/${slug}/E8E8EA`}
-            alt={t("icon.logo", { name })}
-            className={className}
-            onError={() => setFailed(true)}
-        />
-    );
+    const Icon = SOCIAL_LINK_ICONS[name] ?? Globe;
+    return <Icon className={className} />;
 }
 
 // Resolve a picker choice value to its component. Handles lucide keys and

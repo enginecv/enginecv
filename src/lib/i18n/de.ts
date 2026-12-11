@@ -3221,7 +3221,6 @@ export const de: Translations = {
   "footer.sourceCode": "Quellcode (Open Source)",
   "blog.notFound": "Beitrag nicht gefunden",
 
-  "icon.logo": "{name}-Logo",
   "preview.profilePhoto": "Profilfoto: {name}",
   "dashboard.densityTitle": "Darstellung: {density}",
   "authoring.notice.protected-field": "Der ursprüngliche geschützte Wert wurde beibehalten.",

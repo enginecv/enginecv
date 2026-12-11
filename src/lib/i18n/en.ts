@@ -3223,7 +3223,6 @@ export const en: Translations = {
   "footer.sourceCode": "Source code (open source)",
   "blog.notFound": "Post not found",
 
-  "icon.logo": "{name} logo",
   "preview.profilePhoto": "Profile photo: {name}",
   "dashboard.densityTitle": "Density: {density}",
   "authoring.notice.protected-field": "Kept the original protected field.",

@@ -3220,7 +3220,6 @@ export const fr: Translations = {
   "footer.sourceCode": "Code source (open source)",
   "blog.notFound": "Article introuvable",
 
-  "icon.logo": "Logo {name}",
   "preview.profilePhoto": "Photo de profil : {name}",
   "dashboard.densityTitle": "Densité : {density}",
   "authoring.notice.protected-field": "Le champ protégé d’origine a été conservé.",

@@ -3221,7 +3221,6 @@ export const bs: Translations = {
   "footer.sourceCode": "Izvorni kod (open source)",
   "blog.notFound": "Članak nije pronađen",
 
-  "icon.logo": "Logo {name}",
   "preview.profilePhoto": "Profilna fotografija: {name}",
   "dashboard.densityTitle": "Gustoća: {density}",
   "authoring.notice.protected-field": "Izvorno zaštićeno polje je sačuvano.",
