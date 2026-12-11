@@ -14,7 +14,7 @@ import { RememberRouteLocale } from "@/components/landing/RememberRouteLocale";
 import { DocumentLanguage } from "@/components/app-shell/DocumentLanguage";
 import type { Locale } from "@/lib/i18n/locales";
 import { DICTIONARY_GATES } from "@/components/app-shell/dictionary-gates";
-import { adsConfig } from "@/lib/ads";
+import { adsConfig, isAdsConfigured } from "@/lib/ads";
 import { SHARE_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "@/app/globals.css";
 
@@ -51,8 +51,8 @@ export const rootMetadata: Metadata = {
     shortcut: [{ url: "/favicon.ico" }],
     apple: [{ url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
   },
-  // Ownership verification only: a meta tag loads nothing, so it is safe while ads are off.
-  ...(adsConfig.client ? { other: { "google-adsense-account": adsConfig.client } } : {}),
+  // AdSense ownership verification, published only while ads are switched on.
+  ...(isAdsConfigured() ? { other: { "google-adsense-account": adsConfig.client } } : {}),
 };
 
 export const rootViewport: Viewport = {
