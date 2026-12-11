@@ -49,6 +49,8 @@ export function useLetter(letterId: string): UseLetter {
     const saving = useRef<Promise<void> | null>(null);
     /** True from the moment a save starts until its result is known; the database's echo of it is not "another tab". */
     const inFlight = useRef(false);
+    /** False once the editor has closed: the last save still writes, but sets no state. */
+    const mounted = useRef(true);
 
     // First load.
     useEffect(() => {
@@ -85,15 +87,17 @@ export function useLetter(letterId: string): UseLetter {
                 loadedUpdatedAt.current = result.letter.updatedAt;
                 // Keep the person's text; take only what the data layer owns.
                 if (letterRef.current) letterRef.current = { ...letterRef.current, updatedAt: result.letter.updatedAt, lastResolved: result.letter.lastResolved };
+                if (!mounted.current) return;
                 setSaveState(dirty.current ? "saving" : "saved");
             } else {
                 dirty.current = true;
+                if (!mounted.current) return;
                 setConflict(result.conflict);
                 setSaveState("error");
             }
         } catch {
             dirty.current = true;
-            setSaveState("error");
+            if (mounted.current) setSaveState("error");
         } finally {
             inFlight.current = false;
         }
@@ -124,12 +128,14 @@ export function useLetter(letterId: string): UseLetter {
 
     // Save what is pending when the tab is hidden or the editor closes.
     useEffect(() => {
+        mounted.current = true;
         const onHide = () => void save();
         window.addEventListener("pagehide", onHide);
         document.addEventListener("visibilitychange", onHide);
         return () => {
             window.removeEventListener("pagehide", onHide);
             document.removeEventListener("visibilitychange", onHide);
+            mounted.current = false;
             void save();
         };
     }, [save]);
