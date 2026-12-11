@@ -3,10 +3,14 @@ name: CI
 on:
   pull_request:
     branches: [master]
+  # Also after each merge, so master has a status of its own (the README badge reads it).
+  push:
+    branches: [master]
 
 # A new push to the same pull request cancels the run that is still going.
+# Pushes to master have no pull request number, so they group by branch instead.
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
