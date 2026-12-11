@@ -37,11 +37,12 @@ describe("a hundred documents stay responsive", () => {
     });
 
     it("no single parse is a long task by itself, so a slice can always end between files", () => {
-        const times = texts.map((text) => {
+        // Each file's fastest of three runs: its own cost, without a GC pause or a busy CI machine landing on one run.
+        const times = texts.map((text) => Math.min(...[0, 1, 2].map(() => {
             const start = performance.now();
             codec.parse(text, { now: 0, hideContact: false });
             return performance.now() - start;
-        });
+        })));
         expect(Math.max(...times)).toBeLessThan(LONG_TASK_MS);
     });
 
