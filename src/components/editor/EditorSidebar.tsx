@@ -9,7 +9,6 @@ import { requestJsonEditorLeave } from "@/lib/editor-json-session";
 import { allSkills, createUngroupedSkillGroup, isNativeLanguageFluency, SKILL_LEVELS, UNGROUPED_SKILL_GROUP_ID, type SkillGroup, type SkillLevel, type CustomSection, type CustomEntry } from "@/lib/schema";
 import { assessedCefrSkills, deriveOverallCefrLevel, emptyCefrSkillLevels, isCefrLevel, type CefrSkillLevels } from "@/lib/cefr";
 import { CefrSkillGrid } from "./CefrSkillGrid";
-import { useAI } from "@/hooks/useAI";
 import { createId } from "@/lib/id";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { EntryForm } from "./EntryForm";
@@ -51,8 +50,6 @@ import { PhotoCropModal } from "./PhotoCropModal";
 import { SignatureModal } from "./SignatureModal";
 import { persistImportedResume } from "@/lib/import/persist-imported-resume";
 import {
-    Sparkles,
-    Loader2,
     Plus,
     AlertTriangle,
     Link as LinkIcon,
@@ -96,7 +93,6 @@ import {
 import { useState, useRef, useEffect, useMemo, useId } from "react";
 import dynamic from "next/dynamic";
 import { useTranslation } from "@/lib/i18n";
-import { AI_ENABLED } from "@/lib/features";
 import {
     CONTENT_SECTIONS,
     contentSectionBaseId,
@@ -169,8 +165,6 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
     const updateBasics = useResumeStore((state) => state.updateBasics);
     const updateSettings = useResumeStore((state) => state.updateSettings);
     const updateMeta = useResumeStore((state) => state.updateMeta);
-    const { generateAIContent } = useAI();
-    const [isGenerating, setIsGenerating] = useState(false);
 
     const [showOptional, setShowOptional] = useState<Record<string, boolean>>({});
 
@@ -250,21 +244,6 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
         const current = (resume.basics as any).detailsOrder || [];
         if (!current.includes(key)) return;
         updateBasics({ detailsOrder: current.filter((k: string) => k !== key) } as any);
-    };
-
-    const handleGenerateSummary = async () => {
-        setIsGenerating(true);
-        try {
-            const prompt = `Write a professional 2-sentence resume summary for a ${resume.basics.name} located in ${resume.basics.location}.`;
-            const newSummary = await generateAIContent([{ role: "user", content: prompt }], "local");
-            if (newSummary) {
-                updateBasics({ summary: newSummary });
-            }
-        } catch (e) {
-            alert(t("editor.configureApiKeys"));
-        } finally {
-            setIsGenerating(false);
-        }
     };
 
     const openPhotoCropper = (source: string, initialEdit: typeof resume.basics.photoEdit = null) => {
@@ -830,16 +809,6 @@ function BasicsForm({ onBack }: { onBack: () => void }) {
                 <div data-edit-target="summary" className="space-y-2 pt-6 border-t border-edge">
                     <div className="flex items-center justify-between">
                         <Label id={summaryLabelId}>{t("editor.summary")}</Label>
-                        {AI_ENABLED && (
-                            <button
-                                onClick={handleGenerateSummary}
-                                disabled={isGenerating}
-                                className="text-xs font-medium flex items-center text-accent hover:text-accent-soft transition-colors disabled:opacity-50 cursor-pointer bg-accent/10 px-2.5 py-1 rounded-lg"
-                            >
-                                {isGenerating ? <Loader2 className="w-3 h-3 mr-1.5 animate-spin" /> : <Sparkles className="w-3 h-3 mr-1.5" />}
-                                {t("editor.autoWrite")}
-                            </button>
-                        )}
                     </div>
                     <MarkdownField
                         value={resume.basics.summary}

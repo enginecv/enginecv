@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { MAX_COMMENT_LENGTH, parseFeedbackMessage } from "./message";
+import { describe, expect, it, vi } from "vitest";
+import { MAX_COMMENT_LENGTH, parseFeedbackMessage, sendFeedbackMessage } from "./message";
 import { FEEDBACK_RETENTION_SECONDS, listFeedback, saveFeedback, type FeedbackKv } from "./store";
 
 const BASE = { trigger: "export", locale: "de", page: "/editor/3f2a-uuid", version: "0.1.0" };
@@ -66,5 +66,27 @@ describe("feedback store", () => {
         const listed = await listFeedback(kv);
         expect(listed.map((message) => message.comment)).toEqual(["Dark mode PDF?", ""]);
         expect(listed[1]).toMatchObject({ at: "2026-12-01T10:00:00.000Z", rating: "yes" });
+    });
+});
+
+describe("sendFeedbackMessage", () => {
+    const message = { rating: "yes" as const, comment: "", email: null, trigger: "export" as const, locale: "en", version: "1.0.0" };
+
+    it("sends nothing outside enginecv.app (development and self-hosted builds)", async () => {
+        const fetchSpy = vi.fn();
+        vi.stubGlobal("fetch", fetchSpy);
+        expect(await sendFeedbackMessage(message)).toBe(false);
+        expect(fetchSpy).not.toHaveBeenCalled();
+        vi.unstubAllGlobals();
+    });
+
+    it("posts the message on enginecv.app", async () => {
+        vi.stubEnv("NEXT_PUBLIC_HOSTED", "true");
+        const fetchSpy = vi.fn(() => Promise.resolve(new Response(null, { status: 204 })));
+        vi.stubGlobal("fetch", fetchSpy);
+        expect(await sendFeedbackMessage(message)).toBe(true);
+        expect(fetchSpy).toHaveBeenCalledWith("/api/feedback", expect.objectContaining({ method: "POST" }));
+        vi.unstubAllGlobals();
+        vi.unstubAllEnvs();
     });
 });

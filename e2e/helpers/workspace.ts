@@ -174,9 +174,6 @@ export function watchProblems(page: Page) {
     const problems: string[] = [];
     page.on("pageerror", (error) => {
         const stack = (error.stack ?? "").split(String.fromCharCode(10)).slice(1, 4).join(" | ");
-        // @xenova/transformers (the in-browser summary model) throws this while loading in the dev server. It is
-        // unrelated to the workspace, so it is left out of these checks.
-        if (/isEmpty/.test(stack) && /Cannot convert undefined or null/.test(error.message)) return;
         problems.push(`pageerror: ${error.message} :: ${stack}`);
     });
     page.on("console", (message) => {

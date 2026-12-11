@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { useClientPreferencesStore } from "./store";
+import { isHostedDeployment } from "@/lib/hosted";
 
 export const EXPORT_SUPPORT_PROMPT_MILESTONES = [1, 5, 15] as const;
 
@@ -30,8 +31,9 @@ export function dismissExportSupportPrompt(): void {
 /** The card either asks whether EngineCV did the job (once) or offers ways to support it. */
 export type ExportPromptMode = "feedback" | "support";
 
-/** "feedback" the first time it is asked for, then "support"; asking is remembered at once. */
+/** "feedback" the first time it is asked for, then "support"; asking is remembered at once. Only enginecv.app asks. */
 function takeExportPromptMode(): ExportPromptMode {
+    if (!isHostedDeployment()) return "support";
     const store = useClientPreferencesStore.getState();
     if (!store.hydrated) store.hydrate();
     const { preferences, updateSection } = useClientPreferencesStore.getState();
