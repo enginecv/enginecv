@@ -57,14 +57,6 @@ export function BlogIndexContent({ posts, showEnglishLink }: { posts: BlogPostMe
                             <time dateTime={post.date}>{formatBlogDate(post.date, locale)}</time>
                             <span aria-hidden="true">&bull;</span>
                             <span>{translateBlog(locale, "readingTime", { minutes: post.readingTimeMinutes })}</span>
-                            {post.sponsored ? (
-                                <>
-                                    <span aria-hidden="true">&bull;</span>
-                                    <span className="text-xs font-medium text-accent">
-                                        {translateBlog(locale, "sponsored")}
-                                    </span>
-                                </>
-                            ) : null}
                         </div>
 
                         <h2 className="mt-3 text-2xl font-semibold tracking-tight text-strong">

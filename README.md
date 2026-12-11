@@ -84,9 +84,10 @@ EngineCV currently operates as a local-first application.
 - resumes are stored locally in IndexedDB
 - encrypted JSON backups are encrypted with the user’s own key
 - if the user loses that encryption key, the backup cannot be decrypted
-- the app itself ships no analytics code; enginecv.app counts page views with Cloudflare Web Analytics, which is cookieless and aggregate and never sees resume content (see `/privacy`, section 2)
+- enginecv.app counts page views with Cloudflare Web Analytics, which is cookieless and aggregate and never sees resume content; the app itself only sends an anonymous count when an export finishes, skipped under Do Not Track or Global Privacy Control (see `/privacy`, section 2)
 - resume fonts are self-hosted (`@fontsource`, OFL-1.1); only fonts a user adds by URL load from elsewhere
-- data leaves the device only in the cases listed on the privacy page: custom font URLs the user adds, GitHub API for GitHub import, and ads only after explicit consent (ads are off on enginecv.app)
+- data leaves the device only in the cases listed on the privacy page: custom font URLs the user adds, GitHub API for GitHub import, and feedback the user chooses to send
+- no ads, sponsored content or affiliate links
 - referral links (`/r/<slug>`) set no cookies and store nothing about the visitor; they only increment a hit counter
 
 The current inventory of requests, cookies, and storage is on the live [privacy](https://enginecv.app/privacy) and [cookies](https://enginecv.app/cookies) pages.

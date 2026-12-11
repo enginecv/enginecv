@@ -1,5 +1,5 @@
 import { closeDatabaseForDeletion } from "@/lib/db";
-import { cookieDomainsFor, saveAdConsent } from "@/lib/consent";
+import { cookieDomainsFor } from "@/lib/legacy-tracking";
 import { announceWipe } from "./cross-tab";
 import { browserAdapters, collectInventory, parseCookies, type BrowserAdapters, type FoundItem } from "./inventory";
 import { ENGINECV_DATABASE, type RegistryEntry, type StorageLocation } from "./registry";
@@ -39,7 +39,6 @@ export interface WipeAdapters extends BrowserAdapters {
     hostname: string;
     online: () => boolean;
     clearSiteData: () => Promise<boolean>;
-    withdrawConsent: () => void;
     announce: typeof announceWipe;
 }
 
@@ -84,10 +83,6 @@ export function wipeAdapters(): WipeAdapters {
         clearSiteData: async () => {
             const response = await fetch(CLEAR_SITE_DATA_PATH, { method: "POST", credentials: "same-origin", cache: "no-store" });
             return response.ok;
-        },
-        withdrawConsent: () => {
-            // Tells loaded ad code to stop now; the stored value goes with the rest of the storage.
-            saveAdConsent("denied");
         },
         announce: announceWipe,
     };
@@ -137,7 +132,6 @@ export async function wipeAllData(options: {
     step("stopping");
     await adapters.suspend();
     adapters.announce("wipe-start");
-    adapters.withdrawConsent();
 
     step("database");
     const before = await collectInventory(adapters);
@@ -182,6 +176,6 @@ export async function wipeAllData(options: {
         status: remaining.length === 0 ? "complete" : "partial",
         remaining,
         serverClear,
-        mayRemain: after.invisible.filter((entry) => entry.removable === "browser-settings" || serverClear !== "ok"),
+        mayRemain: serverClear === "ok" ? [] : after.invisible,
     };
 }

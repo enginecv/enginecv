@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { AdBanner } from "@/components/AdBanner";
 import { GalleryPage } from "@/components/templates/gallery/GalleryPage";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getAllBlogPostMeta } from "@/lib/blog";
@@ -123,9 +122,6 @@ export async function RoleExamplePage({ locale, slug }: { locale: Locale; slug: 
                                     ))}
                                 </ol>
                             </section>
-
-                            {/* Renders nothing, and leaves no gap, until ads are configured, consented to and allowed on this page. */}
-                            <AdBanner slot="example_after_tips" className="mt-2" />
 
                             <section aria-labelledby="role-example-skills">
                                 <h2 id="role-example-skills" className="text-xl font-semibold">{text("roleExamples.skillsHeading")}</h2>

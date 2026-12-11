@@ -26,8 +26,6 @@ function meta(overrides: Partial<BlogPostMeta>): BlogPostMeta {
         slug,
         date: "2026-10-09",
         tags: [],
-        sponsored: false,
-        adSlots: [],
         locale: "en",
         article: "cefr-language-levels",
         draft: false,

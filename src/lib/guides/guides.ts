@@ -3,7 +3,7 @@ import { cache } from "react";
 import { loader } from "fumadocs-core/source";
 import { toFumadocsSource } from "fumadocs-mdx/runtime/server";
 import { guides } from "collections/server";
-import { estimateReadingTimeMinutes, type BlogAdSlot, type BlogTocItem } from "@/lib/blog";
+import { estimateReadingTimeMinutes, type BlogTocItem } from "@/lib/blog";
 import { getBlogAuthor, type BlogAuthor } from "@/lib/blog-authors";
 import { extractBlogTocFromMarkdown } from "@/lib/blog-headings";
 import { guidePath } from "@/lib/site";
@@ -23,10 +23,8 @@ export interface GuideMeta {
     date: string;
     updated?: string;
     tags: string[];
-    adSlots: BlogAdSlot[];
     faq: GuideFaqItem[];
     draft: boolean;
-    sponsored: false;
     /** `/guides/<slug>` */
     path: string;
     sourcePath: string;
@@ -61,10 +59,8 @@ async function readGuide(page: GuideSourcePage): Promise<Guide> {
         date: page.data.date,
         updated: page.data.updated,
         tags: page.data.tags,
-        adSlots: page.data.adSlots,
         faq: page.data.faq,
         draft: page.data.draft,
-        sponsored: false,
         path: guidePath(page.data.slug),
         sourcePath: page.data.info.path.replace(/\\/g, "/"),
         author,

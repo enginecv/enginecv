@@ -73,7 +73,7 @@ export async function BlogPostPage({ locale, slug }: { locale: Locale; slug: str
                         <PostHeader post={postMeta} indexHref={blogIndexPath(locale)} />
                         <div className="mt-10 grid gap-10 md:grid-cols-[minmax(0,1fr)_17rem] md:items-start md:gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-12">
                             <div className="min-w-0">
-                                <PostContent body={body} content={content} enabledAdSlots={postMeta.adSlots} />
+                                <PostContent body={body} />
                                 <div className="mt-10">
                                     <CTA />
                                 </div>

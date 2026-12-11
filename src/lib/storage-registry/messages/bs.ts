@@ -13,7 +13,6 @@ export const bs: Record<string, string> = {
     "storage.purpose.idb.jobSubmissionPackets": "Zamrznute kopije biografija i pisama koje ste zabilježili kao poslane uz prijavu. Izmjene originala ih nikad ne mijenjaju.",
     "storage.purpose.idb.jobApplicationHistory": "Ranije verzije vaših prijava, da možete vratiti jednu nakon promjene iz radne mape ili sigurnosne kopije.",
     "storage.purpose.ls.preferences": "Vaše postavke: tema, jezik, kontrolna tabla, uređivač i izvoz.",
-    "storage.purpose.ls.consent": "Vaš odgovor na pitanje o reklamama i kada ste ga dali.",
     "storage.purpose.ls.readmeCredit": "Da li izvoz GitHub README-a dodaje mali red „made with EngineCV“.",
     "storage.purpose.ls.browserTools": "Da li ste uključili eksperimentalne alate asistenta u pregledniku (isključeno prema zadanim postavkama).",
     "storage.purpose.ls.localeSuggestionDismissed": "Da ste zatvorili napomenu „ova stranica postoji na vašem jeziku“.",
@@ -22,7 +21,6 @@ export const bs: Record<string, string> = {
     "storage.purpose.ss.template": "Posljednji ugrađeni šablon koji si odabrao, sačuvan samo u ovom tabu. Šalje se s anonimnim brojačem izvoza.",
     "storage.purpose.cookie.locale": "Jezik sučelja, da se stranice otvaraju na njemu.",
     "storage.purpose.cookie.cloudflare": "Postavlja ga Cloudflare, hosting EngineCV-a, da zaštiti stranicu od botova.",
-    "storage.purpose.cookie.google": "Postavlja ga Google na svojim domenama, samo ako ste dozvolili reklame.",
     "storage.purpose.legacy": "Ostalo od starije verzije EngineCV-a. Uklanja se automatski.",
     "storage.purpose.unknown": "EngineCV ne prepoznaje ovaj unos.",
 
@@ -35,11 +33,9 @@ export const bs: Record<string, string> = {
     "storage.basis.user-content": "Vaš vlastiti sadržaj",
     "storage.basis.functional": "Potrebno za funkciju koju koristite",
     "storage.basis.necessary": "Potrebno za rad stranice",
-    "storage.basis.consent": "Samo uz vašu saglasnost",
 
     "storage.owner.enginecv": "EngineCV",
     "storage.owner.cloudflare": "Cloudflare",
-    "storage.owner.google": "Google",
 
     "storage.location.indexeddb-database": "Baza podataka",
     "storage.location.indexeddb-table": "Baza podataka",
@@ -50,7 +46,6 @@ export const bs: Record<string, string> = {
     "storage.location.service-worker": "Pozadinski servis",
 
     "storage.how.server-clear": "„Obriši sve moje podatke“ traži od preglednika da ga ukloni. Ako ostane, obrišite kolačiće za enginecv.app u postavkama preglednika.",
-    "storage.how.browser-settings": "Samo ih vaš preglednik može ukloniti: obrišite kolačiće Google stranica u postavkama preglednika ili blokirajte kolačiće trećih strana.",
 
     "yourData.title": "Vaši podaci",
     "yourData.description": "Sve što EngineCV čuva u ovom pregledniku, kopija za preuzimanje i dugme koje sve briše.",
@@ -94,7 +89,7 @@ export const bs: Record<string, string> = {
     "yourData.server.hosting": "Cloudflare, hosting, kratko čuva uobičajene zapise pristupa (npr. IP adresu i stranicu) radi sigurnosti.",
     "yourData.server.analytics": "Statistika stranica dolazi iz Cloudflare Web Analytics: bez kolačića, ništa na vašem uređaju, samo ukupni brojevi.",
     "yourData.server.referrals": "Linkovi preporuke (/r/…) broje koliko je puta svaki link otvoren. Uz broj se o vama ništa ne čuva.",
-    "yourData.server.ads": "Reklame se učitavaju tek kad ih dozvolite. Na enginecv.app su trenutno isključene.",
+    "yourData.server.ads": "EngineCV ne prikazuje reklame i nijedan oglašivač ne dobija ništa o vama.",
     "yourData.server.contact": "Pitanja ili zahtjevi o vašim podacima: koristite stranicu za kontakt.",
     "yourData.server.contactLink": "Kontakt",
 

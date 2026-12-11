@@ -29,8 +29,6 @@ function post(overrides: Partial<BlogPostMeta>): BlogPostMeta {
         slug,
         date: "2026-10-09",
         tags: [],
-        sponsored: false,
-        adSlots: [],
         locale: "en",
         article: "cefr-language-levels",
         draft: false,
@@ -87,12 +85,6 @@ describe("published English example", () => {
         } finally {
             posts.pop();
         }
-    });
-
-    it("leaves no ad slot and no gap while ads are off", async () => {
-        render(await RoleExamplePage({ locale: "en", slug: "nurse" }));
-        expect(screen.queryByLabelText(translate("en", "ad.advertisement"))).not.toBeInTheDocument();
-        expect(document.querySelector("ins.adsbygoogle")).toBeNull();
     });
 
     it("has a canonical, no hreflang while its German sibling is a draft, and is indexable", () => {

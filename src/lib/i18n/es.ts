@@ -2262,18 +2262,6 @@ export const es: Translations = {
   "feedback.back": "Atrás",
 
   // Ad Banner
-  "ad.advertisement": "Publicidad",
-  "adConsent.title": "Anuncios en EngineCV",
-  "adConsent.body": "La publicidad es opcional. Actívala para abrir las opciones de privacidad del proveedor de consentimiento. Los anuncios siguen desactivados hasta que esas opciones los permitan. Tus CV nunca se envían a Google.",
-  "adConsent.accept": "Permitir anuncios",
-  "adConsent.decline": "No, gracias",
-  "adConsent.learnMore": "Detalles de cookies",
-  "adConsent.manageTitle": "Tu consentimiento de anuncios",
-  "adConsent.manageGranted": "Tu preferencia publicitaria está activada. Los anuncios aún necesitan permiso del proveedor de consentimiento.",
-  "adConsent.manageDenied": "Los anuncios no están permitidos. No se cargan scripts ni cookies de anuncios.",
-  "adConsent.manageUnanswered": "Aún no has decidido. No se cargan scripts ni cookies de anuncios.",
-  "adConsent.allow": "Permitir anuncios",
-  "adConsent.withdraw": "Retirar consentimiento",
 
 
   // Theme
@@ -2598,9 +2586,7 @@ export const es: Translations = {
   "resources.metaDescription": "Recursos oficiales y gratuitos para buscar empleo en Alemania, Austria o Suiza: cursos y exámenes de alemán, reconocimiento de títulos, la regulación de los Balcanes Occidentales y portales públicos de empleo.",
   "resources.title": "Recursos para trabajar en Alemania, Austria y Suiza",
   "resources.intro": "Puntos de partida oficiales y gratuitos si buscas trabajo en los países de habla alemana: aprender y acreditar tu alemán, homologar tus títulos y encontrar ofertas.",
-  "resources.disclosure.none": "Ningún enlace de esta página es de pago. Si más adelante se añaden enlaces de socios, estarán claramente marcados.",
-  "resources.disclosure.partner": "Los enlaces marcados como «Enlace de socio» pueden generar una comisión para EngineCV sin coste adicional para ti. El resto de enlaces no son de pago.",
-  "resources.partnerLink": "Enlace de socio",
+  "resources.disclosure.none": "Ningún enlace de esta página es de pago ni lleva seguimiento.",
   "resources.inEngineCV": "En EngineCV",
   "resources.region.de": "Alemania",
   "resources.region.at": "Austria",

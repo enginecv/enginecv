@@ -13,7 +13,6 @@ export const fr: Record<string, string> = {
     "storage.purpose.idb.jobSubmissionPackets": "Des copies figées des CV et lettres que vous avez enregistrés comme envoyés avec une candidature. Modifier les originaux ne les change jamais.",
     "storage.purpose.idb.jobApplicationHistory": "Les versions précédentes de vos candidatures, pour en restaurer une après une modification venue du dossier de travail ou d’une sauvegarde.",
     "storage.purpose.ls.preferences": "Vos réglages : thème, langue, tableau de bord, éditeur et export.",
-    "storage.purpose.ls.consent": "Votre réponse à la question sur la publicité, et sa date.",
     "storage.purpose.ls.readmeCredit": "Si l’export README GitHub ajoute une petite ligne « made with EngineCV ».",
     "storage.purpose.ls.browserTools": "Si vous avez activé les outils d’assistant expérimentaux dans le navigateur (désactivés par défaut).",
     "storage.purpose.ls.localeSuggestionDismissed": "Que vous avez fermé le message « cette page existe dans votre langue ».",
@@ -22,7 +21,6 @@ export const fr: Record<string, string> = {
     "storage.purpose.ss.template": "Le dernier modèle intégré choisi, conservé uniquement dans cet onglet. Il est envoyé avec le compteur anonyme d’exports.",
     "storage.purpose.cookie.locale": "La langue de l’interface, pour que les pages s’ouvrent dans celle-ci.",
     "storage.purpose.cookie.cloudflare": "Déposé par Cloudflare, l’hébergeur d’EngineCV, pour protéger le site contre les robots.",
-    "storage.purpose.cookie.google": "Déposé par Google sur ses propres domaines, seulement si vous avez accepté la publicité.",
     "storage.purpose.legacy": "Laissé par une ancienne version d’EngineCV. Supprimé automatiquement.",
     "storage.purpose.unknown": "EngineCV ne reconnaît pas cet élément.",
 
@@ -35,11 +33,9 @@ export const fr: Record<string, string> = {
     "storage.basis.user-content": "Votre propre contenu",
     "storage.basis.functional": "Nécessaire à une fonction que vous utilisez",
     "storage.basis.necessary": "Nécessaire au fonctionnement du site",
-    "storage.basis.consent": "Uniquement avec votre consentement",
 
     "storage.owner.enginecv": "EngineCV",
     "storage.owner.cloudflare": "Cloudflare",
-    "storage.owner.google": "Google",
 
     "storage.location.indexeddb-database": "Base de données",
     "storage.location.indexeddb-table": "Base de données",
@@ -50,7 +46,6 @@ export const fr: Record<string, string> = {
     "storage.location.service-worker": "Service en arrière-plan",
 
     "storage.how.server-clear": "« Supprimer toutes mes données » demande à votre navigateur de le supprimer. S’il reste, supprimez les cookies d’enginecv.app dans les réglages du navigateur.",
-    "storage.how.browser-settings": "Seul votre navigateur peut les supprimer : effacez les cookies des sites Google dans les réglages du navigateur, ou bloquez les cookies tiers.",
 
     "yourData.title": "Vos données",
     "yourData.description": "Tout ce qu’EngineCV conserve dans ce navigateur, une copie à télécharger et un bouton qui supprime tout.",
@@ -94,7 +89,7 @@ export const fr: Record<string, string> = {
     "yourData.server.hosting": "Cloudflare, l’hébergeur, conserve brièvement des journaux d’accès habituels (adresse IP, page) pour la sécurité.",
     "yourData.server.analytics": "Les statistiques viennent de Cloudflare Web Analytics : pas de cookies, rien sur votre appareil, seulement des totaux.",
     "yourData.server.referrals": "Les liens de parrainage (/r/…) comptent combien de fois chaque lien est suivi. Rien sur vous n’est enregistré avec ce compte.",
-    "yourData.server.ads": "La publicité ne se charge qu’après votre accord. Elle est actuellement désactivée sur enginecv.app.",
+    "yourData.server.ads": "EngineCV n’affiche aucune publicité, et aucun annonceur ne reçoit quoi que ce soit vous concernant.",
     "yourData.server.contact": "Questions ou demandes sur vos données : utilisez la page de contact.",
     "yourData.server.contactLink": "Contact",
 

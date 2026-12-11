@@ -4,7 +4,7 @@ import { de } from "@/lib/i18n/de";
 import { en } from "@/lib/i18n/en";
 import { es } from "@/lib/i18n/es";
 import { fr } from "@/lib/i18n/fr";
-import { RESOURCE_SECTIONS, hasSponsoredResources, internalResourcesFor, resourceLinkRel, type ResourceSection } from "@/lib/resources";
+import { RESOURCE_SECTIONS, internalResourcesFor } from "@/lib/resources";
 
 const links = RESOURCE_SECTIONS.flatMap((section) => section.links);
 
@@ -27,21 +27,6 @@ describe("resources", () => {
         for (const [locale, dictionary] of Object.entries({ en, de, bs, fr, es })) {
             for (const key of keys) expect(dictionary[key], `${locale}: ${key}`).toBeTruthy();
         }
-    });
-
-    it("ships no sponsored link until a partner has approved one", () => {
-        expect(hasSponsoredResources()).toBe(false);
-    });
-
-    it("marks sponsored links for crawlers", () => {
-        const sponsored: ResourceSection = {
-            id: "language",
-            links: [{ id: "x", name: "X", url: "https://example.com", region: "de", sponsored: true }],
-            internal: [],
-        };
-        expect(hasSponsoredResources([sponsored])).toBe(true);
-        expect(resourceLinkRel(sponsored.links[0])).toContain("sponsored");
-        expect(resourceLinkRel(links[0])).not.toContain("sponsored");
     });
 });
 

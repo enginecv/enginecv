@@ -1,6 +1,5 @@
 import { chromium, type FullConfig } from "@playwright/test";
 import { reportRequested, resetParseCases } from "./helpers/parse-report";
-import { writeConsentDecidedState } from "./helpers/storage-state";
 
 /**
  * Next's dev server compiles each route on its first request. Against a cold
@@ -27,9 +26,6 @@ const ROUTE_WARMUP_TIMEOUT_MS = 180_000;
 
 export default async function globalSetup(config: FullConfig) {
     if (reportRequested()) await resetParseCases();
-
-    const mainBaseURL = config.projects.find((project) => project.name === "chromium")?.use.baseURL;
-    if (mainBaseURL) writeConsentDecidedState(mainBaseURL);
 
     const baseURLs = new Set(
         config.projects

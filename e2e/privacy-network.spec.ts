@@ -27,14 +27,10 @@ test("JSON tools make no external requests and apply offline", async ({ page, co
 });
 
 // Executable form of the privacy network contract (P1, P6, P8).
-// These cases must hold whether or not the server was built with ads enabled:
-// without consent, nothing reaches ad hosts, and no analytics beyond the
+// EngineCV runs no ads: nothing may reach ad hosts, and no analytics beyond the
 // cookieless page measurement Cloudflare adds in production runs at all.
 
 const FIRST_PARTY_COOKIES = new Set(["enginecv-locale"]);
-
-// A genuine first visit: no stored consent decision (overrides the project default).
-test.use({ storageState: { cookies: [], origins: [] } });
 
 test.beforeEach(async ({ page }) => {
     // Never let real ad traffic leave the machine, even if a regression loads it.
@@ -79,7 +75,7 @@ test("P1: no analytics, ad or font-host requests and no extra cookies across the
     // Cloudflare Web Analytics is added by the edge on enginecv.app, never by the
     // app: a request from a local build would mean analytics crept into the bundle.
     expect(hostsHit(urls, CLOUDFLARE_ANALYTICS_HOSTS), "analytics loaded by the app itself").toEqual([]);
-    expect(hostsHit(urls, AD_HOSTS), "ad requests before consent").toEqual([]);
+    expect(hostsHit(urls, AD_HOSTS), "ad requests").toEqual([]);
     expect(hostsHit(urls, FONT_HOSTS), "third-party font requests for built-in fonts").toEqual([]);
 
     const cookies = await context.cookies();

@@ -2262,18 +2262,6 @@ export const de: Translations = {
   "feedback.back": "Zurück",
 
   // Ad Banner
-  "ad.advertisement": "Werbung",
-  "adConsent.title": "Werbung auf EngineCV",
-  "adConsent.body": "Werbung ist optional. Aktiviere sie, um die Datenschutzauswahl unseres Einwilligungsanbieters zu öffnen. Anzeigen bleiben aus, bis diese Auswahl sie erlaubt. Deine Lebensläufe werden nie an Google gesendet.",
-  "adConsent.accept": "Werbung erlauben",
-  "adConsent.decline": "Nein, danke",
-  "adConsent.learnMore": "Cookie-Details",
-  "adConsent.manageTitle": "Ihre Einwilligung zu Werbung",
-  "adConsent.manageGranted": "Deine Werbeeinstellung ist aktiviert. Anzeigen benötigen weiterhin die Erlaubnis des Einwilligungsanbieters.",
-  "adConsent.manageDenied": "Werbung ist nicht erlaubt. Es werden keine Werbeskripte oder Werbe-Cookies geladen.",
-  "adConsent.manageUnanswered": "Sie haben noch nicht entschieden. Es werden keine Werbeskripte oder Werbe-Cookies geladen.",
-  "adConsent.allow": "Werbung erlauben",
-  "adConsent.withdraw": "Einwilligung widerrufen",
 
 
   // Theme
@@ -2598,9 +2586,7 @@ export const de: Translations = {
   "resources.metaDescription": "Offizielle und kostenlose Ressourcen für Jobsuchende auf dem Weg nach Deutschland, Österreich oder in die Schweiz: Deutschkurse und Prüfungen, Anerkennung von Abschlüssen, Westbalkanregelung und öffentliche Jobbörsen.",
   "resources.title": "Ressourcen für Arbeit in Deutschland, Österreich und der Schweiz",
   "resources.intro": "Offizielle und kostenlose Anlaufstellen für die Jobsuche im deutschsprachigen Raum: Deutsch lernen und nachweisen, Abschlüsse anerkennen lassen und Stellen finden.",
-  "resources.disclosure.none": "Kein Link auf dieser Seite ist bezahlt. Falls später Partnerlinks hinzukommen, werden sie deutlich gekennzeichnet.",
-  "resources.disclosure.partner": "Mit „Partnerlink“ gekennzeichnete Links können EngineCV eine Provision einbringen, ohne Mehrkosten für dich. Alle anderen Links sind unbezahlt.",
-  "resources.partnerLink": "Partnerlink",
+  "resources.disclosure.none": "Kein Link auf dieser Seite ist bezahlt oder enthält Tracking.",
   "resources.inEngineCV": "In EngineCV",
   "resources.region.de": "Deutschland",
   "resources.region.at": "Österreich",

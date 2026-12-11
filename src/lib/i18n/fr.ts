@@ -2262,18 +2262,6 @@ export const fr: Translations = {
   "feedback.back": "Retour",
 
   // Ad Banner
-  "ad.advertisement": "Publicité",
-  "adConsent.title": "Publicité sur EngineCV",
-  "adConsent.body": "La publicité est facultative. Activez-la pour ouvrir les choix de confidentialité de notre fournisseur de consentement. Les annonces restent désactivées tant que ces choix ne les autorisent pas. Vos CV ne sont jamais envoyés à Google.",
-  "adConsent.accept": "Autoriser la publicité",
-  "adConsent.decline": "Non merci",
-  "adConsent.learnMore": "Détails des cookies",
-  "adConsent.manageTitle": "Votre consentement publicitaire",
-  "adConsent.manageGranted": "Votre préférence publicitaire est activée. Les annonces nécessitent encore l’autorisation du fournisseur de consentement.",
-  "adConsent.manageDenied": "La publicité n'est pas autorisée. Aucun script ni cookie publicitaire n'est chargé.",
-  "adConsent.manageUnanswered": "Vous n'avez pas encore choisi. Aucun script ni cookie publicitaire n'est chargé.",
-  "adConsent.allow": "Autoriser la publicité",
-  "adConsent.withdraw": "Retirer le consentement",
 
   // Theme
   "theme.label": "Thème",
@@ -2597,9 +2585,7 @@ export const fr: Translations = {
   "resources.metaDescription": "Ressources officielles et gratuites pour chercher un emploi en Allemagne, en Autriche ou en Suisse : cours et examens d'allemand, reconnaissance des diplômes, règlement Balkans occidentaux et sites d'emploi publics.",
   "resources.title": "Ressources pour travailler en Allemagne, en Autriche et en Suisse",
   "resources.intro": "Des points de départ officiels et gratuits pour chercher un emploi dans les pays germanophones : apprendre et prouver votre allemand, faire reconnaître vos diplômes et trouver des offres.",
-  "resources.disclosure.none": "Aucun lien de cette page n'est rémunéré. Si des liens partenaires sont ajoutés plus tard, ils seront clairement signalés.",
-  "resources.disclosure.partner": "Les liens marqués « Lien partenaire » peuvent rapporter une commission à EngineCV, sans frais supplémentaires pour vous. Tous les autres liens sont non rémunérés.",
-  "resources.partnerLink": "Lien partenaire",
+  "resources.disclosure.none": "Aucun lien de cette page n'est rémunéré ni ne contient de suivi.",
   "resources.inEngineCV": "Dans EngineCV",
   "resources.region.de": "Allemagne",
   "resources.region.at": "Autriche",

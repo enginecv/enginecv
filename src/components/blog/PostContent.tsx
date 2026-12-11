@@ -1,58 +1,9 @@
 import Link from "next/link";
 import type { MDXComponents } from "mdx/types";
 import { Children, isValidElement, type ReactNode } from "react";
-import { AdSlot as BlogAdSlotPlaceholder } from "@/components/blog/AdSlot";
 import { CTA as BlogCTA } from "@/components/blog/CTA";
-import type { BlogAdSlot, BlogPost } from "@/lib/blog";
+import type { BlogPost } from "@/lib/blog";
 import { createBlogHeadingIdTracker } from "@/lib/blog-headings";
-
-const supportedAdSlots = new Set<BlogAdSlot>([
-    "after-first-paragraph",
-    "mid-article",
-    "end-of-article",
-]);
-
-function isSupportedAdSlot(value: string | undefined): value is BlogAdSlot {
-    return !!value && supportedAdSlots.has(value as BlogAdSlot);
-}
-
-function countParagraphBlocks(markdown: string) {
-    const lines = markdown.split(/\r?\n/);
-    const blocks: string[] = [];
-    const buffer: string[] = [];
-    let insideFence = false;
-
-    const flush = () => {
-        const block = buffer.join("\n").trim();
-        if (block) {
-            blocks.push(block);
-        }
-        buffer.length = 0;
-    };
-
-    for (const line of lines) {
-        const trimmed = line.trim();
-        const isFenceLine = trimmed.startsWith("```");
-
-        if (!insideFence && trimmed === "") {
-            flush();
-            continue;
-        }
-
-        buffer.push(line);
-
-        if (isFenceLine) {
-            insideFence = !insideFence;
-        }
-    }
-
-    flush();
-
-    return blocks.filter((block) => {
-        const firstLine = block.split(/\r?\n/).find((line) => line.trim().length > 0)?.trim() ?? "";
-        return !/^(#|>|- |\* |\d+\.|```|<(InlineCTA|CTA|AdSlot)\b)/.test(firstLine);
-    }).length;
-}
 
 function flattenMarkdownText(children: ReactNode): string {
     return Children.toArray(children)
@@ -91,24 +42,12 @@ function flattenInlineCodeText(children: ReactNode): string | null {
     return parts.join("");
 }
 
-function createBlogMdxComponents({
-    enabledAdSlots,
-    totalParagraphs,
-}: {
-    enabledAdSlots: Set<BlogAdSlot>;
-    totalParagraphs: number;
-}): MDXComponents {
-    const midArticleParagraph = totalParagraphs >= 4 ? Math.ceil(totalParagraphs / 2) : null;
+function createBlogMdxComponents(): MDXComponents {
     const resolveHeadingId = createBlogHeadingIdTracker();
-    let paragraphCursor = 0;
 
     return {
         InlineCTA: () => <BlogCTA variant="inline" />,
         CTA: ({ variant }: { variant?: "inline" | "end" }) => <BlogCTA variant={variant ?? "end"} />,
-        AdSlot: ({ slot, position }: { slot?: string; position?: string }) => {
-            const resolvedSlot = isSupportedAdSlot(slot) ? slot : isSupportedAdSlot(position) ? position : "mid-article";
-            return <BlogAdSlotPlaceholder slot={resolvedSlot} />;
-        },
         h2: ({ children, id }) => {
             const headingText = flattenMarkdownText(children);
             return (
@@ -131,25 +70,7 @@ function createBlogMdxComponents({
                 </h3>
             );
         },
-        p: ({ children }) => {
-            paragraphCursor += 1;
-            const currentParagraph = paragraphCursor;
-            const shouldRenderFirstSlot =
-                enabledAdSlots.has("after-first-paragraph") && currentParagraph === 1;
-            const shouldRenderMidSlot =
-                enabledAdSlots.has("mid-article") &&
-                midArticleParagraph !== null &&
-                currentParagraph === midArticleParagraph &&
-                currentParagraph !== 1;
-
-            return (
-                <>
-                    <p className="mt-5 text-[1.02rem] leading-8 text-bright">{children}</p>
-                    {shouldRenderFirstSlot ? <BlogAdSlotPlaceholder slot="after-first-paragraph" /> : null}
-                    {shouldRenderMidSlot ? <BlogAdSlotPlaceholder slot="mid-article" /> : null}
-                </>
-            );
-        },
+        p: ({ children }) => <p className="mt-5 text-[1.02rem] leading-8 text-bright">{children}</p>,
         ul: ({ children }) => (
             <ul className="mt-5 list-disc space-y-3 pl-6 text-[1.02rem] leading-8 text-bright">
                 {children}
@@ -223,23 +144,12 @@ function createBlogMdxComponents({
     };
 }
 
-export function PostContent({
-    body,
-    content,
-    enabledAdSlots,
-}: {
-    body: BlogPost["body"];
-    content: string;
-    enabledAdSlots: BlogAdSlot[];
-}) {
-    const enabledSlots = new Set(enabledAdSlots);
-    const totalParagraphs = countParagraphBlocks(content);
+export function PostContent({ body }: { body: BlogPost["body"] }) {
     const MdxContent = body;
 
     return (
         <div className="mt-10">
-            <MdxContent components={createBlogMdxComponents({ enabledAdSlots: enabledSlots, totalParagraphs })} />
-            {enabledSlots.has("end-of-article") ? <BlogAdSlotPlaceholder slot="end-of-article" /> : null}
+            <MdxContent components={createBlogMdxComponents()} />
         </div>
     );
 }

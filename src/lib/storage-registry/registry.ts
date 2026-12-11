@@ -17,11 +17,11 @@ export type StorageLocation =
     | "cache"
     | "service-worker";
 
-export type LegalBasis = "user-content" | "functional" | "necessary" | "consent";
-export type StorageOwner = "enginecv" | "cloudflare" | "google";
+export type LegalBasis = "user-content" | "functional" | "necessary";
+export type StorageOwner = "enginecv" | "cloudflare";
 export type Retention = "until-deleted" | "one-year" | "session" | "short" | "removed-automatically";
-/** yes = page script can remove it; server-clear = only the clear-site-data response; browser-settings = neither. */
-export type Removability = "yes" | "server-clear" | "browser-settings";
+/** yes = page script can remove it; server-clear = only the clear-site-data response. */
+export type Removability = "yes" | "server-clear";
 
 export interface RegistryEntry {
     id: string;
@@ -71,7 +71,6 @@ export const STORAGE_REGISTRY = [
 
     // Settings and small choices.
     { ...active, id: "ls.preferences", location: "local-storage", name: "enginecv-preferences", legalBasis: "functional", owner: "enginecv", retention: "until-deleted", jsReadable: true, removable: "yes", timestampField: "updatedAt" },
-    { ...active, id: "ls.consent", location: "local-storage", name: "enginecv-consent", legalBasis: "necessary", owner: "enginecv", retention: "until-deleted", jsReadable: true, removable: "yes", timestampField: "decidedAt" },
     { ...active, id: "ls.readmeCredit", location: "local-storage", name: "enginecv-readme-credit", legalBasis: "functional", owner: "enginecv", retention: "until-deleted", jsReadable: true, removable: "yes" },
     { ...active, id: "ls.browserTools", location: "local-storage", name: "enginecv.browserTools", legalBasis: "functional", owner: "enginecv", retention: "until-deleted", jsReadable: true, removable: "yes" },
     { ...active, id: "ls.localeSuggestionDismissed", location: "local-storage", name: "enginecv-locale-suggestion-dismissed", legalBasis: "functional", owner: "enginecv", retention: "until-deleted", jsReadable: true, removable: "yes" },
@@ -82,7 +81,6 @@ export const STORAGE_REGISTRY = [
 
     // Third parties: EngineCV cannot read these.
     { ...active, id: "cookie.cloudflare", location: "cookie", name: "__cf_bm", legalBasis: "necessary", owner: "cloudflare", retention: "short", jsReadable: false, removable: "server-clear" },
-    { ...active, id: "cookie.google", location: "cookie", name: "Google ad cookies", legalBasis: "consent", owner: "google", retention: "one-year", jsReadable: false, removable: "browser-settings" },
 
     // Left by older versions, migrated into enginecv-preferences or purged.
     { ...legacy, id: "legacy.theme", location: "local-storage", name: "enginecv-theme" },
@@ -97,6 +95,7 @@ export const STORAGE_REGISTRY = [
     { ...legacy, id: "legacy.refPending", location: "cookie", name: "enginecv_ref_pending" },
     { ...legacy, id: "legacy.ga", location: "cookie", name: "_ga", pattern: /^_ga(_.+)?$/ },
     { ...legacy, id: "legacy.gid", location: "cookie", name: "_gid" },
+    { ...legacy, id: "legacy.consent", location: "local-storage", name: "enginecv-consent" },
 ] as const satisfies readonly RegistryEntry[];
 
 export type RegistryId = (typeof STORAGE_REGISTRY)[number]["id"];

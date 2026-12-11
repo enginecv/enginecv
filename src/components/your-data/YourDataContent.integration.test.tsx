@@ -9,7 +9,6 @@ const inventorySource = vi.hoisted(() => ({ overrides: {} as Record<string, unkn
 
 vi.mock("@/components/landing/Navbar", () => ({ Navbar: () => null }));
 vi.mock("@/components/landing/Footer", () => ({ Footer: () => null }));
-vi.mock("@/components/integrations/AdConsentManager", () => ({ AdConsentManager: () => null }));
 vi.mock("@/lib/storage-registry/inventory", async (importOriginal) => {
     const actual = await importOriginal<typeof import("@/lib/storage-registry/inventory")>();
     return {

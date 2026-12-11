@@ -30,8 +30,6 @@ function post(overrides: Partial<BlogPostMeta>): BlogPostMeta {
         slug: "common-resume-mistakes",
         date: "2026-05-03",
         tags: ["resume mistakes"],
-        sponsored: false,
-        adSlots: [],
         authorId: "safet-imamovic",
         author: getBlogAuthor("safet-imamovic")!,
         toc: [],

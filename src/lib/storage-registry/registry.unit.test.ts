@@ -29,6 +29,6 @@ describe("storage registry", () => {
     });
 
     it("lists third-party cookies as invisible", () => {
-        expect(invisibleEntries().map((entry) => entry.id)).toEqual(["cookie.cloudflare", "cookie.google"]);
+        expect(invisibleEntries().map((entry) => entry.id)).toEqual(["cookie.cloudflare"]);
     });
 });

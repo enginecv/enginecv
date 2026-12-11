@@ -1,12 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ClientPreferencesBootstrap } from "@/components/ClientPreferencesBootstrap";
-import { AdConsentPrompt } from "@/components/integrations/AdConsentPrompt";
 import { AcquisitionSource } from "@/components/integrations/AcquisitionSource";
 import { LegacyTrackingPurge } from "@/components/integrations/LegacyTrackingPurge";
 import { WipeListener } from "@/components/your-data/WipeListener";
 import { AgentNotices } from "@/components/workspace/AgentNotices";
-import { SiteScripts } from "@/components/integrations/SiteScripts";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { RouteLocaleProvider } from "@/lib/i18n/route-locale";
@@ -14,7 +12,6 @@ import { RememberRouteLocale } from "@/components/landing/RememberRouteLocale";
 import { DocumentLanguage } from "@/components/app-shell/DocumentLanguage";
 import type { Locale } from "@/lib/i18n/locales";
 import { DICTIONARY_GATES } from "@/components/app-shell/dictionary-gates";
-import { adsConfig, isAdsConfigured } from "@/lib/ads";
 import { SHARE_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "@/app/globals.css";
 
@@ -51,8 +48,6 @@ export const rootMetadata: Metadata = {
     shortcut: [{ url: "/favicon.ico" }],
     apple: [{ url: "/apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
   },
-  // AdSense ownership verification, published only while ads are switched on.
-  ...(isAdsConfigured() ? { other: { "google-adsense-account": adsConfig.client } } : {}),
 };
 
 export const rootViewport: Viewport = {
@@ -92,7 +87,6 @@ export async function RootDocument({
       <TooltipProvider delayDuration={300}>
         {children}
       </TooltipProvider>
-      <AdConsentPrompt />
     </>
   );
 
@@ -102,7 +96,6 @@ export async function RootDocument({
       {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <SiteScripts />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}

@@ -32,9 +32,6 @@ function fakeBrowser(options: { deleteOutcome?: DeleteOutcome; online?: boolean;
         announce: (type) => {
             calls.push(type);
         },
-        withdrawConsent: () => {
-            calls.push("withdraw");
-        },
         deleteDatabase: async (name) => {
             calls.push(`delete:${name}`);
             const outcome = name === ENGINECV_DATABASE ? options.deleteOutcome ?? "deleted" : "deleted";
@@ -67,7 +64,7 @@ describe("wipeAllData", () => {
     it("stops saving and tells other tabs before deleting anything", async () => {
         const browser = fakeBrowser();
         await wipeAllData({ adapters: browser.adapters });
-        expect(browser.calls.slice(0, 3)).toEqual(["suspend", "wipe-start", "withdraw"]);
+        expect(browser.calls.slice(0, 2)).toEqual(["suspend", "wipe-start"]);
         expect(browser.calls.at(-1)).toBe("wipe-done");
         expect(browser.calls).toContain(`delete:${ENGINECV_DATABASE}`);
         expect(browser.calls).toContain("delete:SomeOtherDb");
@@ -97,9 +94,10 @@ describe("wipeAllData", () => {
         expect(result).toMatchObject({ status: "complete", serverClear: "failed" });
     });
 
-    it("always names Google cookies as something only the browser can remove", async () => {
-        const result = await wipeAllData({ adapters: fakeBrowser().adapters });
-        expect(result.mayRemain.map((entry) => entry.id)).toEqual(["cookie.google"]);
+    it("names the cookies page script cannot see only when the server could not clear them", async () => {
+        expect((await wipeAllData({ adapters: fakeBrowser().adapters })).mayRemain).toEqual([]);
+        const offline = await wipeAllData({ adapters: fakeBrowser({ online: false }).adapters });
+        expect(offline.mayRemain.map((entry) => entry.id)).toEqual(["cookie.cloudflare"]);
     });
 
     it("removes a value written while the wipe was running", async () => {
@@ -129,14 +127,14 @@ describe("wipeAllData", () => {
     it("handles storage it cannot clear as a partial result", async () => {
         const browser = fakeBrowser();
         const stuck = new MemoryStorage();
-        stuck.setItem("enginecv-consent", "{}");
+        stuck.setItem("enginecv-preferences", "{}");
         stuck.clear = () => {
             throw new Error("denied");
         };
         browser.adapters.localStorage = stuck;
         const result = await wipeAllData({ adapters: browser.adapters });
         expect(result.status).toBe("partial");
-        expect(result.remaining).toContainEqual({ location: "local-storage", name: "enginecv-consent", reason: "error" });
+        expect(result.remaining).toContainEqual({ location: "local-storage", name: "enginecv-preferences", reason: "error" });
     });
 });
 

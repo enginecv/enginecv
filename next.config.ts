@@ -17,7 +17,7 @@ const localIpv4Hosts = Object.values(os.networkInterfaces())
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
-  // Lets a second dev server (e.g. the ads-enabled e2e project) run alongside the main one.
+  // Lets a second dev server run alongside the main one, each with its own build folder.
   distDir: process.env.NEXT_DIST_DIR || ".next",
   allowedDevOrigins: ["localhost", "127.0.0.1", ...localIpv4Hosts],
   // The in-app changelog page was dropped; send old links to the repository.
