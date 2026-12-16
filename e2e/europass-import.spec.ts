@@ -52,7 +52,7 @@ test("explains a PDF that lost its Europass data and the window stays usable", a
         buffer: Buffer.from(europassPdf(null)),
     });
 
-    await expect(page.getByTestId("import-hub-error")).toContainText("No Europass CV data");
+    await expect(page.getByTestId("import-hub-error")).toContainText("no EngineCV or Europass data");
     await expect(page.getByTestId("import-hub-batch")).toHaveCount(0);
 
     // A good file can still be added after the failed one.

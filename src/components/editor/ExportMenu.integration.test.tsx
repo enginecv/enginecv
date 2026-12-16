@@ -144,7 +144,7 @@ describe("ExportDialog new formats", () => {
 
     it("opens on the default format when the remembered one no longer exists", () => {
         useClientPreferencesStore.setState({
-            preferences: { ...useClientPreferencesStore.getState().preferences, export: { format: "png" as never, pdfIncludeSidecar: false, docxIncludePhoto: false } },
+            preferences: { ...useClientPreferencesStore.getState().preferences, export: { format: "png" as never, pdfEditable: true, pdfIncludeSidecar: false, docxIncludePhoto: false } },
             hydrated: true,
         });
         renderDialog();

@@ -58,7 +58,8 @@ describe("readSourceFile", () => {
 
     it("names the reader's failure class for a bad LinkedIn or Europass file", async () => {
         await expect(readSourceFile(new File(["a,b"], "Unknown.csv"))).rejects.toMatchObject({ code: "linkedin-failure" });
-        await expect(readSourceFile(new File([new Uint8Array(europassPdf(null))], "cv.pdf"))).rejects.toMatchObject({ code: "europass-failure" });
+        await expect(readSourceFile(new File([new Uint8Array(europassPdf(null))], "cv.pdf"))).rejects.toMatchObject({ code: "pdf-without-data" });
+        await expect(readSourceFile(new File(["not xml"], "cv.xml"))).rejects.toMatchObject({ code: "europass-failure" });
     });
 
     it("reports a JSON file that is no CV as a read error", async () => {

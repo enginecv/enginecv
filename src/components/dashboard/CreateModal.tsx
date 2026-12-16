@@ -71,7 +71,7 @@ export function CreateModal({
                 <input
                     ref={jsonInputRef}
                     type="file"
-                    accept=".json,application/json"
+                    accept=".pdf,.json,application/json"
                     data-testid="create-resume-import-json-input"
                     className="hidden"
                     onChange={(e) => {

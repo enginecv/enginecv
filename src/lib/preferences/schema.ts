@@ -70,9 +70,10 @@ export const clientPreferencesSchema = z.object({
         // Unknown ids (a format removed or renamed later) fall back instead of
         // invalidating every other stored preference.
         format: resumeExportFormatSchema.catch("pdf"),
+        pdfEditable: z.boolean().default(true),
         pdfIncludeSidecar: z.boolean().default(false),
         docxIncludePhoto: z.boolean().default(false),
-    }).default({ format: "pdf", pdfIncludeSidecar: false, docxIncludePhoto: false }),
+    }).default({ format: "pdf", pdfEditable: true, pdfIncludeSidecar: false, docxIncludePhoto: false }),
     support: z.object({
         successfulExportCount: z.number().int().min(0).catch(0).default(0),
         exportPromptDismissed: z.boolean().default(false),

@@ -75,7 +75,7 @@ import {
     toggleContentEntryHidden,
     toggleContentSectionHidden,
 } from "@/lib/content-operations";
-import { ArrowLeft, Loader2, Bug, Eye, EyeOff, FileText, FileJson, SlidersHorizontal, Menu, X, History, Copy, BookmarkPlus, Save, RefreshCw, Download, Upload, Languages, Keyboard, Search, Sun, Moon, Monitor, Maximize2, Columns3, PanelLeftClose, PanelLeftOpen, Plus, FolderOpen, LayoutTemplate, Clock3, ListTree, FilePlus2, CopyPlus, Paintbrush, Trash2, BringToFront, SendToBack, Pin, Undo2, Redo2, RotateCcw, ZoomIn, ZoomOut, Type, ShieldCheck, Radiation, Mail, MessageSquare, Star } from "lucide-react";
+import { ArrowLeft, Loader2, Bug, Eye, EyeOff, FileText, FileJson, FilePen, SlidersHorizontal, Menu, X, History, Copy, BookmarkPlus, Save, RefreshCw, Download, Upload, Languages, Keyboard, Search, Sun, Moon, Monitor, Maximize2, Columns3, PanelLeftClose, PanelLeftOpen, Plus, FolderOpen, LayoutTemplate, Clock3, ListTree, FilePlus2, CopyPlus, Paintbrush, Trash2, BringToFront, SendToBack, Pin, Undo2, Redo2, RotateCcw, ZoomIn, ZoomOut, Type, ShieldCheck, Radiation, Mail, MessageSquare, Star } from "lucide-react";
 import { Group, Panel, Separator, type GroupImperativeHandle } from "react-resizable-panels";
 import Link from "next/link";
 import { localeLabels, useTranslation, type Locale } from "@/lib/i18n";
@@ -518,6 +518,7 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
                 resume: useResumeStore.getState().resume,
                 paperSize: useResumeStore.getState().paperSize,
                 format,
+                pdfEditable: useClientPreferencesStore.getState().preferences.export.pdfEditable,
                 messages: {
                     printDialogUnavailable: t("export.printDialogUnavailable"),
                     encryptionKeyRequired: t("export.encryptionKeyRequired"),
@@ -1383,6 +1384,19 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
                     closeOnRun: false,
                     run: () => updateClientPreferenceSection("export", { format: format.id }),
                 })),
+            },
+            {
+                id: "preferences-pdf-editable",
+                group: t("palette.group.preferenceExport"),
+                label: t("export.pdfEditable"),
+                icon: FilePen,
+                checked: clientPreferences.export.pdfEditable,
+                status: t(clientPreferences.export.pdfEditable ? "palette.optionOn" : "palette.optionOff"),
+                keywords: ["pdf", "editable", "import", "export"],
+                closeOnRun: false,
+                run: () => updateClientPreferenceSection("export", {
+                    pdfEditable: !clientPreferences.export.pdfEditable,
+                }),
             },
             {
                 id: "preferences-pdf-sidecar",
