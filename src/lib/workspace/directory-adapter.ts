@@ -173,6 +173,11 @@ export function isWorkspaceSupported(): boolean {
     return typeof window !== "undefined" && typeof window.showDirectoryPicker === "function";
 }
 
+/** Brave is Chromium but turns the folder picker off by default; its own flag turns it on. */
+export function isBraveBrowser(): boolean {
+    return typeof navigator !== "undefined" && "brave" in navigator;
+}
+
 /** Returns null when the person closes the dialog. */
 export async function pickWorkspaceFolder(): Promise<FileSystemDirectoryHandle | null> {
     if (!isWorkspaceSupported()) throw new FileAccessError("unknown", "unsupported");

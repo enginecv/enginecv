@@ -26,7 +26,7 @@ A file does not say who wrote it, so EngineCV names an agent only when the agent
 
 ## Browser support
 
-Connecting a folder needs the File System Access API: Chrome, Edge and other Chromium browsers on desktop. In other browsers use *Copy for your AI* or export, let the agent edit the exported file, then import it again.
+Connecting a folder needs the File System Access API: Chrome, Edge and other Chromium browsers on desktop. Brave blocks it by default; enable `brave://flags/#file-system-access-api` and relaunch. In other browsers use *Copy for your AI* or export, let the agent edit the exported file, then import it again.
 
 ## Limits
 

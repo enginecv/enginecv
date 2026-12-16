@@ -31,7 +31,7 @@ export default function HowItWorksPage() {
 
             <LegalSection title="Set it up">
                 <ol className="list-decimal space-y-2 pl-6">
-                    <li>Use Chrome, Edge or another Chromium browser on a computer. Other browsers cannot open a folder yet.</li>
+                    <li>Use Chrome, Edge or another Chromium browser on a computer. Brave needs a setting changed first (see <strong>Honest limits</strong> below). Other browsers cannot open a folder yet.</li>
                     <li>On the <Link href="/dashboard" className="underline">dashboard</Link>, open <strong>Workspace folder</strong> and choose a folder. A new, empty one works best.</li>
                     <li>Read the short warning: the files hold your contact details, so only use agents you trust. You can leave contact details out of the files with one switch.</li>
                     <li>Look over the list of what will be written. Nothing is written until you press <strong>Apply</strong>, and Cancel at any step writes nothing.</li>
@@ -118,7 +118,8 @@ export default function HowItWorksPage() {
 
             <LegalSection title="Honest limits">
                 <ul className="list-disc space-y-2 pl-6">
-                    <li>It needs a Chromium browser on a computer (Chrome, Edge, Brave, Opera). Firefox and Safari cannot open folders yet.</li>
+                    <li>It needs a Chromium browser on a computer (Chrome, Edge, Opera). Firefox and Safari cannot open folders yet.</li>
+                    <li>Brave blocks folder access by default. To turn it on, open <code className="[overflow-wrap:anywhere]">brave://flags/#file-system-access-api</code>, choose <strong>Enabled</strong> and relaunch Brave. Every site you visit can then ask to open a folder.</li>
                     <li>EngineCV has to be open in a browser tab for changes and export requests to be handled. A request that waits more than ten minutes is answered as expired instead of running late.</li>
                     <li>Changes show up within a few seconds, not instantly. When you come back to the tab, it catches up straight away.</li>
                     <li>After a restart your browser asks for permission to open the folder again. One click restores it.</li>
