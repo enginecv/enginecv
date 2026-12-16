@@ -9,9 +9,10 @@ import { Dialog } from "@/components/ui/dialog";
 import { useTranslation } from "@/lib/i18n";
 import { analyzeFolderHandle, applyHeldChange, chooseDuplicate, connectFolder, disconnectWorkspace, ignoreFile, keepAppVersion, recreateDocumentFile, relinkDocumentTo, resumePermission, setBackupSubmissions, setHideContact as applyHideContact, setIncludeJobs, setNotifications, setPaused, showFolderLocation, useWorkspaceStore } from "@/lib/workspace/controller";
 import { isBrowserToolsEnabled, isBrowserToolsSupported, setBrowserToolsEnabled } from "@/lib/workspace/browser-tools";
-import { pickWorkspaceFolder } from "@/lib/workspace/directory-adapter";
+import { isBraveBrowser, pickWorkspaceFolder } from "@/lib/workspace/directory-adapter";
 import type { PlanItem } from "@/lib/workspace/first-sync";
 import type { SetupAnalysis } from "@/lib/workspace/setup";
+import { BraveFolderHelp } from "./BraveFolderHelp";
 import { ConflictsDialog } from "./ConflictsDialog";
 import { DocStateChip } from "./DocStateChip";
 import { FirstSyncDialog } from "./FirstSyncDialog";
@@ -113,7 +114,9 @@ export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () 
                 <div className="mt-4 space-y-3" data-testid={`workspace-phase-${state.phase}`}>
                     {state.phase === "loading" && <Loader2 className="h-5 w-5 animate-spin text-faint" aria-label={t("dashboard.saving")} />}
 
-                    {state.phase === "unsupported" && <p className="rounded-xl border border-edge bg-surface-1 p-3 text-sm text-mid" data-testid="workspace-unsupported">{t("workspace.panel.unsupported")}</p>}
+                    {state.phase === "unsupported" && (isBraveBrowser()
+                        ? <BraveFolderHelp />
+                        : <p className="rounded-xl border border-edge bg-surface-1 p-3 text-sm text-mid" data-testid="workspace-unsupported">{t("workspace.panel.unsupported")}</p>)}
 
                     {(state.phase === "none" || state.phase === "connecting") && (
                         <button type="button" disabled={busy || state.phase === "connecting"} onClick={() => setStep({ kind: "warning" })} data-testid="workspace-choose" className={primary}>

@@ -366,8 +366,6 @@ export function ExportDialog({ open, onClose, resume, paperSize, onNeedPreview }
                 </div>
             )}
 
-            {!mobilePdfUnsupported && <PrintPathTip />}
-
             {renderToggleRow(
                 pdfIncludeSidecar,
                 () => setPdfIncludeSidecar(!pdfIncludeSidecar),
@@ -385,6 +383,8 @@ export function ExportDialog({ open, onClose, resume, paperSize, onNeedPreview }
                     )}
                 </div>
             )}
+
+            {!mobilePdfUnsupported && <div className="mt-3"><PrintPathTip /></div>}
         </>
     );
 

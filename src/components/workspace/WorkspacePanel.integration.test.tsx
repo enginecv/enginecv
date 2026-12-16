@@ -54,6 +54,23 @@ describe("WorkspacePanel", () => {
         expect(screen.queryByTestId("workspace-choose")).toBeNull();
     });
 
+    it("tells Brave users which setting blocks folder access", async () => {
+        supported = false;
+        Object.defineProperty(navigator, "brave", { value: {}, configurable: true });
+        try {
+            await mount();
+            expect(await screen.findByTestId("workspace-unsupported")).toHaveTextContent("brave://flags/#file-system-access-api");
+            const writeText = vi.fn(async () => undefined);
+            vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { clipboard: { writeText } }));
+            fireEvent.click(screen.getByTestId("brave-flag-copy"));
+            await waitFor(() => expect(screen.getByTestId("brave-flag-copy")).toHaveTextContent("Copied"));
+            expect(writeText).toHaveBeenCalledWith("brave://flags/#file-system-access-api");
+        } finally {
+            vi.unstubAllGlobals();
+            delete (navigator as { brave?: unknown }).brave;
+        }
+    });
+
     it("walks through the warning, the review and the setup", async () => {
         await mount();
         fireEvent.click(await screen.findByTestId("workspace-choose"));
