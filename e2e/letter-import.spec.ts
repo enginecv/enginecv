@@ -76,6 +76,33 @@ test("a letter saved as JSON and dropped among the CVs opens the letter import",
     expect(page.url()).not.toBe(firstUrl);
 });
 
+test("files open the right import, whichever tab or window they land in", async ({ page, browser }) => {
+    const letter = await makePdf(browser, `<p>Dear Ms Novak,</p><p>${LONG}</p><p>Kind regards,</p>`);
+    const letterFile = { name: "letter.pdf", mimeType: "application/pdf", buffer: letter };
+
+    // A letter PDF chosen among the CVs.
+    await page.goto("/dashboard?tab=resumes");
+    await page.getByTestId("dashboard-import-resume-input").setInputFiles(letterFile);
+    await expect(page.getByTestId("letter-import-summary")).toContainText("Dear Ms Novak,");
+    await expect(page.getByTestId("import-hub-dialog")).toBeHidden();
+
+    // The same letter added inside the Import data window.
+    await page.goto("/dashboard?start=linkedin");
+    await page.getByTestId("import-hub-file-input").setInputFiles(letterFile);
+    await expect(page.getByTestId("letter-import-summary")).toContainText("Dear Ms Novak,");
+    await expect(page.getByTestId("import-hub-dialog")).toBeHidden();
+
+    // A CV dropped among the letters.
+    await openLetters(page);
+    await dropFile(page, "cv.json", JSON.stringify({ basics: { name: "Amina Hodzic" }, experience: [], settings: {} }));
+    await expect(page.getByTestId("import-hub-dialog")).toBeVisible();
+
+    // A PDF that is neither says so instead of guessing.
+    await page.goto("/dashboard?tab=resumes");
+    await page.getByTestId("dashboard-import-resume-input").setInputFiles({ ...letterFile, name: "other.pdf", buffer: await makePdf(browser, "<p>Shopping list</p><p>Milk</p>") });
+    await expect(page.getByTestId("import-hub-error")).toContainText("import it on the “Cover Letters” tab");
+});
+
 for (const layout of ["standard", "din5008"] as const) {
     test(`the app's own letter PDF (${layout}) reads back with its parts in place`, async ({ page, context }) => {
         await context.addInitScript(() => {

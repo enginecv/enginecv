@@ -4,7 +4,7 @@ import { importResumeFromJsonText } from "@/lib/export";
 import { createId } from "@/lib/id";
 import { addLoss, emptyReport, type ConversionReport } from "@/lib/json-resume/report";
 import { jsonResumeToResume } from "@/lib/json-resume/to-resume";
-import { isLetterJson } from "@/lib/letters/read-letter-file";
+import { isLetterFile } from "@/lib/letters/read-letter-file";
 import type { Resume } from "@/lib/schema";
 import { parseLinkedinArchive } from "./linkedin/archive";
 import { LinkedinImportError } from "./linkedin/errors";
@@ -80,8 +80,6 @@ async function readJson(file: File, text: string, sourceId: SourceId, helpers: R
         return [batch(sourceId, file.name, converted.resume, converted.report)];
     }
 
-    if (isLetterJson(text)) throw new SourceReadError("letter-file");
-
     const result = await importResumeFromJsonText(text, helpers.requestDecryptionKey);
     // null: the person cancelled the key prompt.
     if (!result) return [];
@@ -108,6 +106,7 @@ function isPdfFile(file: File): boolean {
  * An empty list means the person cancelled (an encrypted file's key prompt).
  */
 export async function readSourceFile(file: File, helpers: ReadSourceHelpers = {}): Promise<StagedBatch[]> {
+    if (await isLetterFile(file)) throw new SourceReadError("letter-file");
     const sourceId = await detectFileSource(file);
     if (!sourceId) throw new SourceReadError("unsupported");
 

@@ -29,8 +29,6 @@ import { DashboardCard, LastUpdatedTooltipContent } from "@/components/dashboard
 import { DashboardTemplateCard } from "@/components/dashboard/DashboardTemplateCard";
 import { FileDropOverlay, useFileDrop } from "@/components/dashboard/file-drop";
 import { LettersTab } from "@/components/dashboard/LettersTab";
-import { readFileText } from "@/lib/import/read-file";
-import { isLetterJson } from "@/lib/letters/read-letter-file";
 import { NavSearch } from "@/components/dashboard/NavSearch";
 import { OPEN_WORKSPACE_ACTIVITY_EVENT } from "@/components/workspace/DocStateChip";
 import { DeleteDocumentDialog } from "@/components/workspace/DeleteDocumentDialog";
@@ -1112,29 +1110,35 @@ function Dashboard() {
         window.history.replaceState(window.history.state, "", next);
     };
 
-    // Any file (dropped, chosen, or from the toolbar) goes to the Import data window; a letter goes to its own tab.
-    const handleImportJson = async (file: File) => {
+    // Any file (dropped, chosen, or from the toolbar) goes to the Import data window, which hands a letter on.
+    const handleImportJson = (file: File) => {
         setShowCreateModal(false);
         setImportError(null);
         setImportErrorDetails(null);
         setImportWarning(null);
-        if (/\.json$/i.test(file.name) && await readFileText(file).then(isLetterJson, () => false)) {
-            setLetterFile(file);
-            setActiveDashboardTab("letters");
-            return;
-        }
         setHub({ files: [file] });
     };
 
     const fileDragActive = useFileDrop(activeDashboardTab === "resumes", (file) => {
-        if (!/\.(json|zip|csv|pdf|xml)$/i.test(file.name) && file.type !== "application/json") {
+        if (!/\.(json|zip|csv|pdf|xml|docx|txt|md)$/i.test(file.name) && file.type !== "application/json") {
             setImportWarning(null);
             setImportErrorDetails(null);
             setImportError(t("authoring.drop.unsupported"));
             return;
         }
-        void handleImportJson(file);
+        handleImportJson(file);
     });
+
+    const handleLetterFile = (file: File) => {
+        setHub(null);
+        setLetterFile(file);
+        setActiveDashboardTab("letters");
+    };
+
+    const handleCvFile = (file: File) => {
+        setActiveDashboardTab("resumes");
+        handleImportJson(file);
+    };
 
     const showLettersFor = (cvId: string) => {
         setLetterCvFilter(cvId);
@@ -1288,7 +1292,7 @@ function Dashboard() {
                                                 <span className="hidden xl:inline">{t("dashboard.import")}</span>
                                                 <input
                                                     type="file"
-                                                    accept=".json,.zip,.csv,.pdf,.xml,application/json"
+                                                    accept=".json,.zip,.csv,.pdf,.xml,.docx,.txt,.md,application/json"
                                                     className="hidden"
                                                     data-testid="dashboard-import-resume-input"
                                                     onChange={(e) => {
@@ -1445,6 +1449,7 @@ function Dashboard() {
                                 onDensityChange={setGridDensity}
                                 cvFilter={letterCvFilter}
                                 onClearCvFilter={() => setLetterCvFilter(null)}
+                                onCvFile={handleCvFile}
                                 importFile={letterFile}
                                 onImportFileTaken={() => setLetterFile(null)}
                                 navLead={<SidebarTrigger className="h-10 w-10 shrink-0 md:hidden" />}
@@ -1740,6 +1745,7 @@ function Dashboard() {
                     target="new"
                     initialFiles={hub.files}
                     initialSource={hub.source}
+                    onLetterFile={handleLetterFile}
                     onCreateNew={saveHubResume}
                     onImportDataExport={saveDataExportResumes}
                     onOpenCreated={(id) => router.push(`/editor/${id}`)}

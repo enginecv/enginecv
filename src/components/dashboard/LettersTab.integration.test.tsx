@@ -22,7 +22,7 @@ describe("LettersTab", () => {
 
     it("with no CV, offers to create one and still lets the person write a standalone letter", async () => {
         const onCreateCv = vi.fn();
-        render(<LettersTab onCreateCv={onCreateCv} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={onCreateCv} />);
         expect(await screen.findByTestId("letters-empty")).toBeInTheDocument();
         fireEvent.click(screen.getByTestId("letters-create-cv"));
         expect(onCreateCv).toHaveBeenCalledTimes(1);
@@ -36,7 +36,7 @@ describe("LettersTab", () => {
 
     it("offers to start without a CV in the picker", async () => {
         await db.resumes.put(makeCv({ id: "cv-a", title: "Design CV" }));
-        render(<LettersTab onCreateCv={vi.fn()} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={vi.fn()} />);
         fireEvent.click(await screen.findByTestId("letter-new"));
         const dialog = await screen.findByTestId("letters-cv-picker");
         fireEvent.click(within(dialog).getByText("Start without a CV"));
@@ -50,7 +50,7 @@ describe("LettersTab", () => {
             makeLetter({ id: "s1", cvId: null, standalone: true, company: "Solo Co" }),
             makeLetter({ id: "o1", cvId: "gone", company: "Orphan Co" }),
         ]);
-        render(<LettersTab onCreateCv={vi.fn()} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={vi.fn()} />);
         const standalone = await screen.findByTestId("letters-group-standalone");
         expect(within(standalone).getAllByText(/Solo Co/).length).toBeGreaterThan(0);
         expect(within(standalone).queryByTestId("letter-needs-cv")).toBeNull();
@@ -59,7 +59,7 @@ describe("LettersTab", () => {
 
     it("imports a letter for the chosen CV, showing what was read and what is left out", async () => {
         await db.resumes.bulkPut([makeCv({ id: "cv-a", title: "Design CV" }), makeCv({ id: "cv-b", title: "German CV", language: "de-AT" })]);
-        render(<LettersTab onCreateCv={vi.fn()} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={vi.fn()} />);
         const file = new File(["Acme GmbH\n\nBewerbung als Designerin\n\nSehr geehrte Frau Kaya,\n\nMein Text.\n\nMit freundlichen Grüßen\n\nAmina"], "Acme.txt");
         fireEvent.change(await screen.findByTestId("letters-import-input"), { target: { files: [file] } });
 
@@ -78,7 +78,7 @@ describe("LettersTab", () => {
 
     it("imports a sent letter's JSON, dropped on the page, as a new draft of its own", async () => {
         const original = makeLetter({ id: "old", cvId: "elsewhere", senderOverrides: { phone: "123" } });
-        render(<LettersTab onCreateCv={vi.fn()} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={vi.fn()} />);
         await screen.findByTestId("letters-empty");
         const file = new File([JSON.stringify({ ...toLetterFile(original, { hideContact: false }), status: "sent" })], "letter.json");
         const transfer = { dataTransfer: { types: ["Files"], files: [file] } };
@@ -93,8 +93,17 @@ describe("LettersTab", () => {
         expect(letter.id).not.toBe("old");
     });
 
+    it("hands a CV to the CV import", async () => {
+        const onCvFile = vi.fn();
+        render(<LettersTab onCvFile={onCvFile} onCreateCv={vi.fn()} />);
+        const cv = new File([JSON.stringify(makeCv())], "cv.json");
+        fireEvent.change(await screen.findByTestId("letters-import-input"), { target: { files: [cv] } });
+        await waitFor(() => expect(onCvFile).toHaveBeenCalledWith(cv));
+        expect(screen.queryByTestId("letters-error")).toBeNull();
+    });
+
     it("says why a file cannot be imported and saves nothing", async () => {
-        render(<LettersTab onCreateCv={vi.fn()} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={vi.fn()} />);
         fireEvent.change(await screen.findByTestId("letters-import-input"), { target: { files: [new File(["x"], "letter.odt")] } });
         expect(await screen.findByTestId("letters-error")).toHaveTextContent(/letter\.odt: This file type can't be imported/);
         expect(await db.coverLetters.count()).toBe(0);
@@ -102,7 +111,7 @@ describe("LettersTab", () => {
 
     it("shows an empty state when there are CVs but no letters", async () => {
         await db.resumes.put(makeCv());
-        render(<LettersTab onCreateCv={vi.fn()} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={vi.fn()} />);
         expect(await screen.findByTestId("letters-empty")).toBeInTheDocument();
         expect(screen.getByTestId("letter-new")).toBeInTheDocument();
     });
@@ -110,7 +119,7 @@ describe("LettersTab", () => {
     it("creates a letter for the only CV and opens it", async () => {
         const cv = makeCv();
         await db.resumes.put(cv);
-        render(<LettersTab onCreateCv={vi.fn()} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={vi.fn()} />);
         fireEvent.click(await screen.findByTestId("letter-new"));
         fireEvent.click(within(await screen.findByTestId("letters-cv-picker")).getByTestId("letters-cv-create")); // the first CV is preselected
 
@@ -122,7 +131,7 @@ describe("LettersTab", () => {
 
     it("asks which CV when there are several, and links the letter to the one chosen", async () => {
         await db.resumes.bulkPut([makeCv({ id: "cv-a", title: "Design CV" }), makeCv({ id: "cv-b", title: "Research CV" })]);
-        render(<LettersTab onCreateCv={vi.fn()} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={vi.fn()} />);
         fireEvent.click(await screen.findByTestId("letter-new"));
 
         const dialog = await screen.findByTestId("letters-cv-picker");
@@ -139,7 +148,7 @@ describe("LettersTab", () => {
             makeLetter({ id: "l1", company: "Acme", role: "Designer", updatedAt: 5 }),
             makeLetter({ id: "l2", title: "Globex note", status: "snapshot", cvId: null, frozen: { at: 1, sender: { name: "A", headline: "", email: "", phone: "", address: "", website: "", signatureName: "A" }, design: {} as never, tokens: {}, photo: "", cvTitle: "" } as never, updatedAt: 9 }),
         ]);
-        render(<LettersTab onCreateCv={vi.fn()} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={vi.fn()} />);
 
         const cards = await screen.findAllByTestId("letter-card");
         expect(cards).toHaveLength(2);
@@ -156,7 +165,7 @@ describe("LettersTab", () => {
         await db.resumes.bulkPut([makeCv({ id: "cv-a", title: "Design CV" }), makeCv({ id: "cv-b", title: "Research CV" })]);
         const spy = vi.spyOn(db.coverLetters, "put").mockRejectedValueOnce(new Error("storage is full"));
         const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
-        render(<LettersTab onCreateCv={vi.fn()} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={vi.fn()} />);
         fireEvent.click(await screen.findByTestId("letter-new"));
         fireEvent.click(within(await screen.findByTestId("letters-cv-picker")).getByTestId("letters-cv-create"));
 
@@ -176,7 +185,7 @@ describe("LettersTab", () => {
         const cv = JSON.parse(JSON.stringify(makeCv({ id: "odd", name: "Master Person" })));
         cv.basics.email = "not-an-email";
         await db.resumes.put(cv);
-        render(<LettersTab onCreateCv={vi.fn()} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={vi.fn()} />);
         fireEvent.click(await screen.findByTestId("letter-new"));
         fireEvent.click(within(await screen.findByTestId("letters-cv-picker")).getByTestId("letters-cv-create"));
         await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
@@ -184,7 +193,7 @@ describe("LettersTab", () => {
     });
 
     it("shows a loading state before the data arrives", () => {
-        render(<LettersTab onCreateCv={vi.fn()} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={vi.fn()} />);
         expect(screen.getByTestId("letters-loading")).toBeInTheDocument();
     });
 });

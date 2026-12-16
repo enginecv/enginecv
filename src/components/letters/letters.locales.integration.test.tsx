@@ -50,7 +50,7 @@ describe.each(LOCALES)("cover letters in %s", (locale) => {
     it("shows the dashboard tab with its groups and actions with no raw keys", async () => {
         await db.resumes.put(makeCv({ id: "cv-a", title: "Design CV" }));
         await db.coverLetters.bulkPut([makeLetter({ id: "a", cvId: "cv-a" }), makeSentLetter({ id: "s", cvId: null })]);
-        render(<LettersTab onCreateCv={vi.fn()} onDensityChange={vi.fn()} />);
+        render(<LettersTab onCvFile={vi.fn()} onCreateCv={vi.fn()} onDensityChange={vi.fn()} />);
         await screen.findAllByTestId("letter-card");
         expect(document.body.textContent).not.toMatch(RAW_KEY);
     });
