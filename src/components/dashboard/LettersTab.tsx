@@ -1,9 +1,9 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { Link2, Loader2, Mail, Plus } from "lucide-react";
+import { Link2, Loader2, Mail, Plus, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
 import { CvChoiceGrid, type CvChoice } from "@/components/letters/CvChoiceGrid";
 import { RepointDialog } from "@/components/letters/RepointDialog";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
@@ -18,12 +18,14 @@ import { useTranslation } from "@/lib/i18n";
 import type { LetterDocument } from "@/lib/letters/schema";
 import type { Resume } from "@/lib/schema";
 import { pageOf } from "@/lib/letters/paging";
-import { createLetterRecord, createStandaloneLetterRecord, deleteLetter, duplicateLetter, listLetters, repointLetter, restoreLetter } from "@/lib/letters/store";
+import { LETTER_FILE_ACCEPT, LetterReadError, readLetterFile, type LetterFileRead, type LetterReadFailure } from "@/lib/letters/read-letter-file";
+import { createLetterRecord, createStandaloneLetterRecord, deleteLetter, duplicateLetter, importLetterRecord, listLetters, repointLetter, restoreLetter } from "@/lib/letters/store";
+import { FileDropOverlay, useFileDrop } from "./file-drop";
 import { LetterCard, letterDisplayTitle } from "./LetterCard";
 import { LiveResumeThumbnail } from "./LiveResumeThumbnail";
 import { DensityToggle, Pager } from "./ListControls";
 import { NavSearch } from "./NavSearch";
-import { DASHBOARD_CONTENT_CLASS, DASHBOARD_NAV_CLASS, DASHBOARD_TOOLBAR_CLASS, TOOLBAR_PRIMARY_CLASS } from "./layout";
+import { DASHBOARD_CONTENT_CLASS, DASHBOARD_NAV_CLASS, DASHBOARD_TOOLBAR_CLASS, TOOLBAR_BUTTON_CLASS, TOOLBAR_PRIMARY_CLASS } from "./layout";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
@@ -54,21 +56,83 @@ interface LetterGroup {
     letters: LetterDocument[];
 }
 
-function CvPickerDialog({ cvs, onPick, onClose, busy, error }: { cvs: CvOption[]; onPick: (cvId: string | null) => void; onClose: () => void; busy: boolean; error: boolean }) {
+/** A letter file that was read and waits for the person to choose its CV. */
+interface PendingImport extends LetterFileRead {
+    fileName: string;
+}
+
+const READ_ERROR_KEYS: Record<LetterReadFailure, string> = {
+    unsupported: "dashboard.letters.importError.unsupported",
+    "cv-file": "dashboard.letters.importError.cvFile",
+    "no-text": "dashboard.letters.importError.noText",
+    encrypted: "dashboard.letters.importError.encrypted",
+    "too-long": "dashboard.letters.importError.tooLong",
+    unreadable: "dashboard.letters.importError.unreadable",
+};
+
+/** What was found in the file, and the text that gets no place in the letter. */
+function ImportSummary({ content, leftOut }: LetterFileRead) {
     const { t } = useTranslation();
-    const [cvId, setCvId] = useState(cvs[0]?.id ?? NO_CV);
+    const rows = [
+        { label: t("letters.subject"), value: content.subject },
+        { label: t("letters.salutation"), value: content.salutation },
+        { label: t("dashboard.letters.importParagraphs"), value: String(content.paragraphs?.length ?? 0) },
+        { label: t("letters.closing"), value: content.closing },
+    ];
+    return (
+        <div className="mt-4 space-y-3 text-sm" data-testid="letter-import-summary">
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl border border-edge bg-surface-1 p-3">
+                {rows.map((row) => (
+                    <div key={row.label} className="contents">
+                        <dt className="text-faint">{row.label}</dt>
+                        <dd className={`min-w-0 break-words ${row.value ? "text-strong" : "text-faint"}`}>{row.value || t("dashboard.letters.importNotFound")}</dd>
+                    </div>
+                ))}
+            </dl>
+            {leftOut.length > 0 && (
+                <div className="rounded-xl border border-edge bg-surface-1 p-3" data-testid="letter-import-left-out">
+                    <p className="font-medium text-strong">{t("dashboard.letters.importLeftOut")}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-mid">{t("dashboard.letters.importLeftOutHint")}</p>
+                    <div tabIndex={0} role="region" aria-label={t("dashboard.letters.importLeftOut")} className="mt-2 max-h-28 space-y-2 overflow-y-auto whitespace-pre-line break-words text-xs text-mid focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                        {leftOut.map((block, index) => <p key={index}>{block}</p>)}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+/** Asks which CV a new letter follows; for an imported letter it also shows what was read. */
+function CvPickerDialog({ cvs, imported, onPick, onClose, busy, error }: { cvs: CvOption[]; imported?: PendingImport; onPick: (cvId: string | null) => void; onClose: () => void; busy: boolean; error: boolean }) {
+    const { t } = useTranslation();
+    const [cvId, setCvId] = useState(() => (cvs.find((cv) => cv.id === imported?.content.cv?.id) ?? cvs[0])?.id ?? NO_CV);
+    const title = imported ? t("dashboard.letters.importTitle", { name: imported.fileName }) : t("dashboard.letters.pickCv");
     const choices = useMemo<CvOption[]>(() => [...cvs, { id: NO_CV, label: t("dashboard.letters.pickNoCv"), detail: t("dashboard.letters.pickNoCvHint") }], [cvs, t]);
     return (
-        <Dialog onClose={onClose} aria-label={t("dashboard.letters.pickCv")} data-testid="letters-cv-picker" className="max-w-2xl p-6">
-            <h2 className="text-lg font-semibold text-strong">{t("dashboard.letters.pickCv")}</h2>
-            <p className="mt-2 text-sm text-mid">{t("dashboard.letters.pickCvHint")}</p>
-            <CvChoiceGrid choices={choices} value={cvId} onChange={setCvId} name="letters-cv" testIdPrefix="letters-cv" />
-            {error && <p role="alert" className="mt-3 text-sm text-danger" data-testid="letters-cv-picker-error">{t("dashboard.letters.createError")}</p>}
-            <div className="mt-5 flex justify-end gap-2">
+        <Dialog onClose={onClose} aria-label={title} data-testid="letters-cv-picker" className="flex max-h-[92vh] max-w-2xl flex-col">
+            <div className="min-h-0 overflow-y-auto p-6 pb-2">
+                <h2 className="break-words text-lg font-semibold text-strong">{title}</h2>
+                {imported && (
+                    <>
+                        <p className="mt-2 text-sm text-mid">{t("dashboard.letters.importHint")}</p>
+                        <ImportSummary content={imported.content} leftOut={imported.leftOut} />
+                    </>
+                )}
+                {/* An import with no CVs has nothing to choose: the letter stands on its own. */}
+                {(!imported || cvs.length > 0) && (
+                    <>
+                        {imported && <h3 className="mt-5 text-sm font-semibold text-strong">{t("dashboard.letters.pickCv")}</h3>}
+                        <p className="mt-2 text-sm text-mid">{t("dashboard.letters.pickCvHint")}</p>
+                        <CvChoiceGrid choices={choices} value={cvId} onChange={setCvId} name="letters-cv" testIdPrefix="letters-cv" />
+                    </>
+                )}
+                {error && <p role="alert" className="mt-3 text-sm text-danger" data-testid="letters-cv-picker-error">{t("dashboard.letters.createError")}</p>}
+            </div>
+            <div className="flex shrink-0 justify-end gap-2 p-6 pt-4">
                 <Button type="button" onClick={onClose} variant="secondary">{t("dashboard.cancel")}</Button>
                 <Button type="button" disabled={busy || !cvId} onClick={() => onPick(cvId === NO_CV ? null : cvId)} data-testid="letters-cv-create">
                     {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                    {t("dashboard.letters.create")}
+                    {t(imported ? "dashboard.letters.import" : "dashboard.letters.create")}
                 </Button>
             </div>
         </Dialog>
@@ -80,7 +144,7 @@ function CvPickerDialog({ cvs, onPick, onClose, busy, error }: { cvs: CvOption[]
  * The Cover Letters tab: letters grouped by the CV they follow, with search, density,
  * and per-letter actions. A letter needs a CV, so with none the person is sent to create one.
  */
-export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2 xl:grid-cols-3", density = "normal", onDensityChange, navLead, navTrail, cvFilter = null, onClearCvFilter }: {
+export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2 xl:grid-cols-3", density = "normal", onDensityChange, navLead, navTrail, cvFilter = null, onClearCvFilter, importFile = null, onImportFileTaken }: {
     onCreateCv: () => void;
     /** Tailwind grid-column classes for the card grid (shared with the other tabs). */
     gridClass?: string;
@@ -89,6 +153,9 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
     /** Limit the list to the letters of one CV (set from a CV card). */
     cvFilter?: string | null;
     onClearCvFilter?: () => void;
+    /** A letter file dropped on another tab, to import here. */
+    importFile?: File | null;
+    onImportFileTaken?: () => void;
     /** Left end of the toolbar (the sidebar trigger on narrow screens). */
     navLead?: ReactNode;
     /** Right end of the toolbar (theme and language controls). */
@@ -102,6 +169,7 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
         return rows.map((row) => ({ id: row.id as string, label: row.meta?.title?.trim() || row.basics?.name?.trim() || t("dashboard.untitled"), resume: row, detail: row.basics?.headline?.trim() || undefined }));
     }, [t]);
     const [picking, setPicking] = useState(false);
+    const [pendingImport, setPendingImport] = useState<PendingImport | null>(null);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [query, setQuery] = useState("");
@@ -174,12 +242,36 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
         }
     };
 
+    const readFile = async (file: File) => {
+        setBusy(true);
+        setError(null);
+        try {
+            setPendingImport({ ...(await readLetterFile(file)), fileName: file.name });
+        } catch (cause) {
+            setError(`${file.name}: ${t(READ_ERROR_KEYS[cause instanceof LetterReadError ? cause.code : "unreadable"])}`);
+        } finally {
+            setBusy(false);
+        }
+    };
+    const dialogOpen = picking || pendingImport !== null || dialog !== null || deleteTarget !== null;
+    const fileDragActive = useFileDrop(!dialogOpen, (file) => void readFile(file));
+
+    const takeImportFile = useEffectEvent((file: File) => {
+        onImportFileTaken?.();
+        void readFile(file);
+    });
+    useEffect(() => {
+        if (importFile) takeImportFile(importFile);
+    }, [importFile]);
+
     /** Creates a letter and opens it. Returns false (and says why) when it could not be created. */
     const create = async (cvId: string | null): Promise<boolean> => {
         setBusy(true);
         setError(null);
         try {
-            const letter = cvId ? await createLetterRecord(cvId) : await createStandaloneLetterRecord({ language: locale });
+            const letter = pendingImport
+                ? await importLetterRecord(pendingImport.content, cvId, locale)
+                : cvId ? await createLetterRecord(cvId) : await createStandaloneLetterRecord({ language: locale });
             router.push(`/letters/${letter.id}`);
             return true;
         } catch (cause) {
@@ -225,6 +317,25 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
                     {controls}
                     <div className="ml-auto flex items-center gap-2">
                         {cvs && (
+                            <label title={t("dashboard.letters.import")} className={`${TOOLBAR_BUTTON_CLASS} cursor-pointer focus-within:ring-2 focus-within:ring-accent ${busy ? "pointer-events-none opacity-50" : ""}`}>
+                                <Upload className="h-4 w-4" aria-hidden="true" />
+                                <span className="hidden xl:inline" aria-hidden="true">{t("dashboard.import")}</span>
+                                <input
+                                    type="file"
+                                    accept={LETTER_FILE_ACCEPT}
+                                    disabled={busy}
+                                    aria-label={t("dashboard.letters.import")}
+                                    className="sr-only"
+                                    data-testid="letters-import-input"
+                                    onChange={(event) => {
+                                        const file = event.target.files?.[0];
+                                        event.target.value = "";
+                                        if (file) void readFile(file);
+                                    }}
+                                />
+                            </label>
+                        )}
+                        {cvs && (
                             <button type="button" onClick={startNew} disabled={busy} data-testid="letter-new" title={t("dashboard.letters.new")} aria-label={t("dashboard.letters.new")} className={TOOLBAR_PRIMARY_CLASS}>
                                 <Plus className="h-4 w-4" aria-hidden="true" />
                                 <span className="hidden sm:inline">{t("dashboard.letters.new")}</span>
@@ -235,6 +346,7 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
                 </div>
             </nav>
             <div className={`${DASHBOARD_CONTENT_CLASS} pt-8`}>{content}</div>
+            {fileDragActive && <FileDropOverlay title={t("dashboard.letters.dropOverlay")} hint={t("dashboard.letters.dropOverlayHint")} />}
         </>
     );
 
@@ -282,6 +394,7 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
                     <Mail className="h-8 w-8" aria-hidden="true" />
                     <p className="text-sm font-medium text-strong">{t("dashboard.letters.empty")}</p>
                     <p className="max-w-md text-xs">{t(cvs.length === 0 ? "dashboard.letters.emptyHintNoCv" : "dashboard.letters.emptyHint")}</p>
+                    <p className="max-w-md text-xs" data-testid="letters-drop-hint">{t("dashboard.letters.dropHint")}</p>
                     {cvs.length === 0 && (
                         <Button type="button" onClick={onCreateCv} data-testid="letters-create-cv" variant="secondary" className="mt-2">{t("dashboard.letters.createCv")}</Button>
                     )}
@@ -362,7 +475,16 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
                 </div>
             )}
 
-            {picking && <CvPickerDialog cvs={cvs} busy={busy} error={error !== null} onClose={() => { setPicking(false); setError(null); }} onPick={(cvId) => void create(cvId).then((created) => { if (created) setPicking(false); })} />}
+            {(picking || pendingImport) && (
+                <CvPickerDialog
+                    cvs={cvs}
+                    imported={pendingImport ?? undefined}
+                    busy={busy}
+                    error={error !== null}
+                    onClose={() => { setPicking(false); setPendingImport(null); setError(null); }}
+                    onPick={(cvId) => void create(cvId).then((created) => { if (created) { setPicking(false); setPendingImport(null); } })}
+                />
+            )}
 
             {dialog && (
                 <RepointDialog

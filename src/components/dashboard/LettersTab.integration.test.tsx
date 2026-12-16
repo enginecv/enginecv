@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within, configure } f
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { useI18nStore } from "@/lib/i18n";
+import { toLetterFile } from "@/lib/letters/file-format";
 import { makeCv, makeLetter, resetLetterTables } from "../../../test/setup/letter-fixtures";
 import { LettersTab } from "./LettersTab";
 
@@ -54,6 +55,49 @@ describe("LettersTab", () => {
         expect(within(standalone).getAllByText(/Solo Co/).length).toBeGreaterThan(0);
         expect(within(standalone).queryByTestId("letter-needs-cv")).toBeNull();
         expect(within(screen.getByTestId("letters-group-none")).getAllByText(/Orphan Co/).length).toBeGreaterThan(0);
+    });
+
+    it("imports a letter for the chosen CV, showing what was read and what is left out", async () => {
+        await db.resumes.bulkPut([makeCv({ id: "cv-a", title: "Design CV" }), makeCv({ id: "cv-b", title: "German CV", language: "de-AT" })]);
+        render(<LettersTab onCreateCv={vi.fn()} />);
+        const file = new File(["Acme GmbH\n\nBewerbung als Designerin\n\nSehr geehrte Frau Kaya,\n\nMein Text.\n\nMit freundlichen Grüßen\n\nAmina"], "Acme.txt");
+        fireEvent.change(await screen.findByTestId("letters-import-input"), { target: { files: [file] } });
+
+        const dialog = await screen.findByTestId("letters-cv-picker");
+        expect(within(dialog).getByTestId("letter-import-summary")).toHaveTextContent("Bewerbung als Designerin");
+        expect(within(dialog).getByTestId("letter-import-left-out")).toHaveTextContent("Acme GmbH");
+        expect(await db.coverLetters.count()).toBe(0); // nothing is saved before the person confirms
+        fireEvent.click(within(dialog).getByText("German CV"));
+        fireEvent.click(within(dialog).getByTestId("letters-cv-create"));
+
+        await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+        const [letter] = await db.coverLetters.toArray();
+        expect(letter).toMatchObject({ cvId: "cv-b", status: "draft", title: "Acme", language: "de-AT", layout: "din5008", salutation: "Sehr geehrte Frau Kaya,", closing: "Mit freundlichen Grüßen" });
+        expect(letter.paragraphs.map((paragraph) => paragraph.markdown)).toEqual(["Mein Text."]);
+    });
+
+    it("imports a sent letter's JSON, dropped on the page, as a new draft of its own", async () => {
+        const original = makeLetter({ id: "old", cvId: "elsewhere", senderOverrides: { phone: "123" } });
+        render(<LettersTab onCreateCv={vi.fn()} />);
+        await screen.findByTestId("letters-empty");
+        const file = new File([JSON.stringify({ ...toLetterFile(original, { hideContact: false }), status: "sent" })], "letter.json");
+        const transfer = { dataTransfer: { types: ["Files"], files: [file] } };
+        fireEvent.dragEnter(window, transfer);
+        expect(screen.getByTestId("dashboard-drop-overlay")).toBeInTheDocument();
+        fireEvent.drop(window, transfer);
+        fireEvent.click(await screen.findByTestId("letters-cv-create"));
+
+        await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+        const [letter] = await db.coverLetters.toArray();
+        expect(letter).toMatchObject({ cvId: null, standalone: true, status: "draft", company: "Acme", senderOverrides: { phone: "123" } });
+        expect(letter.id).not.toBe("old");
+    });
+
+    it("says why a file cannot be imported and saves nothing", async () => {
+        render(<LettersTab onCreateCv={vi.fn()} />);
+        fireEvent.change(await screen.findByTestId("letters-import-input"), { target: { files: [new File(["x"], "letter.odt")] } });
+        expect(await screen.findByTestId("letters-error")).toHaveTextContent(/letter\.odt: This file type can't be imported/);
+        expect(await db.coverLetters.count()).toBe(0);
     });
 
     it("shows an empty state when there are CVs but no letters", async () => {

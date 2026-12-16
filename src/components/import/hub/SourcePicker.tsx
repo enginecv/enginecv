@@ -74,6 +74,8 @@ export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, ini
     const messageFor = (cause: unknown): string => {
         if (cause instanceof SourceReadError) {
             if (cause.code === "unsupported") return t("importHub.error.unsupported");
+            if (cause.code === "pdf-without-data") return t("importHub.error.pdfWithoutData");
+            if (cause.code === "letter-file") return t("importHub.error.letterFile");
             if (cause.code === "linkedin-failure") return t(LINKEDIN_ERRORS[cause.failureClass ?? ""] ?? "importHub.error.unreadable");
             if (cause.code === "europass-failure") return t(EUROPASS_ERRORS[cause.failureClass ?? ""] ?? "importHub.error.unreadable");
         }
@@ -322,7 +324,7 @@ export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, ini
             default:
                 return (
                     <>
-                        {dropZone(".json,.txt")}
+                        {dropZone(active === "enginecv" ? ".pdf,.json,.txt" : ".json,.txt")}
                         {errorBox}
                     </>
                 );

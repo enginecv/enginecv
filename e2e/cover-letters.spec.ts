@@ -196,7 +196,9 @@ test("deleting a CV with letters never deletes a letter: drafts are moved or fro
     await expect(page.getByTestId("letters-group-none").getByTestId("letter-status")).toHaveText(/Sent/i);
 });
 
-test("a letter exports as plain text, Word and PDF with the same content as on screen", async ({ page }) => {
+test("a letter exports as plain text, Word and PDF with the same content as on screen", async ({ page, context }) => {
+    // Headless printing ends at once and the app then closes the print window: keep it open to read it.
+    await context.addInitScript(() => { window.close = () => {}; });
     await createBlankResume(page);
     const cvId = page.url().split("/").pop()!;
     await page.getByTestId("sidebar-basics-card").click();

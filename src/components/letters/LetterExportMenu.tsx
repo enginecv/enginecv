@@ -14,6 +14,7 @@ import { toLetterLatex } from "@/lib/letters/export-latex";
 import { toLetterMarkdown, toLetterPlainText } from "@/lib/letters/export-text";
 import { letterFileBaseName } from "@/lib/letters/file-name";
 import type { ResolvedLetter } from "@/lib/letters/resolve";
+import type { LetterDocument } from "@/lib/letters/schema";
 import { LETTER_EXPORT_FORMATS, loadLetterDocxExporter, runLetterExport } from "@/lib/letters/run-export";
 import { recordSuccessfulExport, useExportSupportPromptStore } from "@/lib/preferences/export-support";
 import { markPrintTipSeen } from "@/lib/preferences/onboarding";
@@ -39,10 +40,13 @@ function loadPrefs() {
  * remembered choices and notices. What looks unfinished about the letter is shown in the
  * dialog as a notice, not as a second dialog.
  */
-export function LetterExportDialog({ open, onClose, letter, onNeedPreview }: {
+export function LetterExportDialog({ open, onClose, letter, source, cvTitle, onNeedPreview }: {
     open: boolean;
     onClose: () => void;
     letter: ResolvedLetter;
+    /** The letter as stored, for the JSON file. */
+    source: LetterDocument;
+    cvTitle?: string;
     /** Shows the preview pane, which a phone mounts only while it is visible. */
     onNeedPreview?: () => void;
 }) {
@@ -89,7 +93,7 @@ export function LetterExportDialog({ open, onClose, letter, onNeedPreview }: {
         id: format.id,
         icon: EXPORT_FORMAT_ICONS[format.id],
         label: t(format.labelKey),
-        description: t(format.descriptionKey),
+        description: t(format.id === "json" ? "letters.export.jsonDesc" : format.descriptionKey),
         lossy: false,
     })), [t]);
 
@@ -112,7 +116,7 @@ export function LetterExportDialog({ open, onClose, letter, onNeedPreview }: {
         setExportingFormat(format);
         try {
             if (!(await ensurePreviewPages(format))) throw new Error(t("export.failed"));
-            const result = await runLetterExport({ letter, format, docxIncludePhoto, messages: { printDialogUnavailable: t("export.printDialogUnavailable") } });
+            const result = await runLetterExport({ letter, source, cvTitle, format, docxIncludePhoto, messages: { printDialogUnavailable: t("export.printDialogUnavailable") } });
             useClientPreferencesStore.getState().updateSection("export", { ...loadPrefs(), format: selectedFormat, docxIncludePhoto });
             if (format === "pdf") markPrintTipSeen();
             if ((format === "pdf" || format === "docx") && recordSuccessfulExport()) useExportSupportPromptStore.getState().showAfterExport();
@@ -237,7 +241,7 @@ export function LetterExportDialog({ open, onClose, letter, onNeedPreview }: {
 }
 
 /** The header's Export button, styled and placed like the CV editor's. */
-export function LetterExportMenu({ letter, onNeedPreview }: { letter: ResolvedLetter; onNeedPreview?: () => void }) {
+export function LetterExportMenu({ letter, source, cvTitle, onNeedPreview }: { letter: ResolvedLetter; source: LetterDocument; cvTitle?: string; onNeedPreview?: () => void }) {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     return (
@@ -246,7 +250,7 @@ export function LetterExportMenu({ letter, onNeedPreview }: { letter: ResolvedLe
                 <Download className="h-3.5 w-3.5" />
                 <span>{t("export.button")}</span>
             </button>
-            <LetterExportDialog open={open} onClose={() => setOpen(false)} letter={letter} onNeedPreview={onNeedPreview} />
+            <LetterExportDialog open={open} onClose={() => setOpen(false)} letter={letter} source={source} cvTitle={cvTitle} onNeedPreview={onNeedPreview} />
         </div>
     );
 }

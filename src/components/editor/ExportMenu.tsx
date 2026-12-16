@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import { AlignLeft, Check, Copy, FileCode, FileJson, FileText, FileType, Github, Globe, Loader2, Lock, Sigma, UserRound, Download, type LucideIcon } from "lucide-react";
+import { AlignLeft, Check, Copy, FileCode, FileJson, FilePen, FileText, FileType, Github, Globe, Loader2, Lock, Sigma, UserRound, Download, type LucideIcon } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import { ConversionLossSummary } from "@/components/import/ConversionLossSummary";
 import { resumeToJsonResume } from "@/lib/json-resume/from-resume";
@@ -62,6 +62,7 @@ function isCopyableFormat(format: ResumeExportFormat): format is CopyableFormat 
 
 const DEFAULT_EXPORT_PREFS: ExportPrefs = {
     format: "pdf",
+    pdfEditable: true,
     pdfIncludeSidecar: false,
     docxIncludePhoto: false,
 };
@@ -106,6 +107,7 @@ function saveExportPrefs(prefs: ExportPrefs) {
 export function ExportDialog({ open, onClose, resume, paperSize, onNeedPreview }: ExportDialogProps) {
     const { t } = useTranslation();
     const [prefs] = useState(loadExportPrefs);
+    const [pdfEditable, setPdfEditable] = useState<boolean>(prefs.pdfEditable);
     const [pdfIncludeSidecar, setPdfIncludeSidecar] = useState<boolean>(prefs.pdfIncludeSidecar);
     const [docxIncludePhoto, setDocxIncludePhoto] = useState<boolean>(prefs.docxIncludePhoto);
     // Off by default and not remembered: the photo is written into the file as image data.
@@ -221,12 +223,13 @@ export function ExportDialog({ open, onClose, resume, paperSize, onNeedPreview }
                 paperSize,
                 format,
                 encryptionKey: jsonEncrypt ? encryptionKey : undefined,
+                pdfEditable,
                 pdfIncludeSidecar,
                 docxIncludePhoto,
                 jsonResumeIncludePhoto,
                 messages: exportMessages,
             });
-            saveExportPrefs({ format: selectedFormat, pdfIncludeSidecar, docxIncludePhoto });
+            saveExportPrefs({ format: selectedFormat, pdfEditable, pdfIncludeSidecar, docxIncludePhoto });
             if (format === "pdf") markPrintTipSeen();
             if ((format === "pdf" || format === "docx") && recordSuccessfulExport()) {
                 useExportSupportPromptStore.getState().showAfterExport();
@@ -364,6 +367,15 @@ export function ExportDialog({ open, onClose, resume, paperSize, onNeedPreview }
                         "export-mobile-pdf-warning",
                     )}
                 </div>
+            )}
+
+            {renderToggleRow(
+                pdfEditable,
+                () => setPdfEditable(!pdfEditable),
+                FilePen,
+                t("export.pdfEditable"),
+                t("export.pdfEditableDesc"),
+                "export-pdf-editable",
             )}
 
             {renderToggleRow(
