@@ -122,6 +122,11 @@ export default function PrivacyPage() {
                     GitHub for the profile (section 3).
                 </p>
                 <p>
+                    A CV exported as PDF can be edited in EngineCV again, because the file carries the CV&apos;s data. Anyone you send
+                    the PDF to could read that data. It holds what the CV shows: hidden sections and entries, notes and AI chats
+                    are left out. You can turn this off in the export options.
+                </p>
+                <p>
                     Import only data that belongs to you. EngineCV is not affiliated with or endorsed by LinkedIn, GitHub,
                     Europass, or the European Union.
                 </p>

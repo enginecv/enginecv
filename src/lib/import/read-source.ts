@@ -1,4 +1,5 @@
 import { authoringToResume, parseAuthoringText, type Notice } from "@/lib/agent/authoring";
+import { readEditablePdf } from "@/lib/editable-pdf";
 import { importResumeFromJsonText } from "@/lib/export";
 import { createId } from "@/lib/id";
 import { addLoss, emptyReport, type ConversionReport } from "@/lib/json-resume/report";
@@ -19,6 +20,8 @@ export type SourceReadFailure =
     | "unsupported"
     /** The file is supported but could not be read. */
     | "unreadable"
+    /** A PDF that holds neither EngineCV nor Europass data. */
+    | "pdf-without-data"
     | "linkedin-failure"
     | "europass-failure";
 
@@ -66,9 +69,7 @@ export function readAuthoringText(text: string, label: string, sourceId: SourceI
     };
 }
 
-async function readJson(file: File, sourceId: SourceId, helpers: ReadSourceHelpers): Promise<StagedBatch[]> {
-    const text = await readFileText(file);
-
+async function readJson(file: File, text: string, sourceId: SourceId, helpers: ReadSourceHelpers): Promise<StagedBatch[]> {
     if (sourceId === "authoring") return [readAuthoringText(text, file.name)];
 
     if (sourceId === "jsonresume") {
@@ -91,6 +92,11 @@ async function readJson(file: File, sourceId: SourceId, helpers: ReadSourceHelpe
     return [batch(sourceId, file.name, result.resume)];
 }
 
+/** True for anything but XML: the Europass reader takes only those two. */
+function isPdfFile(file: File): boolean {
+    return !file.name.toLowerCase().endsWith(".xml");
+}
+
 /**
  * Reads one dropped file into staged batches with the existing readers.
  * Most files give one batch; a "Download my data" file gives one per CV.
@@ -106,16 +112,21 @@ export async function readSourceFile(file: File, helpers: ReadSourceHelpers = {}
             return [batch(sourceId, file.name, mapLinkedinToResume(parsed))];
         }
         if (sourceId === "europass") {
+            // Every PDF counts as Europass by its type; one EngineCV made carries the CV itself.
+            const editable = isPdfFile(file) ? await readEditablePdf(file) : null;
+            if (editable !== null) return await readJson(file, editable, "enginecv", helpers);
+
             const parsed = await parseEuropassFile(file);
             return [batch(sourceId, file.name, mapEuropassToResume(parsed.cv))];
         }
-        return await readJson(file, sourceId, helpers);
+        return await readJson(file, await readFileText(file), sourceId, helpers);
     } catch (error) {
         if (error instanceof SourceReadError) throw error;
         if (error instanceof LinkedinImportError) {
             throw new SourceReadError("linkedin-failure", { sourceId, failureClass: error.failureClass });
         }
         if (error instanceof EuropassImportError) {
+            if (error.failureClass === "no-europass-data" && isPdfFile(file)) throw new SourceReadError("pdf-without-data");
             throw new SourceReadError("europass-failure", { sourceId, failureClass: error.failureClass });
         }
         throw new SourceReadError("unreadable", { sourceId });

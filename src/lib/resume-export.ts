@@ -1,5 +1,6 @@
 import { reportExportCompleted } from "@/lib/analytics/export-event";
 import { toDocumentModel } from "./document-model";
+import { editablePdfLink } from "./editable-pdf";
 import {
     exportToEncryptedJson,
     exportToHtml,
@@ -42,6 +43,8 @@ interface RunResumeExportOptions {
     paperSize: "a4" | "letter";
     format: ResumeExportFormat;
     encryptionKey?: string;
+    /** Keep the PDF editable: what the CV shows travels inside the file. */
+    pdfEditable?: boolean;
     pdfIncludeSidecar?: boolean;
     docxIncludePhoto?: boolean;
     jsonResumeIncludePhoto?: boolean;
@@ -80,6 +83,7 @@ export async function runResumeExport({
     paperSize,
     format,
     encryptionKey,
+    pdfEditable = false,
     pdfIncludeSidecar = false,
     docxIncludePhoto = false,
     jsonResumeIncludePhoto = false,
@@ -122,7 +126,7 @@ export async function runResumeExport({
                     exportToJson(resume, `resume-${baseName}.json`);
                 }
             }
-            await triggerPdfPrint(paperSize, `resume-${baseName}.pdf`, messages);
+            await triggerPdfPrint(paperSize, `resume-${baseName}.pdf`, messages, pdfEditable ? editablePdfLink(resume) : undefined);
             break;
         case "html":
         {

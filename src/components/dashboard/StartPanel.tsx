@@ -50,7 +50,7 @@ export function StartPanel({
             <input
                 ref={jsonInputRef}
                 type="file"
-                accept=".json,application/json"
+                accept=".pdf,.json,application/json"
                 data-testid="start-panel-json-input"
                 className="hidden"
                 onChange={(e) => {

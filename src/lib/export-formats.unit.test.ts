@@ -28,7 +28,7 @@ describe("export format registry", () => {
     it("falls back to pdf, keeping the other preferences, when the stored format was png or svg", () => {
         for (const removed of ["png", "svg"]) {
             const parsed = clientPreferencesSchema.parse({ export: { format: removed, pdfIncludeSidecar: true, docxIncludePhoto: true } });
-            expect(parsed.export).toEqual({ format: "pdf", pdfIncludeSidecar: true, docxIncludePhoto: true });
+            expect(parsed.export).toEqual({ format: "pdf", pdfEditable: true, pdfIncludeSidecar: true, docxIncludePhoto: true });
         }
     });
 
@@ -59,7 +59,7 @@ describe("export format registry", () => {
 
     it("falls back to pdf for a stored format that no longer exists", () => {
         const parsed = clientPreferencesSchema.parse({ export: { format: "retired-format", pdfIncludeSidecar: true } });
-        expect(parsed.export).toEqual({ format: "pdf", pdfIncludeSidecar: true, docxIncludePhoto: false });
+        expect(parsed.export).toEqual({ format: "pdf", pdfEditable: true, pdfIncludeSidecar: true, docxIncludePhoto: false });
     });
 
     it("guards unknown values", () => {

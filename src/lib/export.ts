@@ -644,7 +644,18 @@ function preparePageForPrint(pageNode: HTMLElement) {
     return clone;
 }
 
+/** An invisible link in the page's corner. "Save as PDF" writes its address into the file. */
+function addInvisibleLink(page: HTMLElement, href: string) {
+    const link = document.createElement("a");
+    link.href = href;
+    link.setAttribute("aria-hidden", "true");
+    link.tabIndex = -1;
+    link.style.cssText = "position:absolute;left:0;top:0;width:2px;height:2px;display:block;";
+    page.append(link);
+}
+
 export const __testing = {
+    addInvisibleLink,
     getIntrinsicPageSize,
     preparePageForPrint,
     buildPrintableDocument,
@@ -653,7 +664,8 @@ export const __testing = {
 async function printResumePreview(
     paperSize: "a4" | "letter",
     filename: string,
-    messages: ExportMessages
+    messages: ExportMessages,
+    invisibleLink?: string
 ) {
     const pageNodes = getPageNodes();
     if (pageNodes.length === 0) return;
@@ -666,7 +678,11 @@ async function printResumePreview(
     const printDocument = printWindow.document;
     const { width: pageWidthPx, height: pageHeightPx } = getIntrinsicPageSize(pageNodes[0]);
     const printablePagesMarkup = Array.from(pageNodes)
-        .map((pageNode) => preparePageForPrint(pageNode).outerHTML)
+        .map((pageNode, index) => {
+            const page = preparePageForPrint(pageNode);
+            if (index === 0 && invisibleLink) addInvisibleLink(page, invisibleLink);
+            return page.outerHTML;
+        })
         .join("\n");
 
     printDocument.open();
@@ -721,10 +737,12 @@ async function printResumePreview(
 export async function triggerPdfPrint(
     paperSize: "a4" | "letter" = "a4",
     filename: string = "resume.pdf",
-    messages?: Partial<ExportMessages>
+    messages?: Partial<ExportMessages>,
+    /** The address of an invisible link on the first page, such as the one that makes a CV's PDF editable. */
+    invisibleLink?: string
 ) {
     const exportMessages = resolveExportMessages(messages);
-    await printResumePreview(paperSize, filename, exportMessages);
+    await printResumePreview(paperSize, filename, exportMessages, invisibleLink);
 }
 
 export interface SelfContainedHtml {
