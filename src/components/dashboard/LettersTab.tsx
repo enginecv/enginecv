@@ -61,9 +61,8 @@ interface PendingImport extends LetterFileRead {
     fileName: string;
 }
 
-const READ_ERROR_KEYS: Record<LetterReadFailure, string> = {
+const READ_ERROR_KEYS: Record<Exclude<LetterReadFailure, "cv-file">, string> = {
     unsupported: "dashboard.letters.importError.unsupported",
-    "cv-file": "dashboard.letters.importError.cvFile",
     "no-text": "dashboard.letters.importError.noText",
     encrypted: "dashboard.letters.importError.encrypted",
     "too-long": "dashboard.letters.importError.tooLong",
@@ -144,8 +143,10 @@ function CvPickerDialog({ cvs, imported, onPick, onClose, busy, error }: { cvs: 
  * The Cover Letters tab: letters grouped by the CV they follow, with search, density,
  * and per-letter actions. A letter needs a CV, so with none the person is sent to create one.
  */
-export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2 xl:grid-cols-3", density = "normal", onDensityChange, navLead, navTrail, cvFilter = null, onClearCvFilter, importFile = null, onImportFileTaken }: {
+export function LettersTab({ onCreateCv, onCvFile, gridClass = "grid-cols-1 md:grid-cols-2 xl:grid-cols-3", density = "normal", onDensityChange, navLead, navTrail, cvFilter = null, onClearCvFilter, importFile = null, onImportFileTaken }: {
     onCreateCv: () => void;
+    /** Takes a CV dropped or chosen here to the CV import. */
+    onCvFile: (file: File) => void;
     /** Tailwind grid-column classes for the card grid (shared with the other tabs). */
     gridClass?: string;
     density?: Density;
@@ -248,13 +249,19 @@ export function LettersTab({ onCreateCv, gridClass = "grid-cols-1 md:grid-cols-2
         try {
             setPendingImport({ ...(await readLetterFile(file)), fileName: file.name });
         } catch (cause) {
-            setError(`${file.name}: ${t(READ_ERROR_KEYS[cause instanceof LetterReadError ? cause.code : "unreadable"])}`);
+            const code = cause instanceof LetterReadError ? cause.code : "unreadable";
+            if (code === "cv-file") onCvFile(file);
+            else setError(`${file.name}: ${t(READ_ERROR_KEYS[code])}`);
         } finally {
             setBusy(false);
         }
     };
     const dialogOpen = picking || pendingImport !== null || dialog !== null || deleteTarget !== null;
-    const fileDragActive = useFileDrop(!dialogOpen, (file) => void readFile(file));
+    // Always on: without it, a file dropped beside an open dialog would replace the page.
+    const dragging = useFileDrop(true, (file) => {
+        if (!dialogOpen && !busy) void readFile(file);
+    });
+    const fileDragActive = dragging && !dialogOpen;
 
     const takeImportFile = useEffectEvent((file: File) => {
         onImportFileTaken?.();

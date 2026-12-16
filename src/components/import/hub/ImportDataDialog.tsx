@@ -43,6 +43,8 @@ export interface ImportDataDialogProps {
     githubProvider?: ImportProvider;
     /** The source tab to open first (a deep link such as ?start=linkedin). */
     initialSource?: SourceId;
+    /** Takes a cover letter added here to its own import. */
+    onLetterFile?: (file: File) => void;
     /**
      * A "Download my data" file holds several CVs. When given, they go here
      * (each becomes its own CV) instead of being combined into one.
@@ -78,6 +80,7 @@ export function ImportDataDialog({
     githubProvider,
     initialSource,
     onImportDataExport,
+    onLetterFile,
 }: ImportDataDialogProps) {
     const { t, tn } = useTranslation();
     const router = useRouter();
@@ -214,7 +217,7 @@ export function ImportDataDialog({
                     {hub.step === "sources" && (
                         <>
                             <p className="text-sm text-faint">{t("importHub.intro")}</p>
-                            <SourcePicker onAdd={addBatches} helpers={helpers} initialFiles={initialFiles} githubProvider={githubProvider} initialSource={initialSource} stagedCounts={stagedCounts} />
+                            <SourcePicker onAdd={addBatches} helpers={helpers} initialFiles={initialFiles} githubProvider={githubProvider} initialSource={initialSource} onLetterFile={onLetterFile} stagedCounts={stagedCounts} />
                             <StagedSources batches={hub.batches} onRemove={hub.removeBatch} />
                             <p className="text-xs text-faint">{t("importHub.privacy")}</p>
                         </>

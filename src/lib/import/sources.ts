@@ -57,6 +57,8 @@ export async function detectFileSource(file: File): Promise<SourceId | null> {
     if (name.endsWith(".pdf") || name.endsWith(".xml")) return "europass";
 
     if (name.endsWith(".zip")) return "linkedin";
+    // A Word file is a zip inside, but not an archive to import.
+    if (name.endsWith(".docx")) return null;
     if (!name.endsWith(".json") && !name.endsWith(".txt")) {
         // Wrong or missing extension: look at the first bytes.
         const head = await readFileBytes(file.slice(0, 8) as File);

@@ -51,11 +51,13 @@ interface SourcePickerProps {
     githubProvider?: ImportProvider;
     /** The tab to open first (a deep link such as ?start=linkedin). */
     initialSource?: SourceId;
+    /** Takes a cover letter added here to its own import. Without it, a message says where letters go. */
+    onLetterFile?: (file: File) => void;
 }
 
 
 /** Lists the sources, takes dropped or chosen files and pasted AI answers, and stages what they hold. */
-export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, initialSource, stagedCounts = {} }: SourcePickerProps) {
+export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, initialSource, onLetterFile, stagedCounts = {} }: SourcePickerProps) {
     const { t } = useTranslation();
     const inputRef = useRef<HTMLInputElement>(null);
     const [busy, setBusy] = useState(false);
@@ -93,6 +95,12 @@ export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, ini
             try {
                 staged.push(...(await readSourceFile(file, helpers)));
             } catch (cause) {
+                // Only when nothing else is being imported: leaving would drop it.
+                const alone = files.length === 1 && Object.keys(stagedCounts).length === 0;
+                if (onLetterFile && alone && cause instanceof SourceReadError && cause.code === "letter-file") {
+                    onLetterFile(file);
+                    return;
+                }
                 failure = `${file.name}: ${messageFor(cause)}`;
             }
         }

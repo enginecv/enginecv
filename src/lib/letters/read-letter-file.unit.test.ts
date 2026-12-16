@@ -1,5 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import { describe, expect, it } from "vitest";
+import { candidateXml, europassPdf } from "@/lib/import/europass/__fixtures__/europass-fixtures";
 import { readSourceFile } from "@/lib/import/read-source";
 import { createQaFullResume } from "@/lib/qa/sample-resumes";
 import { makeCv, makeLetter } from "../../../test/setup/letter-fixtures";
@@ -82,6 +83,8 @@ describe("readLetterFile", () => {
         const code = async (file: File) => readLetterFile(file).then(() => "ok", (error) => error.code);
         expect(await code(textFile("x", "letter.odt"))).toBe("unsupported");
         expect(await code(textFile(JSON.stringify(createQaFullResume()), "cv.json"))).toBe("cv-file");
+        expect(await code(textFile("First Name", "Profile.csv"))).toBe("cv-file");
+        expect(await code(new File([new Uint8Array(europassPdf(candidateXml()))], "europass.pdf"))).toBe("cv-file");
         expect(await code(textFile("{ broken", "letter.json"))).toBe("unreadable");
         expect(await code(textFile(" \n ", "letter.txt"))).toBe("no-text");
         expect(await code(textFile("word ".repeat(20_000)))).toBe("too-long");
@@ -91,7 +94,13 @@ describe("readLetterFile", () => {
         expect(await code(new File([zipSync({ "word/document.xml": new Uint8Array(21 * 1024 * 1024) }) as Uint8Array<ArrayBuffer>], "bomb.docx"))).toBe("too-long");
     });
 
-    it("the CV import points a letter file to the Letters tab", async () => {
+    it("the CV import recognises letters, whatever their type, and leaves everything else alone", async () => {
+        const code = (text: string, name: string) => readSourceFile(textFile(text, name)).then(() => "ok", (error) => error.code);
+        expect(await code("Dear Ms Novak,\n\nMy text.\n\nKind regards,\n\nAmina", "letter.txt")).toBe("letter-file");
+        expect(await code("Dear Ms Novak,\n\nNo sign-off here.", "note.txt")).toBe("unsupported");
+        expect(await code(JSON.stringify(createQaFullResume()), "cv.json")).toBe("ok");
+        await expect(readSourceFile(wordFile(p("Liebe Frau Kaya,") + p("Text.") + p("Viele Grüße")))).rejects.toMatchObject({ code: "letter-file" });
+        await expect(readSourceFile(wordFile(p("Amina Hodzic") + p("Experience")))).rejects.toMatchObject({ code: "unsupported" });
         await expect(readSourceFile(textFile(letterFileText(makeLetter(), { hideContact: false }), "letter.json"))).rejects.toMatchObject({ code: "letter-file" });
     });
 });

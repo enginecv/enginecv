@@ -1,5 +1,6 @@
 import { unzipSync } from "fflate";
 import { readEditablePdf } from "@/lib/editable-pdf";
+import { parseEuropassFile } from "@/lib/import/europass/file";
 import { readFileBytes } from "@/lib/import/read-file";
 import { pageLines } from "@/lib/tools/ats-check";
 import { PdfReadError, readPdfLayout, type PdfLayout } from "@/lib/tools/read-pdf-layout";
@@ -20,7 +21,7 @@ const MAX_LETTER_CHARACTERS = 40_000;
 export type LetterReadFailure =
     /** Not a type a letter can be read from. */
     | "unsupported"
-    /** A CV, which belongs on the Resumes tab. */
+    /** A CV or a file the CV import reads, such as a LinkedIn archive. */
     | "cv-file"
     /** No text inside, as in a scanned PDF. */
     | "no-text"
@@ -176,6 +177,7 @@ async function fromPdf(file: File): Promise<LetterFileRead> {
     }
     // Damaged CV data is still a CV.
     if (await readEditablePdf(file).catch(() => "") !== null) throw new LetterReadError("cv-file");
+    if (await parseEuropassFile(file).then(() => true, () => false)) throw new LetterReadError("cv-file");
     if (layout.pageCount > layout.pages.length) throw new LetterReadError("too-long");
     return fromLines(pdfLines(layout));
 }
@@ -204,7 +206,20 @@ export async function readLetterFile(file: File): Promise<LetterFileRead> {
     } catch (error) {
         throw error instanceof LetterReadError ? error : new LetterReadError("unreadable");
     }
-    throw new LetterReadError("unsupported");
+    throw new LetterReadError(/^(zip|csv|xml)$/.test(extension ?? "") ? "cv-file" : "unsupported");
+}
+
+/**
+ * True when a file is clearly a cover letter: EngineCV's own letter file, or a text with a greeting and
+ * a sign-off or subject. A CV has no greeting, so anything less certain is left to the CV import.
+ */
+export async function isLetterFile(file: File): Promise<boolean> {
+    try {
+        const { content } = await readLetterFile(file);
+        return /\.json$/i.test(file.name) || Boolean(content.format || (content.salutation && (content.closing || content.subject)));
+    } catch {
+        return false;
+    }
 }
 
 /** The file name is the best name there is for a letter that has none, and shows which file it came from. */
