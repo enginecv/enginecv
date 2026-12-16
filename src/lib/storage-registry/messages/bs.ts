@@ -92,6 +92,9 @@ export const bs: Record<string, string> = {
     "yourData.server.ads": "EngineCV ne prikazuje reklame i nijedan oglašivač ne dobija ništa o vama.",
     "yourData.server.contact": "Pitanja ili zahtjevi o vašim podacima: koristite stranicu za kontakt.",
     "yourData.server.contactLink": "Kontakt",
+    "yourData.server.selfHosted.title": "Šta server čuva",
+    "yourData.server.selfHosted.logs": "Onaj ko održava ovu kopiju EngineCV-a može čuvati standardne zapise zahtjeva, kao što su IP adresa i stranica.",
+    "yourData.server.selfHosted.nothingSent": "Ova kopija EngineCV-u ne šalje statistiku stranica, broj izvoza ni povratne informacije.",
 
     "yourData.download.title": "Preuzmi moje podatke",
     "yourData.download.body": "Jedna datoteka sa svime što je navedeno na ovoj stranici. CV-jeve iz nje možete ponovo uvesti na kontrolnoj tabli.",

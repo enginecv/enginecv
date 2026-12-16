@@ -163,3 +163,32 @@ describe("copyTextToClipboard with a promise", () => {
         await expect(copyTextToClipboard(failing)).rejects.toThrow("build failed");
     });
 });
+
+describe("copying on plain http, without navigator.clipboard", () => {
+    function stubCopyCommand() {
+        const data = new Map<string, string>();
+        const execCommand = vi.fn(() => {
+            const event = new Event("copy", { bubbles: true, cancelable: true });
+            Object.defineProperty(event, "clipboardData", { value: { setData: (type: string, text: string) => data.set(type, text) } });
+            document.dispatchEvent(event);
+            return true;
+        });
+        Object.defineProperty(document, "execCommand", { configurable: true, value: execCommand });
+        return data;
+    }
+
+    afterEach(() => Object.defineProperty(document, "execCommand", { configurable: true, value: undefined }));
+
+    it("still copies text and the formatted CV", async () => {
+        const data = stubCopyCommand();
+        await copyTextToClipboard(Promise.resolve("hello"));
+        expect(data.get("text/plain")).toBe("hello");
+        await expect(copyResumeToClipboard(model)).resolves.toBe("rich");
+        expect(data.get("text/html")).toContain("<h1");
+    });
+
+    it("reports a refusal", async () => {
+        Object.defineProperty(document, "execCommand", { configurable: true, value: () => false });
+        await expect(copyTextToClipboard("hello")).rejects.toBeInstanceOf(ClipboardDeniedError);
+    });
+});

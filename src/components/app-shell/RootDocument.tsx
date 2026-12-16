@@ -12,6 +12,7 @@ import { RememberRouteLocale } from "@/components/landing/RememberRouteLocale";
 import { DocumentLanguage } from "@/components/app-shell/DocumentLanguage";
 import type { Locale } from "@/lib/i18n/locales";
 import { DICTIONARY_GATES } from "@/components/app-shell/dictionary-gates";
+import { isAppOnly } from "@/lib/hosted";
 import { SHARE_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 import "@/app/globals.css";
 
@@ -30,6 +31,7 @@ export const rootMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  ...(isAppOnly() ? { robots: { index: false, follow: false } } : {}),
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,

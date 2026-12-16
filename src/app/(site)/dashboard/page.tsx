@@ -47,6 +47,8 @@ import { UndoToast, useUndoSlot } from "@/components/dashboard/UndoToast";
 import { restoreDeletedCv, restoreDeletedTemplate, snapshotCvForUndo, snapshotTemplateForUndo, type DeletedCvSnapshot } from "@/lib/cv-undo";
 import { copyLettersToCv, createLetterRecord, deleteCvWithLetters, importDataExport, listLettersForCv } from "@/lib/letters/store";
 import type { DataExportExtras } from "@/lib/import/staging/types";
+import { SelfHostedLinks, SelfHostedNote } from "@/components/dashboard/SelfHosted";
+import { isAppOnly } from "@/lib/hosted";
 import { CreateModal } from "@/components/dashboard/CreateModal";
 import { StartPanel } from "@/components/dashboard/StartPanel";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
@@ -592,7 +594,7 @@ function DashboardSidebar({
                 {sidebarExpanded ? (
                     <div className="flex items-center justify-between gap-2">
                         <Link
-                            href={localizedPath("/", locale)}
+                            href={isAppOnly() ? "/dashboard" : localizedPath("/", locale)}
                             className="flex min-w-0 items-center rounded-lg px-2 py-1.5 transition-colors hover:bg-edge/60"
                             onClick={() => setOpenMobile(false)}
                             aria-label="EngineCV"
@@ -710,6 +712,7 @@ function DashboardSidebar({
                     <Plus className="h-4 w-4" />
                     {sidebarExpanded && t("dashboard.newResume")}
                 </button>
+                {sidebarExpanded && <SelfHostedLinks />}
             </SidebarFooter>
         </Sidebar>
     );
@@ -1319,6 +1322,7 @@ function Dashboard() {
                                 </nav>
 
                                 <div className={`${DASHBOARD_CONTENT_CLASS} pt-8`}>
+                                <SelfHostedNote />
                                 {/* Error banner */}
                                 {importError && (
                                     <div className="mb-6 p-4 rounded-xl border border-danger/30 bg-danger/10 text-danger-soft text-sm flex items-start gap-3">

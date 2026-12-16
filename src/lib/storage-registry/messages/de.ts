@@ -92,6 +92,9 @@ export const de: Record<string, string> = {
     "yourData.server.ads": "EngineCV zeigt keine Werbung, und kein Werbetreibender erhält etwas über Sie.",
     "yourData.server.contact": "Fragen oder Anliegen zu Ihren Daten: Nutzen Sie die Kontaktseite.",
     "yourData.server.contactLink": "Kontakt",
+    "yourData.server.selfHosted.title": "Was der Server speichert",
+    "yourData.server.selfHosted.logs": "Wer diese Kopie von EngineCV betreibt, kann übliche Zugriffsprotokolle führen, etwa mit IP-Adresse und Seite.",
+    "yourData.server.selfHosted.nothingSent": "Diese Kopie sendet keine Seitenstatistik, Exportzahlen oder Rückmeldungen an EngineCV.",
 
     "yourData.download.title": "Meine Daten herunterladen",
     "yourData.download.body": "Eine Datei mit allem, was auf dieser Seite aufgeführt ist. Die Lebensläufe darin können Sie im Dashboard wieder importieren.",

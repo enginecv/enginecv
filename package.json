@@ -59,6 +59,7 @@
     "@fontsource/source-sans-3": "^5.3.0",
     "@fontsource/source-serif-pro": "^5.3.0",
     "@lezer/highlight": "1.2.5",
+    "@noble/hashes": "1.8.0",
     "@radix-ui/react-menubar": "^1.1.16",
     "@radix-ui/react-popover": "^1.1.15",
     "@radix-ui/react-select": "^2.2.6",

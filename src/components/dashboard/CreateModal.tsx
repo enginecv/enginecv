@@ -7,6 +7,7 @@ import { Dialog, DialogClose } from "@/components/ui/dialog";
 import { useTranslation } from "@/lib/i18n";
 import { localizedPath } from "@/lib/i18n/locales";
 import type { StartPathId } from "@/lib/onboarding/start-paths";
+import { isAppOnly } from "@/lib/hosted";
 import { TOOLS_PATH } from "@/lib/tools/registry";
 
 // e2e suites address the dialog's options by these ids.
@@ -60,13 +61,15 @@ export function CreateModal({
                     focusId={focusId}
                 />
 
-                <Link
-                    href={localizedPath(TOOLS_PATH, locale)}
-                    data-testid="create-resume-all-tools"
-                    className="mt-3 block pt-1 text-center text-xs text-faint transition-colors hover:text-strong"
-                >
-                    {t("dashboard.allFreeTools")}
-                </Link>
+                {!isAppOnly() && (
+                    <Link
+                        href={localizedPath(TOOLS_PATH, locale)}
+                        data-testid="create-resume-all-tools"
+                        className="mt-3 block pt-1 text-center text-xs text-faint transition-colors hover:text-strong"
+                    >
+                        {t("dashboard.allFreeTools")}
+                    </Link>
+                )}
 
                 <input
                     ref={jsonInputRef}

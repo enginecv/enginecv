@@ -17,6 +17,7 @@ import { JsonEditorHost } from "@/components/editor/JsonEditorLoader";
 import { ResumePreview } from "@/components/editor/ResumePreview";
 import { EXPORT_FORMAT_ICONS, ExportDialog, ExportMenu } from "@/components/editor/ExportMenu";
 import { ExportSupportCard } from "@/components/editor/ExportSupportCard";
+import { isAppOnly } from "@/lib/hosted";
 import { useExportSupportPromptStore } from "@/lib/preferences/export-support";
 import { EXPORT_FORMATS } from "@/lib/export-formats";
 import { downloadBlob, hasPreviewPages, waitForPreviewPages } from "@/lib/export";
@@ -1652,14 +1653,14 @@ export default function EditorPage({ params }: { params: Promise<{ id: string }>
             keywords: ["feedback", "bug", "report", "contact"],
             run: () => setIsFeedbackOpen(true),
         },
-        {
+        ...(isAppOnly() ? [] : [{
             id: "support-project",
             group: t("palette.group.help"),
             label: t("palette.supportProject"),
             icon: Star,
             keywords: ["star", "github", "feedback", "support", "ko-fi", "coffee", "donate", "repo"],
             run: () => useExportSupportPromptStore.getState().show(),
-        },
+        }]),
         ];
     }, [
         autoSaveEnabled,

@@ -1,3 +1,5 @@
+import { isAppOnly } from "@/lib/hosted";
+
 export const ENGINECV_GITHUB_PROFILE_URL = "https://github.com/SafetImamovic";
 export const ENGINECV_REPO_URL = "https://github.com/enginecv/enginecv";
 export const ENGINECV_PORTFOLIO_URL = "https://safet.click";
@@ -7,9 +9,10 @@ export const ENGINECV_GITHUB_SPONSORS_URL = "https://github.com/sponsors/SafetIm
 /**
  * Ko-fi links go through `/go/kofi/<placement>`, which bumps the referral
  * counter `kofi-<placement>` and redirects to Ko-fi, so we can see which
- * placement converts without analytics.
+ * placement converts without analytics. A self-hosted copy counts nothing and links straight to Ko-fi.
  */
 export function getKofiUrl(placement: string): string {
+    if (isAppOnly()) return ENGINECV_KOFI_URL;
     return `/go/kofi/${encodeURIComponent(placement)}`;
 }
 

@@ -92,6 +92,9 @@ export const es: Record<string, string> = {
     "yourData.server.ads": "EngineCV no muestra anuncios y ningún anunciante recibe nada sobre ti.",
     "yourData.server.contact": "Preguntas o solicitudes sobre tus datos: usa la página de contacto.",
     "yourData.server.contactLink": "Contacto",
+    "yourData.server.selfHosted.title": "Qué guarda el servidor",
+    "yourData.server.selfHosted.logs": "Quien gestiona esta copia de EngineCV puede guardar registros de solicitudes estándar, como la dirección IP y la página.",
+    "yourData.server.selfHosted.nothingSent": "Esta copia no envía a EngineCV estadísticas de páginas, recuentos de exportaciones ni comentarios.",
 
     "yourData.download.title": "Descargar mis datos",
     "yourData.download.body": "Un archivo con todo lo que aparece en esta página. Puedes volver a importar sus CV desde el panel.",

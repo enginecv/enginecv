@@ -6,8 +6,12 @@ import { submissionPacketEnvelopeSchema, type SubmissionPacketEnvelope, type Sub
  */
 
 export async function sha256Hex(text: string): Promise<string> {
-    const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const bytes = new TextEncoder().encode(text);
+    // Browsers leave crypto.subtle out on plain http, where a self-hosted copy may run.
+    const digest = globalThis.crypto?.subtle
+        ? new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", bytes))
+        : (await import("@noble/hashes/sha2.js")).sha256(bytes);
+    return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 /** Serializes an envelope once and returns the record to store; hashing happens before any write transaction. */

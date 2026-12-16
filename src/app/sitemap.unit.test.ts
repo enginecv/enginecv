@@ -185,3 +185,9 @@ describe("robots", () => {
         expect(rules.disallow).not.toContain("/dashboard");
     });
 });
+
+it("lists nothing on a self-hosted copy", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(await sitemap()).toEqual([]);
+    vi.unstubAllEnvs();
+});

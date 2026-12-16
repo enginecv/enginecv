@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isAppOnly } from "@/lib/hosted";
 import { DEFAULT_LOCALE, localizedPath, type Locale } from "@/lib/i18n/locales";
 
 /** Canonical origin. `www` and other hosts redirect here at the Cloudflare zone. */
@@ -51,6 +52,11 @@ export const GUIDES_PATH = "/guides";
 
 export function guidePath(slug: string) {
     return `${GUIDES_PATH}/${slug}`;
+}
+
+/** An article opened from inside the app. A self-hosted copy has no articles, so it links to enginecv.app. */
+export function articleHref(path: string) {
+    return isAppOnly() ? `${SITE_URL}${path}` : path;
 }
 
 export const SITE_TITLE = "EngineCV — Free Privacy-First Resume Builder";
