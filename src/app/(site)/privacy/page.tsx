@@ -116,7 +116,7 @@ export default function PrivacyPage() {
 
             <LegalSection title="4. Imported files">
                 <p>
-                    LinkedIn data-export archives and Europass CVs (PDF or XML) are read entirely in your browser. They are not
+                    LinkedIn data-export archives, Europass CVs (PDF or XML) and cover letters are read entirely in your browser. They are not
                     uploaded to EngineCV or any third party, and EngineCV does not contact LinkedIn or Europass to import them.
                     Only the resume you confirm is kept, on your device. GitHub import is different because it has to ask
                     GitHub for the profile (section 3).

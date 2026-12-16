@@ -4,6 +4,7 @@ import { importResumeFromJsonText } from "@/lib/export";
 import { createId } from "@/lib/id";
 import { addLoss, emptyReport, type ConversionReport } from "@/lib/json-resume/report";
 import { jsonResumeToResume } from "@/lib/json-resume/to-resume";
+import { isLetterJson } from "@/lib/letters/read-letter-file";
 import type { Resume } from "@/lib/schema";
 import { parseLinkedinArchive } from "./linkedin/archive";
 import { LinkedinImportError } from "./linkedin/errors";
@@ -22,6 +23,8 @@ export type SourceReadFailure =
     | "unreadable"
     /** A PDF that holds neither EngineCV nor Europass data. */
     | "pdf-without-data"
+    /** A cover letter, which the Letters tab imports. */
+    | "letter-file"
     | "linkedin-failure"
     | "europass-failure";
 
@@ -76,6 +79,8 @@ async function readJson(file: File, text: string, sourceId: SourceId, helpers: R
         const converted = jsonResumeToResume(JSON.parse(text));
         return [batch(sourceId, file.name, converted.resume, converted.report)];
     }
+
+    if (isLetterJson(text)) throw new SourceReadError("letter-file");
 
     const result = await importResumeFromJsonText(text, helpers.requestDecryptionKey);
     // null: the person cancelled the key prompt.

@@ -224,7 +224,7 @@ export function LetterEditor({ letterId }: { letterId: string }) {
                 <div className="flex shrink-0 items-center gap-1">
                     <ThemeToggle />
                     <LanguageSwitcher compact />
-                    {resolved && <LetterExportMenu letter={resolved} onNeedPreview={isMobileLayout ? () => setPane("preview") : undefined} />}
+                    {resolved && <LetterExportMenu letter={resolved} source={letter} cvTitle={cv?.meta.title || undefined} onNeedPreview={isMobileLayout ? () => setPane("preview") : undefined} />}
                 </div>
             </header>
 

@@ -54,15 +54,18 @@ export interface AtsReport {
 export const MIN_READABLE_WORDS = 100;
 const MAX_PAGES = 2;
 
-interface Line {
+export interface Line {
     text: string;
+    /** Baseline of the line and its font size, in points from the bottom of the page. */
+    y: number;
+    height: number;
     left: number;
     right: number;
     pageWidth: number;
 }
 
 /** Joins items into lines in file order: a new line starts where the baseline moves. */
-function pageLines(page: PdfPageLayout): Line[] {
+export function pageLines(page: PdfPageLayout): Line[] {
     const lines: Line[] = [];
     let current: PdfTextItem[] = [];
 
@@ -81,6 +84,8 @@ function pageLines(page: PdfPageLayout): Line[] {
         const last = parts[parts.length - 1];
         lines.push({
             text: text.replace(/\s+/g, " ").trim(),
+            y: parts[0].y,
+            height: Math.max(...parts.map((part) => part.height)),
             left: parts[0].x,
             right: last.x + last.width,
             pageWidth: page.width,

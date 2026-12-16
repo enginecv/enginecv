@@ -1,12 +1,14 @@
 import { db } from "@/lib/db";
 import { createEmptyResume, resumeSchema, type Resume } from "@/lib/schema";
 import { applyDeletionDecisions, planCvDeletion, snapshotLetter, type DeletionDecision } from "./deletion";
+import { applyLetterContent } from "./apply-content";
+import type { LetterFileContent } from "./file-format";
 import { freezeLetter, unfreezeLetter, unfreezeStandalone } from "./freeze";
 import { remapLetters, remapParagraphs } from "./import";
 import { buildLastResolved } from "./resolve";
 import { createId } from "@/lib/id";
 import { createLetter, createStandaloneLetter, letterDocumentSchema, paragraphEntrySchema, todayIso, type LetterDocument, type ParagraphEntry, type SenderKey } from "./schema";
-import { buildStarterContent } from "./starters";
+import { baseLanguage, buildStarterContent } from "./starters";
 
 /**
  * Letters in IndexedDB. Pure rules live in the sibling modules; this file is
@@ -101,6 +103,23 @@ export async function createStandaloneLetterRecord(options: { language: string; 
     const letter = letterDocumentSchema.parse({ ...base, company: options.company ?? "", role: options.role ?? "" });
     await db.coverLetters.put(letter);
     return letter;
+}
+
+/**
+ * A new draft holding what an imported file says, linked to `cvId` or standing alone. The file's own id,
+ * status and CV link are not used: they describe the letter it was saved from, perhaps on another device.
+ */
+export async function importLetterRecord(content: LetterFileContent, cvId: string | null, fallbackLanguage: string): Promise<LetterDocument> {
+    const cv = cvId ? await loadCv(cvId) : null;
+    if (cvId && !cv) throw new LetterOperationError("cv-missing");
+    const preferred = cv?.settings.language ?? fallbackLanguage;
+    // "en" in the file and "en-US" in the CV are the same language: the CV's is more exact.
+    const language = !content.language || baseLanguage(content.language) === baseLanguage(preferred) ? preferred : content.language;
+    const base = cv && cvId ? createLetter(cv, { cvId, language }) : createStandaloneLetter({ language });
+    const letter = applyLetterContent(base, { ...content, language, cv: undefined, standalone: undefined });
+    const stored = letterDocumentSchema.parse({ ...letter, lastResolved: cv ? buildLastResolved(letter, cv, letter.createdAt) : null });
+    await db.coverLetters.put(stored);
+    return stored;
 }
 
 export type SaveLetterResult =

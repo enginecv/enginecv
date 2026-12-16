@@ -35,7 +35,7 @@ const PHOTO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcS
 async function openDialog(letter = makeLetter({ company: "Acme", role: "Designer" }), cv = makeCv()) {
     cleanup(); // a test may open the dialog more than once
     const onNeedPreview = vi.fn();
-    render(<LetterExportMenu letter={resolveLetter(letter, cv)} onNeedPreview={onNeedPreview} />);
+    render(<LetterExportMenu letter={resolveLetter(letter, cv)} source={letter} cvTitle="My CV" onNeedPreview={onNeedPreview} />);
     fireEvent.click(screen.getByTestId("export-menu-button"));
     await screen.findByRole("dialog");
     return { onNeedPreview };
@@ -57,8 +57,8 @@ describe("LetterExportMenu (the CV's export dialog, with the letter's formats)",
         const dialog = screen.getByRole("dialog");
         expect(dialog).toHaveAccessibleName(/export/i);
         const offered = within(dialog).getAllByTestId(/^export-format-(?!lossy)/).map((button) => button.getAttribute("data-testid"));
-        expect(offered).toEqual(["pdf", "docx", "md", "txt", "tex", "html"].map((id) => `export-format-${id}`));
-        expect(screen.queryByTestId("export-format-json")).toBeNull(); // CV data, not a letter format
+        expect(offered).toEqual(["json", "pdf", "docx", "md", "txt", "tex", "html"].map((id) => `export-format-${id}`));
+        expect(screen.queryByTestId("export-format-jsonresume")).toBeNull(); // CV data, not a letter format
     });
 
     it("prints a PDF from the preview pages at the letter's paper size, named after the job, then closes", async () => {

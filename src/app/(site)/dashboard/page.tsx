@@ -27,7 +27,10 @@ import { createEmptyResume, resumeSchema, type Resume } from "@/lib/schema";
 import { LiveResumeThumbnail } from "@/components/dashboard/LiveResumeThumbnail";
 import { DashboardCard, LastUpdatedTooltipContent } from "@/components/dashboard/DashboardCard";
 import { DashboardTemplateCard } from "@/components/dashboard/DashboardTemplateCard";
+import { FileDropOverlay, useFileDrop } from "@/components/dashboard/file-drop";
 import { LettersTab } from "@/components/dashboard/LettersTab";
+import { readFileText } from "@/lib/import/read-file";
+import { isLetterJson } from "@/lib/letters/read-letter-file";
 import { NavSearch } from "@/components/dashboard/NavSearch";
 import { OPEN_WORKSPACE_ACTIVITY_EVENT } from "@/components/workspace/DocStateChip";
 import { DeleteDocumentDialog } from "@/components/workspace/DeleteDocumentDialog";
@@ -756,7 +759,8 @@ function Dashboard() {
     const [showExamplePicker, setShowExamplePicker] = useState(false);
     // The Import data window, with a file or source it should start from.
     const [hub, setHub] = useState<{ files?: File[]; source?: SourceId } | null>(null);
-    const [fileDragActive, setFileDragActive] = useState(false);
+    // A letter dropped among the CVs: the Letters tab imports it.
+    const [letterFile, setLetterFile] = useState<File | null>(null);
     // The start path whose action is running (blank creation), and where focus goes for `?start=json`.
     const [pendingStart, setPendingStart] = useState<StartPathId | null>(null);
     const [startError, setStartError] = useState<string | null>(null);
@@ -867,15 +871,6 @@ function Dashboard() {
             case "github": handleOpenGithubImport(); break;
         }
     }, [handleCreateBlank, handleOpenExamplePicker, handleOpenEuropassImport, handleOpenGithubImport, handleOpenLinkedinImport, handleOpenPasteFromAi]);
-
-    // Any file (dropped, chosen, or from the toolbar) goes to the Import data window.
-    const handleImportJson = useCallback(async (file: File) => {
-        setShowCreateModal(false);
-        setImportError(null);
-        setImportErrorDetails(null);
-        setImportWarning(null);
-        setHub({ files: [file] });
-    }, [setHub, setImportError, setImportErrorDetails, setImportWarning, setShowCreateModal]);
 
     // The window always creates new CVs on the dashboard; nothing existing is touched.
     const saveHubResume = useCallback(async (resume: Resume) => {
@@ -1107,55 +1102,6 @@ function Dashboard() {
             ? tabQueryParam
             : dashboardPreferences.activeTab;
 
-    // Dropping a file anywhere on the Resumes tab imports it like Import JSON.
-    // Keyboard users keep the Import button; this is an extra path, not the only one.
-    useEffect(() => {
-        if (activeDashboardTab !== "resumes") return;
-        let depth = 0;
-        const hasFiles = (event: DragEvent) => Array.from(event.dataTransfer?.types ?? []).includes("Files");
-        const onEnter = (event: DragEvent) => {
-            if (!hasFiles(event)) return;
-            depth += 1;
-            setFileDragActive(true);
-        };
-        const onOver = (event: DragEvent) => {
-            if (!hasFiles(event)) return;
-            event.preventDefault();
-            if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
-        };
-        const onLeave = (event: DragEvent) => {
-            if (!hasFiles(event)) return;
-            depth = Math.max(0, depth - 1);
-            if (depth === 0) setFileDragActive(false);
-        };
-        const onDrop = (event: DragEvent) => {
-            if (!hasFiles(event)) return;
-            event.preventDefault();
-            depth = 0;
-            setFileDragActive(false);
-            const file = event.dataTransfer?.files[0];
-            if (!file) return;
-            if (!/\.(json|zip|csv|pdf|xml)$/i.test(file.name) && file.type !== "application/json") {
-                setImportWarning(null);
-                setImportErrorDetails(null);
-                setImportError(t("authoring.drop.unsupported"));
-                return;
-            }
-            void handleImportJson(file);
-        };
-        window.addEventListener("dragenter", onEnter);
-        window.addEventListener("dragover", onOver);
-        window.addEventListener("dragleave", onLeave);
-        window.addEventListener("drop", onDrop);
-        return () => {
-            window.removeEventListener("dragenter", onEnter);
-            window.removeEventListener("dragover", onOver);
-            window.removeEventListener("dragleave", onLeave);
-            window.removeEventListener("drop", onDrop);
-            setFileDragActive(false);
-        };
-    }, [activeDashboardTab, handleImportJson, setImportError, setImportErrorDetails, setImportWarning, t]);
-
     const setActiveDashboardTab = (tab: DashboardTab) => {
         setStartLinkActive(false);
         if (tab !== "letters") setLetterCvFilter(null);
@@ -1165,6 +1111,30 @@ function Dashboard() {
         setDismissedTabPin(new URLSearchParams(window.location.search).get("tab"));
         window.history.replaceState(window.history.state, "", next);
     };
+
+    // Any file (dropped, chosen, or from the toolbar) goes to the Import data window; a letter goes to its own tab.
+    const handleImportJson = async (file: File) => {
+        setShowCreateModal(false);
+        setImportError(null);
+        setImportErrorDetails(null);
+        setImportWarning(null);
+        if (/\.json$/i.test(file.name) && await readFileText(file).then(isLetterJson, () => false)) {
+            setLetterFile(file);
+            setActiveDashboardTab("letters");
+            return;
+        }
+        setHub({ files: [file] });
+    };
+
+    const fileDragActive = useFileDrop(activeDashboardTab === "resumes", (file) => {
+        if (!/\.(json|zip|csv|pdf|xml)$/i.test(file.name) && file.type !== "application/json") {
+            setImportWarning(null);
+            setImportErrorDetails(null);
+            setImportError(t("authoring.drop.unsupported"));
+            return;
+        }
+        void handleImportJson(file);
+    });
 
     const showLettersFor = (cvId: string) => {
         setLetterCvFilter(cvId);
@@ -1475,6 +1445,8 @@ function Dashboard() {
                                 onDensityChange={setGridDensity}
                                 cvFilter={letterCvFilter}
                                 onClearCvFilter={() => setLetterCvFilter(null)}
+                                importFile={letterFile}
+                                onImportFileTaken={() => setLetterFile(null)}
                                 navLead={<SidebarTrigger className="h-10 w-10 shrink-0 md:hidden" />}
                                 navTrail={<ToolbarPreferences />}
                             />
@@ -1760,19 +1732,7 @@ function Dashboard() {
                 <ExamplePickerDialog open onClose={() => setShowExamplePicker(false)} />
             )}
 
-            {fileDragActive && (
-                <div
-                    aria-hidden="true"
-                    data-testid="dashboard-drop-overlay"
-                    className="pointer-events-none fixed inset-0 z-[230] flex items-center justify-center bg-surface-2/80 p-6 backdrop-blur-sm"
-                >
-                    <div className="rounded-2xl border-2 border-dashed border-accent/60 bg-surface-4 px-8 py-10 text-center shadow-2xl">
-                        <Upload className="mx-auto h-8 w-8 text-accent" />
-                        <p className="mt-3 text-base font-semibold text-strong">{t("authoring.drop.overlay")}</p>
-                        <p className="mt-1 text-sm text-dim">{t("authoring.drop.overlayHint")}</p>
-                    </div>
-                </div>
-            )}
+            {fileDragActive && <FileDropOverlay title={t("authoring.drop.overlay")} hint={t("authoring.drop.overlayHint")} />}
 
             {hub && (
                 <ImportDataDialog
