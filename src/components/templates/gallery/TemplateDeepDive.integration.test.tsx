@@ -16,8 +16,14 @@ describe("TemplateDeepDive", () => {
         }
     });
 
-    it("renders nothing outside English or for an unknown slug", () => {
-        const { container, rerender } = render(<TemplateDeepDive locale="de" slug="modern" />);
+    it("renders the German text under German headings", () => {
+        render(<TemplateDeepDive locale="de" slug="lebenslauf" />);
+        expect(screen.getByRole("heading", { name: "Über diese Vorlage" })).toBeInTheDocument();
+        expect(screen.getByText(/Der tabellarische Lebenslauf/)).toBeInTheDocument();
+    });
+
+    it("renders nothing for a language without text or for an unknown slug", () => {
+        const { container, rerender } = render(<TemplateDeepDive locale="fr" slug="modern" />);
         expect(container).toBeEmptyDOMElement();
         rerender(<TemplateDeepDive locale="en" slug="does-not-exist" />);
         expect(container).toBeEmptyDOMElement();

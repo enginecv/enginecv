@@ -2531,7 +2531,7 @@ export const fr: Translations = {
   "gallery.related": "Autres modèles",
   "gallery.backToAll": "Tous les modèles",
   "gallery.previewAlt": "Aperçu du modèle de CV {name} avec un contenu d'exemple",
-  "gallery.summary.modern": "Typographie sans empattement, colonne de dates et filets discrets.",
+  "gallery.summary.modern": "Typographie à empattements, nom centré, filet sous chaque titre et dates à droite.",
   "gallery.summary.ats-plain": "Une colonne sobre sans icônes, pensée pour les logiciels de recrutement.",
   "gallery.summary.sidebar": "Compétences, langues et certifications dans une colonne latérale ; l'expérience prend la large.",
   "gallery.summary.photo-header": "Une photo ronde à côté du nom et les coordonnées sur deux colonnes.",

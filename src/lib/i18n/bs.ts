@@ -2532,7 +2532,7 @@ export const bs: Translations = {
   "gallery.related": "Još šablona",
   "gallery.backToAll": "Svi šabloni",
   "gallery.previewAlt": "Pregled CV šablona {name} s primjerom sadržaja",
-  "gallery.summary.modern": "Čist font bez serifa, s kolonom za datume i diskretnim linijama.",
+  "gallery.summary.modern": "Čist serifni font, centrirano ime, linija ispod svakog naslova i datumi desno.",
   "gallery.summary.ats-plain": "Jedna jednostavna kolona bez ikona, napravljena za ATS sisteme.",
   "gallery.summary.sidebar": "Vještine, jezici i certifikati u bočnoj koloni; iskustvo dobija široku kolonu.",
   "gallery.summary.photo-header": "Okrugla fotografija pored imena i kontakt podaci u dvije kolone.",

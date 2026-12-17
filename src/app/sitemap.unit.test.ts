@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { CRAWL_DISALLOWED_PATHS, PUBLIC_ROUTES, SITE_URL } from "@/lib/site";
 import { getEnabledTools } from "@/lib/tools/registry";
+import { getGalleryTemplates } from "@/lib/templates/gallery";
 import robots from "./robots";
 import sitemap from "./sitemap";
 
@@ -76,9 +77,11 @@ describe("sitemap", () => {
         ]));
     });
 
-    it("lists template gallery pages in English only, localized homepages still listed", async () => {
+    it("lists template gallery pages in the languages with long-form text, localized homepages still listed", async () => {
         const urls = (await sitemap()).map((url) => url.url);
-        expect(urls.filter((url) => /\/(de|bs|fr|es)\/(cv-templates|tools|resources)/.test(url))).toEqual([]);
+        expect(urls.filter((url) => /\/(bs|fr|es)\/cv-templates|\/(de|bs|fr|es)\/(tools|resources)/.test(url))).toEqual([]);
+        expect(urls).toContain(`${SITE_URL}/de/cv-templates`);
+        expect(urls.filter((url) => url.startsWith(`${SITE_URL}/de/cv-templates/`))).toHaveLength(getGalleryTemplates().length);
         expect(urls).toContain(`${SITE_URL}/cv-templates`);
         expect(urls).toContain(`${SITE_URL}/de`);
     });
