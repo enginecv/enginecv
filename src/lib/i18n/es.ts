@@ -2537,7 +2537,7 @@ export const es: Translations = {
   "gallery.related": "Más plantillas",
   "gallery.backToAll": "Todas las plantillas",
   "gallery.previewAlt": "Vista previa de la plantilla de currículum {name} con contenido de ejemplo",
-  "gallery.summary.modern": "Tipografía sin serifa, columna de fechas y líneas discretas.",
+  "gallery.summary.modern": "Tipografía con serifa, nombre centrado, una línea bajo cada título y fechas a la derecha.",
   "gallery.summary.ats-plain": "Una columna sencilla sin iconos, pensada para los sistemas ATS.",
   "gallery.summary.sidebar": "Habilidades, idiomas y certificados en una columna lateral; la experiencia ocupa la ancha.",
   "gallery.summary.photo-header": "Una foto redonda junto al nombre y los datos de contacto en dos columnas.",

@@ -9,12 +9,14 @@ import { useTemplateResume } from "@/components/templates/useTemplateResume";
 import { useTranslation } from "@/lib/i18n";
 import { localizedPath } from "@/lib/i18n/locales";
 import { GALLERY_PATH, galleryTemplatePath, type GalleryTemplate } from "@/lib/templates/gallery";
+import { getLocalizedTemplateProse } from "@/lib/templates/prose";
 import { Button } from "@/components/ui/button";
 
 export function TemplateDetail({ entry, related }: { entry: GalleryTemplate; related: GalleryTemplate[] }) {
     const { t, locale } = useTranslation();
     const templateAction = useTemplateResume();
     const name = templateDisplayMeta(entry.template, t).name;
+    const heading = getLocalizedTemplateProse(locale, entry.slug)?.page.heading ?? t("gallery.detailTitle", { name });
     const pending = templateAction.pendingTemplateId !== null;
     const facts = [
         entry.columns === "two" ? t("gallery.factTwoColumns") : t("gallery.factOneColumn"),
@@ -39,7 +41,7 @@ export function TemplateDetail({ entry, related }: { entry: GalleryTemplate; rel
                 </div>
 
                 <div className="min-w-0">
-                    <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("gallery.detailTitle", { name })}</h1>
+                    <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{heading}</h1>
                     <p className="mt-3 text-base leading-7 text-mid">{t(`gallery.summary.${entry.slug}`)}</p>
 
                     <Button

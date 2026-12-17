@@ -3,6 +3,8 @@ import { OG_LOCALES, localeAlternates, localizedPath, type Locale } from "@/lib/
 import { translate } from "@/lib/i18n/translate";
 import { pageMetadata } from "@/lib/site";
 import { GALLERY_PATH, galleryTemplatePath, type GalleryTemplate } from "@/lib/templates/gallery";
+import { getLocalizedTemplateProse } from "@/lib/templates/prose";
+import { templateDisplayMeta } from "@/lib/templates/template-display";
 
 
 function interpolate(text: string, params: Record<string, string>) {
@@ -20,11 +22,12 @@ export function galleryMetadata(locale: Locale): Metadata {
 }
 
 export function galleryTemplateMetadata(locale: Locale, entry: GalleryTemplate): Metadata {
-    const name = entry.template.meta.name;
+    const { name } = templateDisplayMeta(entry.template, (key) => translate(locale, key));
+    const snippet = getLocalizedTemplateProse(locale, entry.slug)?.page;
     const path = galleryTemplatePath(entry.slug);
     const base = pageMetadata({
-        title: interpolate(translate(locale, "gallery.detailMetaTitle"), { name }),
-        description: interpolate(translate(locale, "gallery.detailMetaDescription"), {
+        title: snippet?.title ?? interpolate(translate(locale, "gallery.detailMetaTitle"), { name }),
+        description: snippet?.description ?? interpolate(translate(locale, "gallery.detailMetaDescription"), {
             name,
             summary: translate(locale, `gallery.summary.${entry.slug}`),
         }),

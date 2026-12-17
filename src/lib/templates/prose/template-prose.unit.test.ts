@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { countWords } from "@/lib/content-depth/word-count";
 import { getGalleryTemplates } from "../gallery";
-import { getTemplateProse, templateProseParagraphs } from "./index";
+import { de } from "@/lib/i18n/de";
+import { getLocalizedTemplateProse, getTemplateProse, templateProseParagraphs } from "./index";
 
 /** Shown text under each English template page, on top of the translated summary and facts. */
 const TEMPLATE_PROSE_MIN = 300;
@@ -39,5 +40,38 @@ describe("template prose", () => {
                 expect(names.some((name) => item.includes(name)), item).toBe(true);
             }
         }
+    });
+});
+
+describe("German template prose", () => {
+    const entries = getGalleryTemplates().map(({ slug }) => ({ slug, prose: getLocalizedTemplateProse("de", slug)! }));
+
+    it("covers every gallery template with enough text to be listed in the sitemap", () => {
+        const thin = entries
+            .map(({ slug, prose }) => ({ slug, words: prose ? countWords(templateProseParagraphs(prose).join("\n\n")) : 0 }))
+            .filter(({ words }) => words < 250);
+        expect(thin).toEqual([]);
+        expect(entries.every(({ slug, prose }) => prose.slug === slug)).toBe(true);
+    });
+
+    it("has a unique title and description that fit a search result", () => {
+        const pages = entries.map(({ prose }) => prose.page);
+        expect(new Set(pages.map(({ title }) => title)).size).toBe(pages.length);
+        expect(new Set(pages.map(({ description }) => description)).size).toBe(pages.length);
+        expect(pages.filter(({ title }) => title.length > 60)).toEqual([]);
+        expect(pages.filter(({ description }) => description.length > 160)).toEqual([]);
+    });
+
+    it("recommends other templates by the names the German site shows", () => {
+        for (const { slug, prose } of entries) {
+            const others = entries.filter((entry) => entry.slug !== slug).map((entry) => de[`template.name.${entry.slug}`]!);
+            for (const item of prose.alternatives) {
+                expect(others.some((name) => item.includes(name)), item).toBe(true);
+            }
+        }
+    });
+
+    it("has no text for languages that were not written yet", () => {
+        expect(getLocalizedTemplateProse("fr", "modern")).toBeUndefined();
     });
 });

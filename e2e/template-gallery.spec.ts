@@ -23,10 +23,11 @@ test.describe("template gallery", () => {
         const html = await (await request.get("/de/cv-templates/lebenslauf")).text();
 
         expect(html).toContain('<html lang="de"');
-        expect(html).toContain("<title>Lebenslauf-Vorlage Lebenslauf | EngineCV</title>");
+        expect(html).toContain("<title>Lebenslauf-Vorlage kostenlos, tabellarisch | EngineCV</title>");
         expect(html).toMatch(/<link rel="canonical" href="[^"]*\/de\/cv-templates\/lebenslauf"/);
         expect(html).toContain('hrefLang="x-default"');
         expect(html).toContain("Für wen sie passt");
+        expect(html).toContain("Über diese Vorlage");
     });
 
     test("every template page has a unique title", async ({ request }) => {

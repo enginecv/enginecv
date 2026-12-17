@@ -16,6 +16,7 @@ import { entryPath, exampleAlternates, indexAlternates as exampleIndexAlternates
 import { isAppOnly } from "@/lib/hosted";
 import { GUIDES_PATH, PUBLIC_ROUTES, SITE_URL } from "@/lib/site";
 import { GALLERY_PATH, galleryTemplatePath, getGalleryTemplates } from "@/lib/templates/gallery";
+import { hasTemplateProse } from "@/lib/templates/prose";
 import { TOOLS_PATH, getEnabledTools, toolPath } from "@/lib/tools/registry";
 
 // Pages that exist in every locale; each is listed once per locale with hreflang.
@@ -51,15 +52,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...(LOCALIZED_ROUTES.has(path) ? { alternates: { languages: languageAlternates(path) } } : {}),
     } satisfies MetadataRoute.Sitemap[number]));
 
-    // Gallery and tool pages are listed in English only. Their translations are
-    // short chrome translations (about 70-200 words each) that stay reachable and
-    // linked from the language switcher, but are not advertised until each has
-    // enough original content to stand on its own.
-    const galleryPages = GALLERY_ROUTES.map((path) => ({
-        url: absolute(path),
+    // Gallery pages are listed in the languages that have long-form template text,
+    // tool pages in English only. The other translations are short chrome
+    // translations (about 70-200 words each) that stay reachable and linked from
+    // the language switcher, but are not advertised until each has enough
+    // original content to stand on its own.
+    const galleryPages = LOCALES.filter(hasTemplateProse).flatMap((locale) => GALLERY_ROUTES.map((path) => ({
+        url: absolute(localizedPath(path, locale)),
         changeFrequency: "monthly",
         priority: path === GALLERY_PATH ? 0.8 : 0.7,
-    } satisfies MetadataRoute.Sitemap[number]));
+    } satisfies MetadataRoute.Sitemap[number])));
 
     const toolRoutes = [TOOLS_PATH, ...getEnabledTools().map(({ slug }) => toolPath(slug)), RESOURCES_PATH];
     const toolPages = toolRoutes.map((path) => ({
