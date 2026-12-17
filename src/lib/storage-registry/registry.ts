@@ -1,3 +1,5 @@
+import { isAppOnly } from "@/lib/hosted";
+
 /**
  * Every kind of item EngineCV can leave in a browser, in one place. The
  * Your data page, the data export, "delete all my data" and the cookie
@@ -118,6 +120,8 @@ export function matchEntry(found: FoundKey): RegistryEntry | null {
 
 /** Entries page script cannot see: listed as "may exist" instead of being found. */
 export function invisibleEntries(): RegistryEntry[] {
+    // Cloudflare sets these on enginecv.app, not on a self-hosted copy.
+    if (isAppOnly()) return [];
     const entries: readonly RegistryEntry[] = STORAGE_REGISTRY;
     return entries.filter((entry) => !entry.jsReadable);
 }

@@ -87,7 +87,9 @@ export const clientPreferencesSchema = z.object({
         // that cannot be read from the CV itself (opening Customize).
         checklistHidden: z.boolean().catch(false).default(false),
         customizeSeen: z.boolean().catch(false).default(false),
-    }).default({ printTipSeen: false, checklistHidden: false, customizeSeen: false }),
+        // Self-hosted copies: the dashboard note that CVs stay in this browser.
+        browserNoteHidden: z.boolean().catch(false).default(false),
+    }).default({ printTipSeen: false, checklistHidden: false, customizeSeen: false, browserNoteHidden: false }),
 });
 
 export const clientPreferencesEnvelopeSchema = z.object({

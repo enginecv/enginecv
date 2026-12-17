@@ -100,6 +100,9 @@ export const en: Record<string, string> = {
     "yourData.server.ads": "EngineCV shows no ads, and no advertiser receives anything about you.",
     "yourData.server.contact": "Questions or requests about your data: use the contact page.",
     "yourData.server.contactLink": "Contact",
+    "yourData.server.selfHosted.title": "What the server keeps",
+    "yourData.server.selfHosted.logs": "Whoever runs this copy of EngineCV may keep standard request logs, such as IP address and page.",
+    "yourData.server.selfHosted.nothingSent": "This copy sends no page statistics, export counts or feedback to EngineCV.",
 
     // Download
     "yourData.download.title": "Download my data",

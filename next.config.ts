@@ -3,6 +3,7 @@ import { createMDX } from "fumadocs-mdx/next";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { APP_ONLY_REDIRECTS, isAppOnly } from "./src/lib/hosted";
 
 const withMDX = createMDX();
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
@@ -22,7 +23,10 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["localhost", "127.0.0.1", ...localIpv4Hosts],
   // The in-app changelog page was dropped; send old links to the repository.
   async redirects() {
-    return [{ source: "/changelog", destination: "https://github.com/enginecv/enginecv", permanent: true }];
+    return [
+      { source: "/changelog", destination: "https://github.com/enginecv/enginecv", permanent: true },
+      ...(isAppOnly() ? APP_ONLY_REDIRECTS : []),
+    ];
   },
   turbopack: {
     root: projectRoot,

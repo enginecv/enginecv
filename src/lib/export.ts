@@ -39,8 +39,8 @@ export type ExportMessages = {
 };
 
 const DEFAULT_EXPORT_MESSAGES: ExportMessages = {
-    secureEncryptedExportUnavailable: "Secure encrypted export is not available in this browser.",
-    secureEncryptedImportUnavailable: "Secure encrypted import is not available in this browser.",
+    secureEncryptedExportUnavailable: "Browsers only allow encryption over https or on localhost. Open EngineCV there to export an encrypted file.",
+    secureEncryptedImportUnavailable: "Browsers only allow decryption over https or on localhost. Open EngineCV there to import this file.",
     decryptionFailed: "The decryption key is incorrect or the encrypted file is corrupted.",
     printDialogUnavailable: "Unable to open the browser print dialog. Please allow pop-ups and try again.",
     encryptionKeyRequired: "Enter an encryption key before exporting.",

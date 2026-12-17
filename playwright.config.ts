@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 3100);
 const baseURL = `http://localhost:${PORT}`;
+/** Address of a running self-hosted copy (`npm run build && npm start`, or the Docker image) to test. */
+const selfHostedURL = process.env.PLAYWRIGHT_SELF_HOSTED_URL;
 
 export default defineConfig({
     testDir: "./e2e",
@@ -19,7 +21,7 @@ export default defineConfig({
         baseURL,
         trace: "on-first-retry",
     },
-    webServer: [
+    webServer: selfHostedURL ? [] : [
         {
             command: `npm run dev -- --port ${PORT}`,
             url: baseURL,
@@ -27,10 +29,19 @@ export default defineConfig({
             timeout: 120_000,
         },
     ],
-    projects: [
+    projects: selfHostedURL ? [
+        {
+            name: "self-hosted",
+            testMatch: "**/self-hosted.spec.ts",
+            use: {
+                ...devices["Desktop Chrome"],
+                baseURL: selfHostedURL,
+            },
+        },
+    ] : [
         {
             name: "chromium",
-            testIgnore: ["**/parse-pdf.spec.ts"],
+            testIgnore: ["**/parse-pdf.spec.ts", "**/self-hosted.spec.ts"],
             use: {
                 ...devices["Desktop Chrome"],
             },

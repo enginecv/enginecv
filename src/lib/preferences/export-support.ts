@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { useClientPreferencesStore } from "./store";
-import { isHostedDeployment } from "@/lib/hosted";
+import { isAppOnly, isHostedDeployment } from "@/lib/hosted";
 
 export const EXPORT_SUPPORT_PROMPT_MILESTONES = [1, 5, 15] as const;
 
@@ -16,7 +16,8 @@ export function recordSuccessfulExport(): boolean {
     const next = preferences.support.successfulExportCount + 1;
     updateSection("support", { successfulExportCount: next });
 
-    return !preferences.support.exportPromptDismissed && isExportSupportMilestone(next);
+    // A self-hosted copy has one support link on the dashboard and never asks.
+    return !isAppOnly() && !preferences.support.exportPromptDismissed && isExportSupportMilestone(next);
 }
 
 export function dismissExportSupportPrompt(): void {

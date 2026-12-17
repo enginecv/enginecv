@@ -13,6 +13,7 @@ import { isLegalNoticeReady } from "@/lib/legal-operator";
 import { DEFAULT_LOCALE, PREFIXED_LOCALES, localeAlternates, localizedPath } from "@/lib/i18n/locales";
 import { RESOURCES_PATH } from "@/lib/resources";
 import { entryPath, exampleAlternates, indexAlternates as exampleIndexAlternates, indexLocales as exampleIndexLocales, publishedEntries, roleExamplePath } from "@/lib/role-examples/rules";
+import { isAppOnly } from "@/lib/hosted";
 import { GUIDES_PATH, PUBLIC_ROUTES, SITE_URL } from "@/lib/site";
 import { GALLERY_PATH, galleryTemplatePath, getGalleryTemplates } from "@/lib/templates/gallery";
 import { TOOLS_PATH, getEnabledTools, toolPath } from "@/lib/tools/registry";
@@ -39,6 +40,7 @@ function withLanguages(entry: MetadataRoute.Sitemap[number], languages: Record<s
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+    if (isAppOnly()) return [];
     // The legal notice is listed only once the operator details are filled in.
     // The blog index is listed with the blog below, once per language that has posts.
     const routes: string[] = [...PUBLIC_ROUTES.filter((path) => path !== "/blog"), ...(isLegalNoticeReady() ? ["/impressum"] : [])];

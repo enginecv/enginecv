@@ -3,7 +3,7 @@
 import { ExternalLink, Lightbulb } from "lucide-react";
 import { useTranslation } from "@/lib/i18n";
 import { getGuideForSection } from "@/lib/guides/registry";
-import { guidePath } from "@/lib/site";
+import { articleHref, guidePath } from "@/lib/site";
 
 /**
  * Get Tips: opens the section's guide in a new tab so the editor and its
@@ -17,7 +17,7 @@ export function GetTipsLink({ sectionId, className }: { sectionId: string; class
 
     return (
         <a
-            href={guidePath(guide.slug)}
+            href={articleHref(guidePath(guide.slug))}
             target="_blank"
             rel="noopener"
             data-testid="get-tips-link"

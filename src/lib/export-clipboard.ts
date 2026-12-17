@@ -18,6 +18,29 @@ function isPermissionError(error: unknown): boolean {
 }
 
 /**
+ * Copying on plain http, where browsers leave out `navigator.clipboard` (a self-hosted copy on a home
+ * network). Deprecated, but the only way there. Returns false when the browser refuses.
+ */
+function copyWithoutClipboardApi(payload: Record<string, string>): boolean {
+    if (typeof document === "undefined" || typeof document.execCommand !== "function") return false;
+    let copied = false;
+    const fill = (event: ClipboardEvent) => {
+        if (!event.clipboardData) return;
+        // Ahead of the page's own copy handlers.
+        event.stopImmediatePropagation();
+        event.preventDefault();
+        for (const [type, text] of Object.entries(payload)) event.clipboardData.setData(type, text);
+        copied = true;
+    };
+    window.addEventListener("copy", fill, true);
+    try {
+        return document.execCommand("copy") && copied;
+    } finally {
+        window.removeEventListener("copy", fill, true);
+    }
+}
+
+/**
  * Copies the resume as rich HTML plus plain text, falling back to plain text
  * where `ClipboardItem` is missing or rejects. Both payloads are serialized
  * before the first await: Safari drops the user gesture across async gaps.
@@ -27,7 +50,10 @@ export async function copyResumeToClipboard(model: DocumentModel, accentColor?: 
     const html = toHtmlFragment(model, accentColor);
     const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
 
-    if (!clipboard) throw new ClipboardDeniedError();
+    if (!clipboard) {
+        if (copyWithoutClipboardApi({ "text/html": html, "text/plain": plain })) return "rich";
+        throw new ClipboardDeniedError();
+    }
 
     if (typeof ClipboardItem !== "undefined" && typeof clipboard.write === "function") {
         try {
@@ -61,7 +87,10 @@ export async function copyResumeToClipboard(model: DocumentModel, accentColor?: 
  */
 export async function copyTextToClipboard(text: string | Promise<string>): Promise<void> {
     const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
-    if (!clipboard) throw new ClipboardDeniedError();
+    if (!clipboard) {
+        if (copyWithoutClipboardApi({ "text/plain": await text })) return;
+        throw new ClipboardDeniedError();
+    }
 
     if (typeof text !== "string" && typeof ClipboardItem !== "undefined" && typeof clipboard.write === "function") {
         const promised = text.then((value) => new Blob([value], { type: "text/plain" }));

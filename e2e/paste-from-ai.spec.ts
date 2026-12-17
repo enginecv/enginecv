@@ -178,10 +178,10 @@ test("Import JSON routes an authoring file to the summary", async ({ page }) => 
     await expect(page.getByTestId("paste-from-ai-summary-name")).toContainText("Dropped File Person");
 });
 
-test("a dropped file that is not JSON is refused and creates nothing", async ({ page }) => {
+test("a dropped file that cannot be imported is refused and creates nothing", async ({ page }) => {
     await page.goto("/dashboard");
-    await dropFile(page, { name: "notes.txt", type: "text/plain", text: "just notes" });
-    await expect(page.getByText("Only JSON, ZIP, CSV, PDF and XML files can be dropped here. Nothing was imported.")).toBeVisible();
+    await dropFile(page, { name: "photo.png", type: "image/png", text: "not a CV" });
+    await expect(page.getByText(/Word \(\.docx\) and text files can be dropped here\. Nothing was imported\./)).toBeVisible();
     await expect(hubDialog(page)).toHaveCount(0);
     expect(await savedResumes(page)).toEqual([]);
 });

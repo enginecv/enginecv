@@ -114,7 +114,9 @@ export function WorkspacePanel({ onClose, initialActivityDocId }: { onClose: () 
                 <div className="mt-4 space-y-3" data-testid={`workspace-phase-${state.phase}`}>
                     {state.phase === "loading" && <Loader2 className="h-5 w-5 animate-spin text-faint" aria-label={t("dashboard.saving")} />}
 
-                    {state.phase === "unsupported" && (isBraveBrowser()
+                    {state.phase === "unsupported" && (window.isSecureContext === false
+                        ? <p className="rounded-xl border border-edge bg-surface-1 p-3 text-sm text-mid" data-testid="workspace-needs-https">{t("workspace.panel.needsHttps")}</p>
+                        : isBraveBrowser()
                         ? <BraveFolderHelp />
                         : <p className="rounded-xl border border-edge bg-surface-1 p-3 text-sm text-mid" data-testid="workspace-unsupported">{t("workspace.panel.unsupported")}</p>)}
 

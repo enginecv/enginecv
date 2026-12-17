@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { Dialog, DialogClose } from "@/components/ui/dialog";
 import { useTranslation } from "@/lib/i18n";
 import type { ResumeExportFormat } from "@/lib/export-formats";
+import { isAppOnly } from "@/lib/hosted";
 import { getKofiUrl } from "@/lib/support";
 import { Button } from "@/components/ui/button";
 
@@ -148,16 +149,18 @@ export function ExportDialogFrame({
                 </div>
 
                 <div className="flex shrink-0 flex-col gap-3 border-t border-edge px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
-                    <a
-                        href={getKofiUrl("export-dialog")}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex h-8 items-center gap-2 self-start rounded-lg px-2.5 text-xs text-faint transition-colors hover:bg-edge/60 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                    >
-                        <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
-                        {t("landing.support.cta")}
-                    </a>
-                    <div className="flex items-center justify-end gap-2">
+                    {!isAppOnly() && (
+                        <a
+                            href={getKofiUrl("export-dialog")}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex h-8 items-center gap-2 self-start rounded-lg px-2.5 text-xs text-faint transition-colors hover:bg-edge/60 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        >
+                            <Coffee className="h-3.5 w-3.5" aria-hidden="true" />
+                            {t("landing.support.cta")}
+                        </a>
+                    )}
+                    <div className="flex items-center justify-end gap-2 sm:ml-auto">
                         <Button type="button" onClick={onClose} variant="ghost" size="sm">
                             {t("dashboard.cancel")}
                         </Button>

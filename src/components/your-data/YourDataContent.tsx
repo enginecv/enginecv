@@ -5,6 +5,7 @@ import { DeleteScopeDiagram } from "@/components/diagrams/DeleteScopeDiagram";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
+import { isAppOnly } from "@/lib/hosted";
 import { collectInventory, type Inventory } from "@/lib/storage-registry/inventory";
 import { useStorageMessages, type StorageTranslate } from "@/lib/storage-registry/messages";
 import { SERVER_STATEMENT_KEYS } from "@/lib/storage-registry/server-statement";
@@ -89,17 +90,19 @@ export function YourDataContent({ actions }: { actions?: (props: { inventory: In
                         </LegalSection>
                     )}
 
-                    <LegalSection title={ts("yourData.invisible.title")}>
-                        <p>{ts("yourData.invisible.intro")}</p>
-                        <ul className="list-disc space-y-2 pl-6">
-                            {load.inventory.invisible.map((entry) => (
-                                <li key={entry.id}>
-                                    <code>{entry.name}</code> ({ts(`storage.owner.${entry.owner}`)}): {ts(`storage.purpose.${entry.id}`)}{" "}
-                                    <span className="text-mid">{ts(`storage.how.${entry.removable}`)}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </LegalSection>
+                    {load.inventory.invisible.length > 0 && (
+                        <LegalSection title={ts("yourData.invisible.title")}>
+                            <p>{ts("yourData.invisible.intro")}</p>
+                            <ul className="list-disc space-y-2 pl-6">
+                                {load.inventory.invisible.map((entry) => (
+                                    <li key={entry.id}>
+                                        <code>{entry.name}</code> ({ts(`storage.owner.${entry.owner}`)}): {ts(`storage.purpose.${entry.id}`)}{" "}
+                                        <span className="text-mid">{ts(`storage.how.${entry.removable}`)}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </LegalSection>
+                    )}
                 </>
             )}
 
@@ -109,13 +112,15 @@ export function YourDataContent({ actions }: { actions?: (props: { inventory: In
                 <DeleteScopeDiagram />
             </LegalSection>
 
-            <LegalSection title={ts("yourData.server.title")}>
+            <LegalSection title={ts(isAppOnly() ? "yourData.server.selfHosted.title" : "yourData.server.title")}>
                 <ul className="list-disc space-y-2 pl-6">
                     {SERVER_STATEMENT_KEYS.map((key) => <li key={key}>{ts(key)}</li>)}
                 </ul>
-                <p>
-                    <Link href="/contact" className="underline">{ts("yourData.server.contactLink")}</Link>
-                </p>
+                {!isAppOnly() && (
+                    <p>
+                        <Link href="/contact" className="underline">{ts("yourData.server.contactLink")}</Link>
+                    </p>
+                )}
             </LegalSection>
         </LegalPage>
     );

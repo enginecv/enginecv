@@ -1,4 +1,4 @@
-import { blogPostPath } from "@/lib/site";
+import { articleHref, blogPostPath } from "@/lib/site";
 
 /** Blog articles the letter editor links to from its sections. Each id has a `letters.tips.<id>` label. */
 export const LETTER_TIPS = {
@@ -23,5 +23,5 @@ export const SECTION_TIPS: Record<LetterTipSection, readonly LetterTipId[]> = {
 
 /** The articles are written in English, so the link always goes to the English page. */
 export function letterTipHref(id: LetterTipId): string {
-    return blogPostPath(LETTER_TIPS[id]);
+    return articleHref(blogPostPath(LETTER_TIPS[id]));
 }
