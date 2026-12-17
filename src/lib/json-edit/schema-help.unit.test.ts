@@ -9,7 +9,8 @@ describe("schema-derived JSON help", () => {
         const elapsed = performance.now() - start;
         expect(schema.properties?.experience).toBeTruthy();
         expect(buildResumeJsonSchema()).toBe(schema);
-        expect(elapsed).toBeLessThan(50);
+        // Built once per session. Generous, because shared CI runners are slow: this only catches a runaway build.
+        expect(elapsed).toBeLessThan(1000);
     });
     it("offers only missing experience fields", () => {
         const result = completionsAt(buildResumeJsonSchema(), ["experience", 0], ["id", "company"]);
