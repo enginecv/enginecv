@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
     CV_LANGUAGE_OPTIONS,
     formatCvDate,
+    formatCvLanguageLevel,
     getCvLanguageLabels,
     getDefaultCvDateFormat,
 } from "./cv-language";
@@ -47,5 +48,15 @@ describe("getCvLanguageLabels", () => {
             expect(labels.languages, `${option.value} languages`).toBeTruthy();
             expect(labels.languageAssessment, `${option.value} assessment`).toBeTruthy();
         }
+    });
+});
+
+describe("formatCvLanguageLevel", () => {
+    it("shows a native level in the CV's language and leaves other levels as typed", () => {
+        expect(formatCvLanguageLevel("Native", getCvLanguageLabels("bs"))).toBe("Maternji");
+        expect(formatCvLanguageLevel("Native", getCvLanguageLabels("de"))).toBe("Muttersprache");
+        expect(formatCvLanguageLevel("Native", getCvLanguageLabels("en"))).toBe("Native");
+        expect(formatCvLanguageLevel("C1", getCvLanguageLabels("bs"))).toBe("C1");
+        expect(formatCvLanguageLevel("", getCvLanguageLabels("bs"))).toBe("");
     });
 });

@@ -1,3 +1,5 @@
+import { isNativeLanguageFluency } from "./schema";
+
 type CvLabelSet = {
     nativeLabel: string;
     locale: string;
@@ -47,6 +49,8 @@ type CvDocumentLabelSet = {
     languageIssuerAssessed: string;
     languageAssessmentIdValue: string;
     languageMotherTongues: string;
+    /** Shown in place of the stored "Native" level. */
+    languageNative: string;
     languageUnderstanding: string;
     languageSpeaking: string;
     languageWriting: string;
@@ -827,6 +831,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Issued by an organisation",
         languageAssessmentIdValue: "Assessment ID: {id}",
         languageMotherTongues: "Mother tongue(s)",
+        languageNative: "Native",
         languageUnderstanding: "Understanding",
         languageSpeaking: "Speaking",
         languageWriting: "Writing",
@@ -854,6 +859,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Izdala organizacija",
         languageAssessmentIdValue: "ID procjene: {id}",
         languageMotherTongues: "Maternji jezik(ci)",
+        languageNative: "Maternji",
         languageUnderstanding: "Razumijevanje",
         languageSpeaking: "Govor",
         languageWriting: "Pisanje",
@@ -881,6 +887,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Von Organisation ausgestellt",
         languageAssessmentIdValue: "Nachweis-ID: {id}",
         languageMotherTongues: "Muttersprache(n)",
+        languageNative: "Muttersprache",
         languageUnderstanding: "Verstehen",
         languageSpeaking: "Sprechen",
         languageWriting: "Schreiben",
@@ -908,6 +915,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Emitido por una organización",
         languageAssessmentIdValue: "ID de evaluación: {id}",
         languageMotherTongues: "Lengua(s) materna(s)",
+        languageNative: "Nativo",
         languageUnderstanding: "Comprensión",
         languageSpeaking: "Habla",
         languageWriting: "Expresión escrita",
@@ -935,6 +943,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Délivré par un organisme",
         languageAssessmentIdValue: "Identifiant : {id}",
         languageMotherTongues: "Langue(s) maternelle(s)",
+        languageNative: "Langue maternelle",
         languageUnderstanding: "Comprendre",
         languageSpeaking: "Parler",
         languageWriting: "Écrire",
@@ -962,6 +971,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Rilasciato da un'organizzazione",
         languageAssessmentIdValue: "ID valutazione: {id}",
         languageMotherTongues: "Lingua/e madre",
+        languageNative: "Madrelingua",
         languageUnderstanding: "Comprensione",
         languageSpeaking: "Parlato",
         languageWriting: "Produzione scritta",
@@ -989,6 +999,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Emitido por uma organização",
         languageAssessmentIdValue: "ID da avaliação: {id}",
         languageMotherTongues: "Língua(s) materna(s)",
+        languageNative: "Nativo",
         languageUnderstanding: "Compreender",
         languageSpeaking: "Falar",
         languageWriting: "Escrever",
@@ -1016,6 +1027,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Uitgegeven door een organisatie",
         languageAssessmentIdValue: "Beoordelings-ID: {id}",
         languageMotherTongues: "Moedertaal/-talen",
+        languageNative: "Moedertaal",
         languageUnderstanding: "Begrijpen",
         languageSpeaking: "Spreken",
         languageWriting: "Schrijven",
@@ -1043,6 +1055,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Wydane przez organizację",
         languageAssessmentIdValue: "ID oceny: {id}",
         languageMotherTongues: "Język(i) ojczysty(e)",
+        languageNative: "Ojczysty",
         languageUnderstanding: "Rozumienie",
         languageSpeaking: "Mówienie",
         languageWriting: "Pisanie",
@@ -1070,6 +1083,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Vydáno organizací",
         languageAssessmentIdValue: "ID hodnocení: {id}",
         languageMotherTongues: "Mateřský jazyk(y)",
+        languageNative: "Rodilý mluvčí",
         languageUnderstanding: "Porozumění",
         languageSpeaking: "Mluvení",
         languageWriting: "Psaní",
@@ -1097,6 +1111,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Vydané organizáciou",
         languageAssessmentIdValue: "ID hodnotenia: {id}",
         languageMotherTongues: "Materinský jazyk(y)",
+        languageNative: "Materinský jazyk",
         languageUnderstanding: "Porozumenie",
         languageSpeaking: "Hovorenie",
         languageWriting: "Písanie",
@@ -1124,6 +1139,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Izdala organizacija",
         languageAssessmentIdValue: "ID ocene: {id}",
         languageMotherTongues: "Materni jezik(i)",
+        languageNative: "Materni jezik",
         languageUnderstanding: "Razumevanje",
         languageSpeaking: "Govorjenje",
         languageWriting: "Pisanje",
@@ -1151,6 +1167,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Izdala organizacija",
         languageAssessmentIdValue: "ID procjene: {id}",
         languageMotherTongues: "Materinski jezik(ci)",
+        languageNative: "Materinski",
         languageUnderstanding: "Razumijevanje",
         languageSpeaking: "Govor",
         languageWriting: "Pisanje",
@@ -1178,6 +1195,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Izdala organizacija",
         languageAssessmentIdValue: "ID procene: {id}",
         languageMotherTongues: "Maternji jezik(ci)",
+        languageNative: "Maternji",
         languageUnderstanding: "Razumevanje",
         languageSpeaking: "Govor",
         languageWriting: "Pisanje",
@@ -1205,6 +1223,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Emis de o organizație",
         languageAssessmentIdValue: "ID evaluare: {id}",
         languageMotherTongues: "Limba(ile) maternă(e)",
+        languageNative: "Limba maternă",
         languageUnderstanding: "Înțelegere",
         languageSpeaking: "Vorbire",
         languageWriting: "Scriere",
@@ -1232,6 +1251,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Szervezet által kiadva",
         languageAssessmentIdValue: "Értékelési azonosító: {id}",
         languageMotherTongues: "Anyanyelv(ek)",
+        languageNative: "Anyanyelv",
         languageUnderstanding: "Szövegértés",
         languageSpeaking: "Beszéd",
         languageWriting: "Írás",
@@ -1259,6 +1279,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Bir kuruluş tarafından verildi",
         languageAssessmentIdValue: "Değerlendirme Kimliği: {id}",
         languageMotherTongues: "Anadil(ler)",
+        languageNative: "Ana dil",
         languageUnderstanding: "Anlama",
         languageSpeaking: "Konuşma",
         languageWriting: "Yazma",
@@ -1286,6 +1307,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Lëshuar nga një organizatë",
         languageAssessmentIdValue: "ID e vlerësimit: {id}",
         languageMotherTongues: "Gjuha amtare",
+        languageNative: "Gjuha amtare",
         languageUnderstanding: "Të kuptuarit",
         languageSpeaking: "Të folurit",
         languageWriting: "Të shkruarit",
@@ -1313,6 +1335,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Organisaation myöntämä",
         languageAssessmentIdValue: "Arvioinnin tunnus: {id}",
         languageMotherTongues: "Äidinkieli/-kielet",
+        languageNative: "Äidinkieli",
         languageUnderstanding: "Ymmärtäminen",
         languageSpeaking: "Puhuminen",
         languageWriting: "Kirjoittaminen",
@@ -1340,6 +1363,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Utfärdad av en organisation",
         languageAssessmentIdValue: "Bedömnings-ID: {id}",
         languageMotherTongues: "Modersmål",
+        languageNative: "Modersmål",
         languageUnderstanding: "Förståelse",
         languageSpeaking: "Tala",
         languageWriting: "Skriva",
@@ -1367,6 +1391,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Utstedt av en organisasjon",
         languageAssessmentIdValue: "Vurderings-ID: {id}",
         languageMotherTongues: "Morsmål",
+        languageNative: "Morsmål",
         languageUnderstanding: "Forståelse",
         languageSpeaking: "Muntlig",
         languageWriting: "Skriftlig",
@@ -1394,6 +1419,7 @@ const CV_DOCUMENT_LABELS: Record<string, CvDocumentLabelSet> = {
         languageIssuerAssessed: "Udstedt af en organisation",
         languageAssessmentIdValue: "Vurderings-ID: {id}",
         languageMotherTongues: "Modersmål",
+        languageNative: "Modersmål",
         languageUnderstanding: "Forståelse",
         languageSpeaking: "Tale",
         languageWriting: "Skrivning",
@@ -1475,6 +1501,11 @@ export function getCvLanguageLabels(language: string) {
         ...CV_LANGUAGE_LABELS[resolvedLanguage],
         ...documentLabels,
     };
+}
+
+/** A language level as the CV shows it: a native level in the CV's language, anything else as typed. */
+export function formatCvLanguageLevel(fluency: string, labels: { languageNative: string }): string {
+    return isNativeLanguageFluency(fluency) ? labels.languageNative : fluency;
 }
 
 function getCvLocale(language: string) {
