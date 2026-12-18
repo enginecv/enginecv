@@ -1464,6 +1464,8 @@ export const en: Translations = {
   "importHub.github.cancel": "Close GitHub",
   "importHub.supported": "Supported files",
   "importHub.linkedin.howTo": "How to get a LinkedIn archive",
+  "importHub.paste.step1Title": "Give your AI the instructions",
+  "importHub.paste.step1Body": "Copy them, paste them into a chat with your AI, and add your notes or old CV. It answers in a format EngineCV can read.",
   "importHub.paste.label": "Paste the answer here",
   "importHub.paste.add": "Add",
   "importHub.paste.invalid": "No CV found in this text. Paste the whole answer, including the JSON.",

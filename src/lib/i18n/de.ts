@@ -1464,6 +1464,8 @@ export const de: Translations = {
   "importHub.github.cancel": "GitHub schließen",
   "importHub.supported": "Unterstützte Dateien",
   "importHub.linkedin.howTo": "So bekommst du ein LinkedIn-Archiv",
+  "importHub.paste.step1Title": "Gib deiner KI die Anleitung",
+  "importHub.paste.step1Body": "Kopiere sie, füge sie in den Chat mit deiner KI ein und ergänze deine Notizen oder deinen alten Lebenslauf. Sie antwortet in einem Format, das EngineCV lesen kann.",
   "importHub.paste.label": "Antwort hier einfügen",
   "importHub.paste.add": "Hinzufügen",
   "importHub.paste.invalid": "In diesem Text wurde kein Lebenslauf gefunden. Füge die ganze Antwort samt JSON ein.",

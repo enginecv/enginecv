@@ -1,6 +1,6 @@
 "use client";
 
-import { Braces, ClipboardPaste, ExternalLink, Euro, FileText, Github, Linkedin, Loader2, Sparkles, Upload, type LucideIcon } from "lucide-react";
+import { Braces, Check, ClipboardPaste, Copy, ExternalLink, Euro, FileText, Github, Linkedin, Loader2, Sparkles, Upload, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { AUTHORING_SCHEMA_URL, MAX_AUTHORING_TEXT_BYTES, buildAiInstructions } from "@/lib/agent/authoring";
 import { copyTextToClipboard } from "@/lib/export-clipboard";
@@ -247,64 +247,73 @@ export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, ini
                 );
             case "paste-ai":
                 return (
-                    <section className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-3">
-                            <label htmlFor="import-hub-paste" className="min-w-0 flex-1 text-sm text-bright">{t("importHub.paste.label")}</label>
-                            <button
-                                type="button"
-                                onClick={() => void copyInstructions()}
-                                data-testid="paste-from-ai-copy-instructions"
-                                className="min-h-11 rounded-md px-2 text-xs text-accent outline-none hover:underline focus-visible:ring-1 focus-visible:ring-accent"
-                            >
-                                {t("authoring.copyInstructions")}
-                            </button>
-                        </div>
-                        <a
-                            href={new URL(AUTHORING_SCHEMA_URL).pathname}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            data-testid="paste-from-ai-format-link"
-                            className="inline-flex items-center gap-1.5 text-xs text-faint underline-offset-4 hover:text-strong hover:underline"
-                        >
-                            {t("authoring.formatLink")}
-                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                        </a>
-                        <p role="status" data-testid="paste-from-ai-copy-status" className={copyState === "copied" ? "text-xs text-accent" : "sr-only"}>
-                            {copyState === "copied" ? t("authoring.copyInstructionsDone") : ""}
-                        </p>
-                        {copyState === "denied" && (
+                    <ol className="space-y-3">
+                        <li className="space-y-3 rounded-xl border border-edge bg-surface-1 p-3.5">
                             <div>
-                                <p className="mb-1 text-xs text-faint">{t("authoring.copyInstructionsFallback")}</p>
-                                <textarea
-                                    readOnly
-                                    value={instructions}
-                                    rows={4}
-                                    aria-label={t("authoring.copyInstructions")}
-                                    onFocus={(event) => event.currentTarget.select()}
-                                    className={fieldClass("text-xs")}
-                                />
+                                <p className="text-sm font-medium text-strong">1. {t("importHub.paste.step1Title")}</p>
+                                <p className="mt-1 text-sm leading-6 text-mid">{t("importHub.paste.step1Body")}</p>
                             </div>
-                        )}
-                        <textarea
-                            id="import-hub-paste"
-                            data-testid="paste-from-ai-input"
-                            maxLength={MAX_AUTHORING_TEXT_BYTES * 2}
-                            value={pasted}
-                            onChange={(event) => setPasted(event.target.value)}
-                            rows={10}
-                            className={fieldClass()}
-                        />
-                        {errorBox}
-                        <Button
-                            type="button"
-                            disabled={!pasted.trim()}
-                            onClick={() => void addPasted()}
-                            data-testid="paste-from-ai-add"
-                            variant="secondary" size="lg"
-                        >
-                            {t("importHub.paste.add")}
-                        </Button>
-                    </section>
+                            <div className="flex flex-wrap items-center gap-3">
+                                <Button
+                                    type="button"
+                                    onClick={() => void copyInstructions()}
+                                    data-testid="paste-from-ai-copy-instructions"
+                                    size="lg"
+                                >
+                                    {copyState === "copied" ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                                    {t("authoring.copyInstructions")}
+                                </Button>
+                                <a
+                                    href={new URL(AUTHORING_SCHEMA_URL).pathname}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    data-testid="paste-from-ai-format-link"
+                                    className="inline-flex items-center gap-1.5 text-xs text-faint underline-offset-4 hover:text-strong hover:underline"
+                                >
+                                    {t("authoring.formatLink")}
+                                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                </a>
+                            </div>
+                            <p role="status" data-testid="paste-from-ai-copy-status" className={copyState === "copied" ? "text-xs text-accent" : "sr-only"}>
+                                {copyState === "copied" ? t("authoring.copyInstructionsDone") : ""}
+                            </p>
+                            {copyState === "denied" && (
+                                <div>
+                                    <p className="mb-1 text-xs text-faint">{t("authoring.copyInstructionsFallback")}</p>
+                                    <textarea
+                                        readOnly
+                                        value={instructions}
+                                        rows={4}
+                                        aria-label={t("authoring.copyInstructions")}
+                                        onFocus={(event) => event.currentTarget.select()}
+                                        className={fieldClass("text-xs")}
+                                    />
+                                </div>
+                            )}
+                        </li>
+                        <li className="space-y-3 rounded-xl border border-edge bg-surface-1 p-3.5">
+                            <label htmlFor="import-hub-paste" className="block text-sm font-medium text-strong">2. {t("importHub.paste.label")}</label>
+                            <textarea
+                                id="import-hub-paste"
+                                data-testid="paste-from-ai-input"
+                                maxLength={MAX_AUTHORING_TEXT_BYTES * 2}
+                                value={pasted}
+                                onChange={(event) => setPasted(event.target.value)}
+                                rows={8}
+                                className={fieldClass()}
+                            />
+                            {errorBox}
+                            <Button
+                                type="button"
+                                disabled={!pasted.trim()}
+                                onClick={() => void addPasted()}
+                                data-testid="paste-from-ai-add"
+                                variant="secondary" size="lg"
+                            >
+                                {t("importHub.paste.add")}
+                            </Button>
+                        </li>
+                    </ol>
                 );
             case "github":
                 return (
