@@ -1464,6 +1464,8 @@ export const bs: Translations = {
   "importHub.github.cancel": "Zatvori GitHub",
   "importHub.supported": "Podržane datoteke",
   "importHub.linkedin.howTo": "Kako dobiti LinkedIn arhivu",
+  "importHub.paste.step1Title": "Daj svom AI-ju upute",
+  "importHub.paste.step1Body": "Kopiraj ih, zalijepi u razgovor sa svojim AI-jem i dodaj svoje bilješke ili stari CV. Odgovorit će u formatu koji EngineCV može pročitati.",
   "importHub.paste.label": "Zalijepi odgovor ovdje",
   "importHub.paste.add": "Dodaj",
   "importHub.paste.invalid": "U ovom tekstu nije pronađen CV. Zalijepi cijeli odgovor, zajedno s JSON-om.",

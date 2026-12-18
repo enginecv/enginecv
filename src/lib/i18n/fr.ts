@@ -1464,6 +1464,8 @@ export const fr: Translations = {
   "importHub.github.cancel": "Fermer GitHub",
   "importHub.supported": "Fichiers pris en charge",
   "importHub.linkedin.howTo": "Comment obtenir une archive LinkedIn",
+  "importHub.paste.step1Title": "Donnez les instructions à votre IA",
+  "importHub.paste.step1Body": "Copiez-les, collez-les dans la conversation avec votre IA, puis ajoutez vos notes ou votre ancien CV. Elle répondra dans un format qu’EngineCV sait lire.",
   "importHub.paste.label": "Collez la réponse ici",
   "importHub.paste.add": "Ajouter",
   "importHub.paste.invalid": "Aucun CV trouvé dans ce texte. Collez toute la réponse, JSON compris.",
