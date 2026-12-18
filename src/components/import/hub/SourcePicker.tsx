@@ -250,7 +250,7 @@ export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, ini
                     <ol className="space-y-3">
                         <li className="space-y-3 rounded-xl border border-edge bg-surface-1 p-3.5">
                             <div>
-                                <p className="text-sm font-medium text-strong">1. {t("importHub.paste.step1Title")}</p>
+                                <p className="text-sm font-medium text-strong"><span aria-hidden="true">1. </span>{t("importHub.paste.step1Title")}</p>
                                 <p className="mt-1 text-sm leading-6 text-mid">{t("importHub.paste.step1Body")}</p>
                             </div>
                             <div className="flex flex-wrap items-center gap-3">
@@ -292,7 +292,10 @@ export function SourcePicker({ onAdd, helpers, initialFiles, githubProvider, ini
                             )}
                         </li>
                         <li className="space-y-3 rounded-xl border border-edge bg-surface-1 p-3.5">
-                            <label htmlFor="import-hub-paste" className="block text-sm font-medium text-strong">2. {t("importHub.paste.label")}</label>
+                            <p className="text-sm font-medium text-strong">
+                                <span aria-hidden="true">2. </span>
+                                <label htmlFor="import-hub-paste">{t("importHub.paste.label")}</label>
+                            </p>
                             <textarea
                                 id="import-hub-paste"
                                 data-testid="paste-from-ai-input"
