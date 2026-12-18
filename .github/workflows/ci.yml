@@ -17,8 +17,39 @@ permissions:
   contents: read
 
 jobs:
+  # Pull requests get a quick smoke check: types, plus only the tests touched by the change.
+  smoke:
+    name: Smoke (types and affected tests)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Vitest compares against master to find the affected tests.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # The blog and guide types come from generated files in .source/ (gitignored).
+      - name: Generate content types
+        run: npx fumadocs-mdx
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Tests affected by this change
+        run: npx vitest run --changed origin/${{ github.base_ref }} --passWithNoTests
+
+  # After a merge, master gets the full suite.
   check:
     name: Lint, types and unit tests
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
