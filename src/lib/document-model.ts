@@ -1,5 +1,5 @@
 import { assessedCefrSkills, type CefrSkill, type CefrSkillLevels } from "./cefr";
-import { formatCvDate, formatCvText, getCvLanguageLabels } from "./cv-language";
+import { formatCvDate, formatCvLanguageLevel, formatCvText, getCvLanguageLabels } from "./cv-language";
 import { getDisabilityLabel, isDisabilityKey, isHiddenDisability } from "./disability";
 import { getResumeEmails } from "./emails";
 import { getMaritalStatusLabel, isHiddenMaritalStatus, isMaritalStatusKey } from "./marital-status";
@@ -477,7 +477,7 @@ function buildSection(section: OrderedResumeSection, ctx: SectionContext): Docum
             out.entries = section.entries.map((entry) => ({
                 ...emptyEntry(entry.id),
                 title: entry.language ?? "",
-                subtitle: entry.fluency ?? "",
+                subtitle: formatCvLanguageLevel(entry.fluency ?? "", cvLabels),
                 link: toDocumentLink(entry.assessmentUrl, entry.issuer || entry.assessmentUrl),
                 body: entry.description ?? "",
                 // A bare issuer and a bare id read as noise next to the

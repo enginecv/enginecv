@@ -32,7 +32,7 @@ import { getMaritalStatusLabel, isMaritalStatusKey, isHiddenMaritalStatus } from
 import { renderDisability } from "@/lib/disability";
 import { parsePhones } from "@/components/ui/phone-input";
 import { parsePhoneNumber } from "react-phone-number-input";
-import { formatCvText, getCvLanguageLabels } from "@/lib/cv-language";
+import { formatCvLanguageLevel, formatCvText, getCvLanguageLabels } from "@/lib/cv-language";
 import { resolveExternalHref } from "@/lib/external-links";
 import { getPrimaryResumeEmail, getResumeEmails } from "@/lib/emails";
 import { useTranslation } from "@/lib/i18n";
@@ -2061,7 +2061,7 @@ export function ResumePreview({ resumeOverride, paperSizeOverride, thumbnailMode
 
     const renderLanguageEntry = (lang: any, index: number, wrapperStyleOverride?: CSSProperties) => {
         const assessmentNode = renderLanguageAssessment(lang);
-        const fluencyNode = renderLanguageFluency(lang.fluency);
+        const fluencyNode = renderLanguageFluency(formatCvLanguageLevel(lang.fluency || "", cvLabels));
         const languageName = lang.language || `${languagesLabel} ${index + 1}`;
         // Same-line placement pulls fluency AND assessment up next to the name;
         // the row wraps only when it runs out of horizontal space.
@@ -2213,7 +2213,7 @@ export function ResumePreview({ resumeOverride, paperSizeOverride, thumbnailMode
                                         </td>
                                         <td className="align-top" style={cellStyle}>
                                             <span className={fluencyClass} style={{ fontSize: `${languagesStyle.fluencySize ?? 0.85}em` }}>
-                                                {lang.fluency || "-"}
+                                                {formatCvLanguageLevel(lang.fluency || "", cvLabels) || "-"}
                                             </span>
                                         </td>
                                         {hasAssessments && (
